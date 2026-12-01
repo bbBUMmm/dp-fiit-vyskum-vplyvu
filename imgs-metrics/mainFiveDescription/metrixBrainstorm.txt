@@ -1,0 +1,56 @@
+BRAINSTORM METRÍK
+Čo s metrikami robíme, jednoduchými slovami. Patrí k metricsBrainstorming.drawio
+(štyri strany, obrázky metriky-1.png až metriky-4.png; diagram vytvára skript
+priprava-stretnutie-17-11/diagramy/gen_metriky.py). Prepísané 15. 11. 2026 podľa
+revízie: predchádzajúca anglická verzia mala štyri úrovne PEQI namiesto piatich,
+hranice pásiem bez zdroja a vymyslených žiakov s presnými číslami.
+
+1. Myšlienka
+Každý žiak sa učí tri témy: jednu bez AI (K), jednu s bežným chatbotom podobným
+ChatGPT (G) a jednu s asistentom, ktorý namiesto hotového riešenia kladie otázky
+(A). Predmety sa medzi triedami striedajú. Pri každom žiakovi a každej hodine
+meriame tých istých päť vecí.
+Rozdiel u jedného žiaka je aj rozdiel predmetu (napríklad K vo fyzike a G
+v matematike). Preto sa predmety medzi triedami striedajú a výsledkom je priemer
+týchto rozdielov za všetkých žiakov, nie hodnota jedného žiaka.
+
+2. Päť metrík
+1 skúsi sám (ABHR): podiel úloh, pri ktorých žiak napísal vlastný pokus skôr,
+  ako sa spýtal asistenta. Bližšie k 1 znamená, že najprv rozmýšľa sám.
+2 PEQI: aké otázky žiak kladie. Päť úrovní: 0 „daj riešenie“, 0,25 „je to
+  správne?“, 0,5 „prečo?“, 0,75 „aký je rozdiel?“, 1 „tu je moja úvaha, kde je
+  chyba?“. PEQI žiaka je priemer jeho otázok k úlohe.
+3 kopírovanie: podiel odpovedí vložených z asistenta alebo jemu veľmi podobných.
+  Krátka odpoveď (menej ako 6 slov) sa počíta len pri vložení, lebo správna
+  krátka odpoveď je rovnaké slovo, či ju žiak opísal, alebo nie.
+4 T4: percento bodov v teste tri týždne po hodine, porovnané s T1 toho istého
+  žiaka. Hlavný výsledok.
+5 istota mínus správnosť: ako veľmi si bol žiak istý, mínus ako často mal
+  pravdu. Kladné číslo znamená, že sa preceňuje.
+Čas do prvej otázky som vynechal: hovorí to isté ako metrika 1, len menej
+jasne (pomalý čitateľ vyzerá ako niekto, kto rozmýšľa).
+Prvé tri metriky existujú len v hodinách G a A; v K nie je asistent.
+
+3. Ako čítať hodnoty
+Zatiaľ len smery: vyššie „skúsi sám“ a PEQI, nižšie kopírovanie, vyšší T4
+oproti T1, istota mínus správnosť bližšie k nule. Hranice pásiem (napríklad
+od koľkých percent je kopírovanie „časté“) určíme z pilotných dát. Pásma
+z predchádzajúcej verzie nemali zdroj.
+
+4. Ako by mohli metriky súvisieť
+Predpokladáme, že idú spolu: kto skúsi sám, pýta sa lepšie, menej kopíruje
+a viac si zapamätá. Je to predpoklad, nie zistenie. V tomto dizajne sa ako
+celá reťaz overiť nedá; overujeme len jednotlivé kroky (H6c, H6b prieskumne).
+
+5. Čo s metrikami robíme
+- T4 v K, G a A: hlavné hypotézy H3a, H3b, H6a.
+- skúsi sám, PEQI a kopírovanie v G a A: H6c.
+- odhad „koľko si zapamätám“ a skutočný T4: H5.
+- žiaci so slabším a silnejším štartom: H7.
+
+6. Aké výsledky sú možné (scenáre, nie predpoveď)
+- Asistent pomáha, chatbot nie: A > K, G približne ako K.
+- Na spôsobe nezáleží: A, G a K približne rovnako.
+- Chatbot škodí slabším: G horší ako K len pri slabšom štarte.
+Každý z týchto výsledkov je pre prácu použiteľný. Smer, ktorý čakáme, je
+v priprava-stretnutie-17-11/hypotezy-v2.md.
