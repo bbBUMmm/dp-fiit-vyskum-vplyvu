@@ -1,15 +1,87 @@
 METODIKA A ŠPECIFIKÁCIA TESTOV T1, T3, T4
 Výskum vplyvu generických a adaptívnych nástrojov UI vo vyučovaní
-Verzia: návrh 1, 29. 10. 2026 — na posúdenie školiteľom a odborníkmi pred pilotom
+Verzia: 3, 13. 11. 2026 (skrátené T1 a T3) — návrh 1 z 29. 10. 2026 nižšie
 
 Obsah priečinka
   00-metodika-a-specifikacia.txt   tento dokument
-  informatika-T1-vstupny-test.txt  fyzika-T1-...   matematika-T1-...
-  informatika-T3-test-po-hodine.txt  ...
-  informatika-T4-odlozeny-test.txt   ...
+  <predmet>-<téma>-T1.txt          vstupný test (na začiatku hodiny)
+  <predmet>-<téma>-T3.txt          test na konci tej istej hodiny
+  <predmet>-<téma>-T4.txt          odložený test po troch týždňoch
+  dotaznik-D0 … D4                 dotazníky
+  archiv-v1, archiv-v2             predchádzajúce verzie (nenačítavajú sa)
 Každý test má dve časti: zadanie pre žiaka a ČASŤ PRE HODNOTITEĽA (kľúč,
 diagnostika rozptyľovačov, rubriky, špecifikácia). Pred tlačou pre žiakov sa
 druhá časť odstrihne.
+
+
+AKTUÁLNA VERZIA 3 — SKRÁTENÉ TESTY (13. 11. 2026)
+=================================================
+Platí táto časť. Časti 1–11 nižšie sú pôvodný návrh 1 a jeho zdôvodnenie;
+pravidlá tvorby položiek, hodnotenie uzavretých a otvorených úloh, kotvy
+a kritériá pilotu z nich platia ďalej. Verzia 2 (22 úloh, 50 bodov) je
+v priečinku archiv-v2.
+
+Ako sa testuje: celé meranie témy sa odohrá v jednom vyučovacom bloku
+  T1 na začiatku (10 otázok) → hodina → T3 na konci (14 otázok).
+  T4 po troch týždňoch sa nemení (32 úloh, 72 bodov, dotazník D4).
+
+T1 · 10 otázok · 14 bodov · asi 12 minút
+  2  dotazník D1: či žiak tému už poznal (Q1); ako často používa UI
+     v tomto predmete (Q6)
+  2  sebadôvera, časť P (P1, P2; tie isté otázky sa opakujú v T4)
+  2  otvorené úlohy (C2 analýza, C4 hodnotenie) — hneď za úvodnými
+     otázkami, kým majú žiaci najviac času a pozornosti
+  4  uzavreté úlohy s jednou alebo viacerými správnymi odpoveďami a istotou
+     (A1 zapamätanie, A4 porozumenie, A6 aplikácia, A10 hodnotenie)
+
+T3 · 14 otázok · 28 bodov · asi 23 minút
+  2  dotazník D3: ako sa žiak po hodine cíti — koľko sa podľa seba naučil
+     (Q16); koľko percent učiva si podľa seba zapamätá o tri týždne (Q17)
+  4  otvorené úlohy (C1 aplikácia, C2 analýza, C4 hodnotenie, C6 tvorenie)
+  8  uzavreté úlohy (A1, A3, A4, A5, A6, A8, A9, A10), medzi nimi všetkých
+     šesť kotiev pre T4 (A1, A3, A4, A5, A6, A9)
+
+Ako boli úlohy vybrané (rovnako pre všetkých sedem tém)
+  • Z verzie 2, bez prepisovania: kľúče, diagnózy rozptyľovačov a rubriky
+    ostali, aké boli.
+  • T3 obsahuje všetky kotvy, takže väzba T3–T4 (zabúdanie) platí ďalej
+    a T4 sa nemusel meniť.
+  • Každá úloha T1 má v T3 dvojča s tým istým číslom (rovnaká úroveň,
+    zručnosť a počet správnych odpovedí, iné zadanie), takže zmenu
+    T1 → T3 možno porovnať úlohu po úlohe.
+  • Úrovne: T1 pokrýva zapamätanie až hodnotenie, T3 zapamätanie až
+    tvorenie; na vyšších úrovniach (analýza, hodnotenie, tvorenie) je
+    57 % bodov T1 a 54 % bodov T3.
+  • Uzavreté úlohy s viacerými správnymi odpoveďami: v T1 jedna až tri
+    zo štyroch, v T3 dve až štyri z ôsmich; žiak nevie, ktoré.
+  • Zručnosti: T3 aj T1 (šesť úloh) pokrývajú všetky zručnosti oboch tém
+    (I1, F1).
+  • Polootvorené úlohy (časť B) z T1 a T3 vypadli; v T4 ostali.
+  • Čísla úloh sa zachovali (A1, A4, A6, A10 …), aby sa záznam starej formy
+    nedal omylom priradiť inej úlohe. Na obrazovke žiak vidí len poradie
+    („položka 3 z 10“); na papieri ho na to upozorní veta v pokynoch.
+  • Pravidlá kontroluje assessment/testy.py (zoznam úloh a úrovní, poradie
+    častí, dvojčatá, kotvy, sebadôvera T1 = T4, rozloženie kľúčov).
+
+Časový rozpočet (odhad z položiek: uzavretá úloha 75 s, otvorená 190 s,
+otázka dotazníka 11 s; pilot ho nahradí nameranými časmi)
+  T1 12 min + T3 23 min = 35 min testovania.
+  V 90-minútovom bloku ostáva na hodinu asi 50 minút (s prechodmi medzi
+  aplikáciami), teda asi o 14 minút menej ako doterajších 64.
+  V jednej 45-minútovej hodine by na výklad ostalo asi 10 minút — tam sa
+  T1, hodina a T3 spolu nezmestia.
+
+Čo skrátenie stojí (rozhodnúť so školiteľom)
+  • Spoľahlivosť: 6 úloh T1 a 12 úloh T3 merajú hrubšie ako 22 úloh;
+    vykáže sa v pilote (KR-20 / Cronbachova alfa).
+  • Dotazníky: z D1 vypadla škála záujmu o predmet; z D3 duševné úsilie
+    (Paas), kognitívna záťaž (Leppink; hypotéza H8), záujem o hodinu
+    a otázky o asistentovi vrátane kontroly manipulácie; z oboch časť Z
+    (odhad bodov, úsilie a snaha v teste). Kontrolu manipulácie dáva už
+    len záznam hodiny (reply_solution_exposure, guard_violations).
+  • Sebadôvera sa meria v T1 a T4, v T3 už nie.
+  • Hodina sa skracuje: čas samostatnej práce s asistentom (to, v čom sa
+    podmienky líšia) treba v protokole prepočítať.
 
 
 1. MIESTO TESTOV V DIZAJNE (podľa diagramu basicDiagram.png a 02APrykhodko.drawio)
@@ -23,10 +95,17 @@ Cyklus sa opakuje v troch predmetoch (fyzika, matematika, informatika) a
 skupiny sa striedajú tak, aby každá prešla každou podmienkou (krížový dizajn).
 Pre každý predmet sú preto tri testy: T1, T3, T4 — spolu deväť.
 
-Témy (prvé témy z diagramu, zhodné s drafts/temy-troch-predmetov.md):
-  F  jednosmerný elektrický prúd: sériové a paralelné zapojenie
-  M  zložené úrokovanie a exponenciálny rast
-  I  lineárne a binárne vyhľadávanie v poli
+Témy (podľa podkladov, ktoré poslala škola na hodiny výskumu; ktorá škola
+má ktoré témy, určuje config.toml, [[schools]] topics):
+  SPŠ Fajnorka
+    I1  prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka
+    F1  rovnomerný pohyb po kružnici a gravitačné pole Slnka (slnečná
+        sústava): dve témy školy v jednej dvojhodinovke (90 minút), preto
+        jeden test T1, T3 a T4, ktorý pokrýva obe (decisions.md D55)
+  Matematika pre SPŠ Fajnorka a témy SPŠ Zochova zatiaľ nie sú (škola
+  podklady neposlala). Predchádzajúce témy (obvody, úrokovanie, vyhľadávanie,
+  rekurzia, postupnosti, pravdepodobnosť, Newtonove zákony) sú v histórii
+  gitu a v decisions.md (D54).
 
 Testy sú vo všetkých troch podmienkach identické. Žiadna položka sa
 nezmieňuje o asistentovi ani o spôsobe výučby.

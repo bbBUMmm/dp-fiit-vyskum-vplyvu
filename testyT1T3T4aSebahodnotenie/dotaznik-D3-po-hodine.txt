@@ -1,0 +1,67 @@
+==========================================================================
+DOTAZNÍK D3 · k testu T3 (na konci hodiny)
+dve otázky pred testom · približne pol minúty
+==========================================================================
+Forma:      D3
+Predmet:    všetky
+Test:       D3 · dotazník k testu T3
+Rozsah:     2 položky · približne pol minúty
+
+POKYNY
+• Toto nie je test. Neexistujú správne ani nesprávne odpovede; zaujíma
+  nás, ako si dnešnú hodinu prežil/a ty. Odpovede neuvidí vyučujúci a nikto
+  ich neuvidí pri tvojom mene.
+• Pri každej položke zakrúžkuj jednu odpoveď.
+
+
+ČASŤ Q — O dnešnej hodine (pred testom)
+--------------------------------------------------------------------------
+Odpovedaj o hodine, ktorá sa práve skončila.
+
+Q16  Ako sa cítiš po dnešnej hodine: koľko si sa podľa teba naučil/a?
+    nič  1   2   3   4   5   6   7  veľmi veľa
+
+Q17  Koľko percent z dnešného učiva si budeš podľa teba pamätať o tri
+    týždne?
+    nič  0   10   20   30   40   50   60   70   80   90   100  všetko
+
+                              KONIEC DOTAZNÍKA
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV
+##########################################################################
+
+ŠKÁLY
+  pocit_naucenia  Q16   pocit naučenia, 1–7
+  predpoved_zapamatania  Q17   úsudok o zapamätaní (JOL), 0–100 %
+
+ČO MERAJÚ POLOŽKY A PREČO SÚ TU
+  Q16, Q17  Pocit naučenia a úsudok o zapamätaní (judgment of learning;
+      Koriat 1997). Hypotéza H5: pocit naučenia sa rozchádza s výsledkom
+      v T4, najviac v podmienke G (ilúzia plynulosti; Bjork, Dunlosky &
+      Kornell 2013). Q17 sa porovná priamo s podielom bodov kotiev v T4
+      oproti T3 (kotvy A1, A3, A4, A5, A6, A9 sú v T3 aj v T4).
+
+PORADIE V SEDENÍ
+  D3 (2 otázky) → časť C testu (4 otvorené úlohy) → časť A (8 uzavretých).
+  Otázky o hodine idú pred test zámerne: ťažkosť testu by inak ovplyvnila
+  pocit naučenia. Otvorené úlohy idú hneď za nimi, kým majú žiaci najviac
+  času a pozornosti. Celé sedenie T3 má 14 otázok.
+
+SKRÁTENIE (verzia 3, 13. 11. 2026)
+  Zostali dve otázky (pôvodné čísla Q16 a Q17 sa zachovali). Vypadli:
+  duševné úsilie počas hodiny (Paas, Q1), kognitívna záťaž (Leppink, Q2–Q11),
+  záujem o hodinu (Q12–Q15), otázky o asistentovi vrátane kontroly
+  manipulácie (Q18–Q26) a časť Z po teste (odhad bodov, úsilie, snaha).
+  Dôsledok: hypotézu H8 (záťaž) z D3 overiť nemožno; kontrolu manipulácie
+  dáva už len záznam hodiny (reply_solution_exposure, guard_violations).
+  Pôvodná verzia: testy/archiv-v2.
+
+TLAČ
+  „python testy.py --tlac D3 --pre F1-T3“ doplní predmet a tému.
+
+ZDROJE
+  Bjork, Dunlosky & Kornell (2013) https://doi.org/10.1146/annurev-psych-113011-143823
+  Koriat (1997) https://doi.org/10.1037/0096-3445.126.4.349
+  Úplné záznamy sú v 00-metodika-a-specifikacia.txt.
