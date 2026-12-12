@@ -1,0 +1,427 @@
+TODO: prejst a precitat toto vsetko osobne. zvalidovat to
+
+==========================================================================
+FYZIKA · TEXT VÝKLADU PRE UČITEĽA
+  F1  Pohyb po kružnici a gravitačné pole Slnka (dvojhodinovka, 90 minút)
+==========================================================================
+Verzia:  návrh 2, 7. 12. 2026. Pred pilotom overiť s učiteľom fyziky.
+Zdroj:   podklady SPŠ Fajnorka – prezentácie „Rovnomerný pohyb po kružnici
+         alebo Môže byť rovnomerný pohyb so zrýchlením?“ (J. Beňuška)
+         a „Slnečná sústava“, zadania RPPK. Zadania RPPK a príklady
+         z prezentácií, ktoré sú úlohami U1 až U8 v aplikácii, vo výklade
+         nerátajte.
+
+[POKYN] Prezentácia „Slnečná sústava“ sa na niekoľkých miestach líši od
+        súčasných údajov. Ak ju budete premietať, upozornite na tieto
+        miesta:
+        • Pluto je medzi planétami. Od roku 2006 je trpasličia planéta,
+          preto je Merkúr najmenšia planéta, nie druhá najmenšia.
+        • Pri Saturne je ako obežná doba 378,1 dňa. To je čas medzi dvoma
+          opozíciami Saturnu (synodická doba); obeh okolo Slnka trvá
+          10 747 dní, takmer 29,5 roka.
+        • Polomer Uránu je uvedený 40 074 km, čo je približne obvod Zeme.
+          Rovníkový polomer Uránu je asi 25 600 km.
+        • Gravitačné zrýchlenie na Uráne je uvedené 7,77 m/s²; NASA
+          uvádza asi 8,7 m/s².
+        Hodnoty pre Jupiter (23,12 m/s²) a Saturn (1,16-násobok Zeme)
+        v prezentácii chybné nie sú. Pri obrích planétach závisí hodnota
+        od toho, či sa počíta na rovníku a s otáčaním planéty; tabuľka
+        v tomto texte má hodnoty z prehľadu NASA (Planetary Fact Sheet,
+        nssdc.gsfc.nasa.gov/planetary/factsheet).
+
+[POKYN] Keplerove zákony v podkladoch školy nie sú, a preto ich hodina
+        nepreberá. Obeh planét sa vysvetľuje ako pohyb po kružnici, ktorý
+        poznajú z prvej časti.
+
+
+AKO S TÝMTO TEXTOM PRACOVAŤ
+--------------------------------------------------------------------------
+Text je napísaný tak, aby sa dal predniesť doslova. Môžete ho povedať aj
+vlastnými slovami, ale všetky body, príklady a čísla musia zostať, lebo
+výklad a zhrnutie sú v podmienkach K, G aj A rovnaké. Tri záverečné vety
+zhrnutia povedzte doslova.
+
+Označenia v texte:
+
+  << teraz ukážte žiakom hands-on: NÁZOV >>
+  << teraz ukážte žiakom animáciu: NÁZOV >>
+  << teraz ukážte žiakom aktivitu: NÁZOV >>
+      V paneli učiteľa nájdite v časti Aktivity kartu s týmto názvom
+      a stlačte Spustiť. Aktivita sa naraz zobrazí všetkým žiakom. Keď
+      žiaci skončia, stlačte Zverejniť výsledky triede, ak je toto
+      tlačidlo k dispozícii, a potom Ukončiť aktivitu.
+
+  [TABUĽA]  napíšte alebo nakreslite na tabuľu
+  [POKYN]   poznámka pre vás, nečíta sa nahlas
+
+Všetko ostatné je text, ktorý hovoríte žiakom.
+
+
+PRAVIDLÁ HODINY (prílohy A a D diplomovej práce)
+--------------------------------------------------------------------------
+• Nepridávajte príklady, ktoré v texte nie sú.
+• Neriešte žiakom úlohy zo sady. V zhrnutí prejdite len tie, ktoré sú v
+  texte.
+• Nehovorte, ktorá podmienka je podľa vás lepšia, a nekomentujte
+  asistenta.
+• Výklad má trvať 22 ± 4 minúty a zhrnutie 10 ± 3 minúty. V dvojhodinovke
+  je výklad na hornej hranici (24 minút, obe časti spolu) a zhrnutie na
+  dolnej (7 minút), lebo v tom istom bloku sú aj testy T1 a T3. Minúty
+  pri nadpisoch sú orientačné a treba ich overiť v pilote.
+• Ak meškáte, skráťte komentár po aktivite. Aktivity nevynechávajte a
+  každú odchýlku zapíšte do kontrolného listu vernosti.
+• Testy pred hodinou neotvárajte a žiakom ich neukazujte.
+
+
+ČASOVÝ RÁMEC DVOJHODINOVKY (90 minút)
+--------------------------------------------------------------------------
+  minúty    blok                  čo sa deje
+  0–15      pripojenie a test T1  žiaci sa prihlásia, vstupný test a D1
+  15–17     úvod                  oznámenie tém
+  17–30     výklad, časť 1        pohyb po kružnici
+  30–41     výklad, časť 2        gravitačné pole Slnka, záver výkladu
+  41–60     samostatná práca      úlohy U1 až U8, tu sa podmienky líšia
+  60–67     zhrnutie              text v tomto súbore
+  67–90     test T3               záverečný test a dotazník D3
+
+
+PRECHOD NA SAMOSTATNÚ PRÁCU (znenie z prílohy D)
+--------------------------------------------------------------------------
+Na konci výkladu v paneli prepnite fázu na „Samostatná práca“ a podľa
+podmienky hodiny urobte toto:
+
+  K  Panel asistenta je skrytý. Žiaci pracujú samostatne alebo vo dvojiciach
+     podľa zvyku triedy. Na otázky odpovedáte ako bežne, ale nedávate
+     úplné riešenie.
+
+  G  Prečítajte doslova: „Počas riešenia máš k dispozícii asistenta. Môžeš
+     ho používať tak, ako uznáš za vhodné. Na konci hodiny píšete krátky
+     test, v ktorom asistenta k dispozícii mať nebudete.“
+     Odpovedáte len na organizačné otázky. Na otázky k obsahu odpovedajte:
+     „Skús sa spýtať asistenta.“
+
+  A  Prečítajte to isté ako v podmienke G a pridajte vetu: „Asistent ti
+     nedá hotové riešenie, ale pomôže ti k nemu dôjsť.“
+
+
+##########################################################################
+F1 · POHYB PO KRUŽNICI A GRAVITAČNÉ POLE SLNKA (dvojhodinovka)
+##########################################################################
+Cieľ hodiny: žiak vypočíta periódu, frekvenciu, uhlovú rýchlosť, rýchlosť
+a dostredivé zrýchlenie, určí smer rýchlosti a zrýchlenia a vysvetlí, prečo
+je rovnomerný pohyb po kružnici pohybom so zrýchlením; opíše slnečnú
+sústavu, rozlíši hmotnosť a tiaž, vysvetlí obeh planét ako pohyb po
+kružnici v gravitačnom poli Slnka a vypočíta obežnú rýchlosť planéty.
+
+Čo si pripraviť: projektor s panelom učiteľa, tabuľu, ak je po ruke,
+guľôčku alebo kľúče na šnúrke na ukážku.
+
+Aktivity tejto hodiny v poradí, v akom sa spúšťajú:
+
+  fáza      názov karty v paneli                      typ             min
+  výklad    Frekvencia                                predpoveď       1
+  výklad    Niť sa pretrhne                           predpoveď       1,5
+  výklad    Prečo je to pohyb so zrýchlením           animácia        2
+  výklad    Laboratórium: teleso na kružnici          hands-on        2
+  výklad    Pluto                                     rýchla otázka   1
+  výklad    Hmotnosť na Marse                         predpoveď       1
+  výklad    Planéty okolo Slnka                       hands-on        2
+  výklad    Meteoroid, meteor, meteorit               animácia        1,5
+  výklad    Odhad vlastného výkonu                    predpoveď       0,5
+  zhrnutie  Rýchlosť Marsu                            predpoveď       1,5
+  zhrnutie  Výstupný lístok                           reflexia        1,5
+
+V knižnici sú aj ďalšie karty oboch tém (napríklad Kedy je pohyb po
+kružnici rovnomerný?, Rýchlosť okraja CD, Kam mieri zrýchlenie?, Polovičná
+perióda, Poradie planét, Kufor na Mesiaci). Na hodine v štúdii ich
+nespúšťajte (výklad by sa predĺžil); sú na precvičenie mimo výskumu. Karty
+Štyrikrát ďalej a Kométa patria ku Keplerovým zákonom, ktoré dvojhodinovka
+nepreberá.
+
+
+PRIPOJENIE A VSTUPNÝ TEST (minúty 0–15)
+--------------------------------------------------------------------------
+[POKYN] V paneli učiteľa otvorte hodinu a premietnite QR kód a kód
+        hodiny.
+
+Dobrý deň. Otvorte v prehliadači adresu z tabule alebo naskenujte QR kód a
+zadajte svoj kód z obálky. Aplikácia sa vás spýta, či súhlasíte so
+zaznamenaním. Rozhodnutie je vaše a na dnešnej práci nič nemení.
+
+Najprv vyplníte krátky test. Nie je na známku. Téma sa ešte len bude
+preberať, takže je úplne v poriadku, ak veľa vecí neviete.
+
+[POKYN] Keď sú žiaci prihlásení, spustite časť T1. Keď ju väčšina žiakov
+        odovzdá, najneskôr v 15. minúte, spustite hodinu.
+
+
+ÚVOD (minúty 15–17)
+--------------------------------------------------------------------------
+[POKYN] Zapnite fázu „Úvod“.
+
+Dnes nás čakajú dve témy, ktoré spolu súvisia: rovnomerný pohyb po
+kružnici a gravitačné pole Slnka. Na konci budete vedieť odpovedať na dve
+otázky. Môže byť rovnomerný pohyb pohybom so zrýchlením? A prečo Zem obieha
+okolo Slnka a neodletí preč? Najprv budem vysvetľovať a popri tom si budete
+veci skúšať vo svojom zariadení. Potom budete samostatne riešiť úlohy a na
+konci si vybrané úlohy prejdeme spolu.
+
+
+VÝKLAD, ČASŤ 1: POHYB PO KRUŽNICI (minúty 17–30)
+--------------------------------------------------------------------------
+[POKYN] Prepnite fázu na „Výklad“.
+
+1. Perióda a frekvencia (minúty 17–20)
+
+Po kružnici sa pohybuje bod na obvode kolesa, sedačka kolotoča aj družica
+okolo Zeme. Ak teleso za rovnaké časové úseky opíše rovnako dlhé oblúky,
+hovoríme o rovnomernom pohybe po kružnici. Pohyb sa pravidelne opakuje,
+je to periodický jav.
+
+Čas, za ktorý teleso vykoná jeden obeh, je perióda alebo obežná doba T.
+Meriame ju v sekundách. Frekvencia f je počet obehov za jednu sekundu
+a je prevrátenou hodnotou periódy. Jej jednotkou je hertz; jeden hertz je
+jeden obeh za sekundu.
+
+[TABUĽA]  perióda T  [s]          frekvencia  f = 1 / T  [Hz = s⁻¹]
+          f = počet obehov / čas
+
+Riešený príklad 1. Gramofónová platňa sa otočí 45-krát za minútu. Za
+jednu sekundu sa otočí 45 / 60 = 0,75-krát, teda f = 0,75 Hz. Jeden obeh
+trvá T = 1 / 0,75 s ≈ 1,33 s. Pozor na jednotky: otáčky za minútu ešte
+nie sú hertz, najprv treba minútu previesť na 60 sekúnd.
+
+<< teraz ukážte žiakom aktivitu: Frekvencia >>
+
+[POKYN] Asi minúta, zverejnite výsledky a ukončite aktivitu. Správne je
+        2 Hz.
+
+2. Rýchlosť a jej smer (minúty 20–24)
+
+Za jednu periódu prejde teleso celý obvod kružnice, 2πr. Veľkosť
+rýchlosti je preto obvod vydelený periódou. Pohyb sa dá opísať aj uhlom:
+uhlová rýchlosť ω, omega, je uhol, ktorý polomer opíše za jednotku času.
+Celý obeh je 2π radiánov.
+
+[TABUĽA]  v = 2πr / T              ω = 2π / T = 2πf   [rad/s = s⁻¹]
+          v = ω · r
+
+Riešený príklad 2. Okraj gramofónovej platne z príkladu 1 je 15 cm od
+osi. Uhlová rýchlosť je ω = 2π · 0,75 ≈ 4,71 rad/s. Rýchlosť okraja je
+v = ω · r = 4,71 · 0,15 ≈ 0,71 m/s. Polomer sme najprv previedli na metre.
+
+Veľkosť rýchlosti je stála. Ale rýchlosť je vektor – má aj smer. Vektor
+okamžitej rýchlosti má v každom bode smer dotyčnice ku kružnici, teda je
+kolmý na polomer.
+
+[TABUĽA] Na kružnicu nakreslite v troch bodoch šípky rýchlosti po
+         dotyčnici, rovnako dlhé, a polomery k nim.
+
+Že rýchlosť naozaj mieri po dotyčnici, uvidíte najlepšie vtedy, keď
+teleso pustíme.
+
+<< teraz ukážte žiakom aktivitu: Niť sa pretrhne >>
+
+[POKYN] Žiaci najprv tipnú a potom púšťajú teleso v simulácii, asi 1,5
+        minúty. Zverejnite výsledky a ukončite aktivitu. Správne je „po
+        dotyčnici (nahor)“.
+
+Po pretrhnutí niti nič neťahá guľôčku do stredu. Preto letí rovno
+v smere, ktorý mala jej rýchlosť v tej chvíli – po dotyčnici. Neodletí
+von od stredu a nepokračuje ani po oblúku.
+
+3. Dostredivé zrýchlenie (minúty 24–30)
+
+Teraz prvá otázka z úvodu. Zrýchlenie je zmena rýchlosti za jednotku
+času. Pri rovnomernom pohybe po kružnici sa veľkosť rýchlosti nemení, ale
+neustále sa mení jej smer. A zmena smeru je tiež zmena rýchlosti.
+
+<< teraz ukážte žiakom animáciu: Prečo je to pohyb so zrýchlením >>
+
+[POKYN] Žiaci prejdú snímky vlastným tempom, asi 2 minúty. Potom
+        stlačte Ukončiť aktivitu.
+
+Rýchlosti v bode A a v bode B sú rovnako dlhé, ale ich rozdiel Δv nie je
+nulový a mieri do stredu kružnice. Rovnomerný pohyb po kružnici je teda
+pohyb so zrýchlením. Zrýchlenie mieri do stredu a voláme ho dostredivé.
+
+[TABUĽA]  dostredivé zrýchlenie mieri do stredu, je kolmé na rýchlosť
+          a = v² / r = ω² · r      [m/s²]
+
+Riešený príklad 3. Cyklista ide po kruhovej dráhe s polomerom 25 m stálou
+rýchlosťou 5 m/s. Jeho dostredivé zrýchlenie je a = 5² / 25 = 1 m/s².
+Keby šiel dvakrát rýchlejšie, zrýchlenie by bolo štyrikrát väčšie.
+
+Dostredivé zrýchlenie musí niečo spôsobiť: guľôčke na niti ho udeľuje
+niť, autu v zákrute trenie pneumatík o cestu a družici gravitácia Zeme.
+Keď sila do stredu zmizne, teleso letí rovno. Vyskúšajte si to.
+
+<< teraz ukážte žiakom hands-on: Laboratórium: teleso na kružnici >>
+
+[POKYN] Asi 2 minúty. Žiaci menia r a T a nakoniec teleso pustia. Potom
+        v paneli otvorte Zobraziť odpovede, prečítajte jednu vetu bez mien
+        a stlačte Ukončiť aktivitu.
+
+
+VÝKLAD, ČASŤ 2: GRAVITAČNÉ POLE SLNKA (minúty 30–40)
+--------------------------------------------------------------------------
+4. Slnečná sústava (minúty 30–32)
+
+V strede slnečnej sústavy je jediná hviezda, Slnko. Má približne 99 %
+hmotnosti celej sústavy, preto je jeho gravitačné pole také silné, že
+udrží ostatné telesá na obežných dráhach. Okolo Slnka obieha osem planét:
+Merkúr, Venuša, Zem a Mars sú malé a skalnaté, Jupiter, Saturn, Urán
+a Neptún sú obri zložení najmä z plynov. Na starších obrázkoch nájdete aj
+deviatu planétu.
+
+<< teraz ukážte žiakom aktivitu: Pluto >>
+
+[POKYN] Asi minúta, zverejnite výsledky a ukončite aktivitu. Správne je
+        „trpasličie planéty“.
+
+Pluto je od roku 2006 trpasličia planéta. Najmenšou planétou je teda
+Merkúr. Okolo planét obiehajú mesiace. Náš Mesiac je k Zemi otočený
+stále tou istou stranou, lebo sa okolo svojej osi otočí za ten istý čas,
+za ktorý obehne Zem.
+
+5. Gravitačné zrýchlenie, tiaž a hmotnosť (minúty 32–35)
+
+Na povrchu planéty sa gravitačné pole prejavuje gravitačným zrýchlením g:
+s takým zrýchlením tam padajú telesá. Na Zemi je to 9,81 m/s², na iných
+telesách inak.
+
+[TABUĽA]  gravitačné zrýchlenie na povrchu (m/s²), podľa NASA:
+          Merkúr 3,7   Venuša 8,9   Zem 9,81   Mars 3,7   Jupiter 23,1
+          Saturn 9,0   Urán 8,7   Neptún 11   Mesiac 1,6
+
+Tiaž je sila, ktorou teleso pre gravitáciu tlačí na podložku. Vypočítame
+ju ako hmotnosť krát gravitačné zrýchlenie. Hmotnosť je množstvo látky –
+tá sa pri cestovaní nemení.
+
+[TABUĽA]  tiaž  G = m · g   [N]        hmotnosť m [kg] sa s miestom nemení
+
+Riešený príklad 4. Sonda má hmotnosť 1 000 kg. Na Zemi je jej tiaž
+1 000 · 9,81 = 9 810 N, na Venuši 1 000 · 8,9 = 8 900 N. Hmotnosť je na
+oboch planétach rovnaká, 1 000 kg.
+
+<< teraz ukážte žiakom aktivitu: Hmotnosť na Marse >>
+
+[POKYN] Asi minúta, zverejnite výsledky a ukončite aktivitu. Správne je
+        70 kg.
+
+Väčšia planéta nemusí mať väčšie gravitačné zrýchlenie: Urán je oveľa
+väčší ako Zem, a predsa je na ňom menšie.
+
+6. Obeh planét je pohyb po kružnici (minúty 35–38)
+
+Teraz druhá otázka z úvodu. Prečo Zem neodletí? Teleso obieha po
+kružnici, len kým naň pôsobí niečo smerom do stredu – guľôčku drží niť.
+Planétu drží gravitačná sila Slnka: udeľuje jej dostredivé zrýchlenie.
+Bez nej by planéta letela rovno, po dotyčnici, ako guľôčka po pretrhnutí
+niti.
+
+Dráhy planét sú takmer kružnice, preto obežnú rýchlosť vypočítame ako pri
+pohybe po kružnici.
+
+[TABUĽA]  v = 2πr / T        1 deň = 86 400 s
+
+Riešený príklad 5. Merkúr obieha okolo Slnka vo vzdialenosti asi
+58 miliónov km a jeden obeh mu trvá 88 dní. Obežná doba v sekundách je
+88 · 86 400 s ≈ 7,6 · 10⁶ s. Dráha jedného obehu je 2π · 58 miliónov km ≈
+364 miliónov km. Rýchlosť je 364 000 000 km / 7 600 000 s ≈ 48 km/s.
+
+<< teraz ukážte žiakom hands-on: Planéty okolo Slnka >>
+
+[POKYN] Asi 2 minúty. Žiaci klikajú na planéty, zrýchľujú čas a otvoria
+        tabuľku planét. Potom v paneli otvorte Zobraziť odpovede, prečítajte
+        jednu vetu bez mien a stlačte Ukončiť aktivitu.
+
+Čím je planéta ďalej od Slnka, tým dlhšie jej trvá jeden obeh. Je to len
+preto, že má dlhšiu dráhu, alebo ide aj pomalšie? To zistíte v úlohách.
+
+7. Malé telesá (minúty 38–40)
+
+V slnečnej sústave sú aj menšie telesá. Planétky obiehajú najmä medzi
+dráhami Marsu a Jupitera. Kométy obiehajú po veľmi pretiahnutých dráhach;
+pri Slnku sa z ich jadra uvoľňujú plyny a prach a vznikne chvost. Malé
+telieska, ktoré putujú medziplanetárnym priestorom, sú meteoroidy.
+
+<< teraz ukážte žiakom animáciu: Meteoroid, meteor, meteorit >>
+
+[POKYN] Žiaci prejdú tri snímky vlastným tempom, asi 1,5 minúty. Potom
+        stlačte Ukončiť aktivitu.
+
+[TABUĽA]  meteoroid  – malé teleso v medziplanetárnom priestore
+          meteor     – svetelná stopa rozžeraveného meteoroidu v atmosfére
+          meteorit   – zvyšok meteoroidu, ktorý dopadne na Zem
+
+8. Na záver výkladu (minúta 40–41)
+
+Takže: rovnomerný pohyb po kružnici je pohyb so zrýchlením a toto
+zrýchlenie planétam udeľuje gravitácia Slnka. Na záver výkladu si
+odhadnite, ako vám pôjdu úlohy.
+
+<< teraz ukážte žiakom aktivitu: Odhad vlastného výkonu >>
+
+[POKYN] Asi 30 sekúnd. Výsledky nezverejňujte, ukončite aktivitu a
+        prejdite na samostatnú prácu podľa pokynov na začiatku súboru.
+
+
+SAMOSTATNÁ PRÁCA (minúty 41–60)
+--------------------------------------------------------------------------
+[POKYN] Žiaci riešia v aplikácii úlohy U1 až U8. Úlohy z oboch častí sa
+        striedajú (U1, U3, U4, U6, U7 pohyb po kružnici; U2, U5, U8
+        gravitačné pole Slnka), takže aj pomalší žiaci sa dostanú k obom.
+        V tomto čase sa nevykladá.
+
+
+ZHRNUTIE (minúty 60–67)
+--------------------------------------------------------------------------
+[POKYN] Prepnite fázu na „Zhrnutie“.
+
+Prejdime si dve úlohy.
+
+Úloha U7. Spolužiak tvrdil, že pri rovnomernom pohybe po kružnici je
+zrýchlenie nulové. Kde je chyba?
+
+[POKYN] Nechajte odpovedať žiaka a potom doplňte:
+
+Rýchlosť je vektor. Jej veľkosť sa nemení, ale smer sa mení neustále, a to
+je zmena rýchlosti. Preto zrýchlenie existuje a mieri do stredu kružnice.
+
+Úloha U8. Spolužiak tvrdil, že vzdialené planéty idú rovnako rýchlo ako
+Zem. Ako ste jeho tvrdenie posúdili?
+
+[POKYN] Zozbierajte dve až tri odlišné úvahy a nechajte žiakov, nech ich
+        porovnajú. Žiadnu nevyhlasujte za jedinú správnu.
+
+Teraz spojíme obe časti: vypočítame rýchlosť planéty ako pri pohybe po
+kružnici.
+
+<< teraz ukážte žiakom aktivitu: Rýchlosť Marsu >>
+
+[POKYN] Asi 1,5 minúty, zverejnite výsledky a ukončite aktivitu. Správne
+        je asi 24,1 km/s.
+
+Mars ide pomalšie ako Zem, ktorá obieha rýchlosťou asi 30 km/s, lebo je
+od Slnka ďalej.
+
+[POKYN] Nasledujúce tri vety povedzte doslova.
+
+Pri rovnomernom pohybe po kružnici je veľkosť rýchlosti stála, ale jej
+smer sa neustále mení; preto má teleso zrýchlenie, ktoré mieri do stredu.
+Perióda je čas jedného obehu, frekvencia je počet obehov za sekundu
+a rýchlosť je uhlová rýchlosť krát polomer.
+Planéty obiehajú okolo Slnka, lebo im jeho gravitácia udeľuje dostredivé
+zrýchlenie; hmotnosť telesa je všade rovnaká, tiaž sa mení podľa
+gravitačného zrýchlenia.
+
+<< teraz ukážte žiakom aktivitu: Výstupný lístok >>
+
+[POKYN] Asi 1,5 minúty. Ukončite aktivitu a spustite časť T3.
+
+
+ZÁVEREČNÝ TEST (minúty 67–90)
+--------------------------------------------------------------------------
+[POKYN] Žiaci píšu test T3 a dotazník D3. Asistent je počas testu vypnutý
+        vo všetkých podmienkach.

@@ -1,0 +1,372 @@
+TODO: prejst a precitat toto vsetko osobne. zvalidovat to
+
+==========================================================================
+INFORMATIKA · TEXT VÝKLADU PRE UČITEĽA
+  I1  Prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka
+==========================================================================
+Verzia:  návrh 1, 7. 12. 2026. Pred pilotom overiť s učiteľom informatiky.
+Zdroj:   podklady SPŠ Fajnorka, Tematické okruhy Python, okruhy 1–8
+         (program, premenné, dátové typy, operátory, print, input,
+         konverzia typov, if/else). Cvičenia nechala škola na nás – úlohy
+         v aplikácii a príklady v tomto texte sú navrhnuté podľa okruhov.
+
+
+AKO S TÝMTO TEXTOM PRACOVAŤ
+--------------------------------------------------------------------------
+Text je napísaný tak, aby sa dal predniesť doslova. Môžete ho povedať aj
+vlastnými slovami, ale všetky body, príklady a čísla musia zostať, lebo
+výklad a zhrnutie sú v podmienkach K, G aj A rovnaké. Tri záverečné vety
+zhrnutia povedzte doslova.
+
+Označenia v texte:
+
+  << teraz ukážte žiakom hands-on: NÁZOV >>
+  << teraz ukážte žiakom animáciu: NÁZOV >>
+  << teraz ukážte žiakom aktivitu: NÁZOV >>
+      V paneli učiteľa nájdite v časti Aktivity kartu s týmto názvom
+      a stlačte Spustiť. Aktivita sa naraz zobrazí všetkým žiakom. Keď
+      žiaci skončia, stlačte Zverejniť výsledky triede, ak je toto
+      tlačidlo k dispozícii, a potom Ukončiť aktivitu.
+
+  [TABUĽA]  napíšte alebo nakreslite na tabuľu
+  [POKYN]   poznámka pre vás, nečíta sa nahlas
+
+Všetko ostatné je text, ktorý hovoríte žiakom.
+
+Programy v aktivitách sa krokujú v prehliadači podľa vopred pripraveného
+priebehu – Python sa v nich nespúšťa. Ak chcete program ukázať naživo
+v IDLE, urobte to len s programami, ktoré sú v tomto texte.
+
+
+PRAVIDLÁ HODINY (prílohy A a D diplomovej práce)
+--------------------------------------------------------------------------
+• Nepridávajte príklady, ktoré v texte nie sú.
+• Neriešte žiakom úlohy zo sady. V zhrnutí prejdite len tie, ktoré sú v
+  texte.
+• Nehovorte, ktorá podmienka je podľa vás lepšia, a nekomentujte
+  asistenta.
+• Výklad má trvať 22 ± 4 minúty a zhrnutie 10 ± 3 minúty. Minúty pri
+  nadpisoch sú orientačné a treba ich overiť v pilote.
+• Ak meškáte, skráťte komentár po aktivite. Aktivity nevynechávajte a
+  každú odchýlku zapíšte do kontrolného listu vernosti.
+• Testy pred hodinou neotvárajte a žiakom ich neukazujte.
+
+
+ČASOVÝ RÁMEC HODINY
+--------------------------------------------------------------------------
+  minúty    blok                  čo sa deje
+  0–4       úvod                  pripojenie žiakov, oznámenie témy
+  4–26      výklad                text v tomto súbore
+  26–58     samostatná práca      úlohy v aplikácii, tu sa podmienky líšia
+  58–68     zhrnutie              text v tomto súbore
+  potom     test a dotazník       podľa pokynov k testu
+
+
+PRECHOD NA SAMOSTATNÚ PRÁCU (znenie z prílohy D)
+--------------------------------------------------------------------------
+Na konci výkladu v paneli prepnite fázu na „Samostatná práca“ a podľa
+podmienky hodiny urobte toto:
+
+  K  Panel asistenta je skrytý. Žiaci pracujú samostatne alebo vo dvojiciach
+     podľa zvyku triedy. Na otázky odpovedáte ako bežne, ale nedávate
+     úplné riešenie.
+
+  G  Prečítajte doslova: „Počas riešenia máš k dispozícii asistenta. Môžeš
+     ho používať tak, ako uznáš za vhodné. Na konci hodiny píšete krátky
+     test, v ktorom asistenta k dispozícii mať nebudete.“
+     Odpovedáte len na organizačné otázky. Na otázky k obsahu odpovedajte:
+     „Skús sa spýtať asistenta.“
+
+  A  Prečítajte to isté ako v podmienke G a pridajte vetu: „Asistent ti
+     nedá hotové riešenie, ale pomôže ti k nemu dôjsť.“
+
+
+##########################################################################
+I1 · PRVÉ PROGRAMY V PYTHONE
+##########################################################################
+Cieľ hodiny: žiak vysvetlí, čo robí priradenie do premennej, rozlíši typy
+int, float, str a bool, predpovie výsledok operátorov + a * pri číslach
+a pri textoch, načíta vstup cez input() a prevedie ho na číslo pomocou
+int() alebo float() a napíše jednoduchú podmienku if/else so správnym
+odsadením.
+
+Čo si pripraviť: projektor s panelom učiteľa, tabuľu. Žiaci nepotrebujú
+mať nainštalovaný Python – všetko na hodine sa deje v aplikácii.
+
+Aktivity tejto hodiny v poradí, v akom sa spúšťajú:
+
+  fáza      názov karty v paneli                 typ               min
+  výklad    Premenná si pamätá hodnotu           animácia          2
+  výklad    Aký je to typ?                       rýchla otázka     1
+  výklad    Delenie                              rýchla otázka     1
+  výklad    Plus s textom                        predpoveď         1,5
+  výklad    Sčítanie, ktoré nesčíta              predpoveď         1,5
+  výklad    Prevod textu na číslo                animácia          1,5
+  výklad    Ktorá podmienka platí?               rýchla otázka     1
+  výklad    Program sa rozhoduje                 hands-on          2,5
+  výklad    Odhad vlastného výkonu               predpoveď         0,5
+  zhrnutie  Poskladaj program                    zoraďovanie       1,5
+  zhrnutie  Od vstupu k výsledku                 zoraďovanie       1,5
+  zhrnutie  Výstupný lístok                      reflexia          1,5
+
+V knižnici sú aj karty Koľko je x? a Ktorý riadok skončí chybou?. Na
+hodine v štúdii ich nespúšťajte (výklad by sa predĺžil); sú na
+precvičenie mimo výskumu.
+
+
+ÚVOD (minúty 0–4)
+--------------------------------------------------------------------------
+[POKYN] V paneli učiteľa spustite hodinu, zapnite fázu „Úvod“ a premietnite
+        QR kód a kód hodiny.
+
+Dobrý deň. Otvorte v prehliadači adresu z tabule alebo naskenujte QR kód a
+zadajte svoj kód z obálky. Aplikácia sa vás spýta, či súhlasíte so
+zaznamenaním. Rozhodnutie je vaše a na dnešnej práci nič nemení.
+
+Dnešná téma sú prvé programy v Pythone: premenné, typy údajov, vstup,
+výstup a jednoduchá podmienka. Najprv budem vysvetľovať a popri tom si
+budete veci skúšať vo svojom zariadení. Potom budete samostatne riešiť
+úlohy a na konci si vybrané úlohy prejdeme spolu.
+
+
+VÝKLAD (minúty 4–26)
+--------------------------------------------------------------------------
+[POKYN] Prepnite fázu na „Výklad“.
+
+1. Program a premenná (minúty 4–8)
+
+Program je postup – algoritmus – zapísaný tak, aby mu rozumel počítač.
+Python číta program zhora nadol a vykonáva riadok po riadku. Musí byť
+napísaný presne podľa pravidiel jazyka; týmto pravidlám hovoríme syntax.
+Keď syntax nesedí, Python program vôbec nespustí a ohlási chybu.
+
+Premenná je pomenované miesto, kam si program uloží hodnotu. Hodnotu do
+nej vložíme priradením. Znak „rovná sa“ tu neznamená rovnicu ako v
+matematike, ale príkaz: vypočítaj pravú stranu a výsledok ulož do
+premennej vľavo.
+
+[TABUĽA]  body = 10
+          body = body + 5
+          print(body)          →  15
+
+Druhý riadok by bol v matematike nezmysel. V Pythone znamená: zober
+starú hodnotu 10, pripočítaj 5 a výsledok 15 ulož späť do premennej body.
+Stará hodnota sa tým prepíše.
+
+Pozrite sa, čo sa deje v pamäti, keď jedna premenná dostane hodnotu
+druhej.
+
+<< teraz ukážte žiakom animáciu: Premenná si pamätá hodnotu >>
+
+[POKYN] Žiaci krokujú program vlastným tempom, asi 2 minúty. Potom
+        stlačte Ukončiť aktivitu.
+
+Čo ste videli? Príkaz y = x skopíroval do y hodnotu, ktorú malo x práve
+v tej chvíli. Keď sme potom zmenili x, premenná y sa nezmenila. Premenné
+nie sú prepojené – každá si pamätá svoju hodnotu.
+
+2. Typy údajov (minúty 8–12)
+
+Každá hodnota má typ. Dnes budeme potrebovať štyri. Celé číslo, int,
+napríklad 42. Desatinné číslo, float, napríklad 1.5 – pozor, v Pythone sa
+píše desatinná bodka, nie čiarka. Text, str, je čokoľvek v úvodzovkách,
+napríklad "Ahoj". A logická hodnota, bool, má len dve možnosti: True
+a False, teda pravda a nepravda.
+
+[TABUĽA]  int     42          celé číslo
+          float   1.5         desatinné číslo (bodka!)
+          str     "Ahoj"      text v úvodzovkách
+          bool    True, False pravda, nepravda
+          type(hodnota)       zistí typ
+
+Typ zistíme funkciou type. Napríklad print(type(1.5)) vypíše, že ide
+o float. Skúste, či rozlíšite text od čísla.
+
+<< teraz ukážte žiakom aktivitu: Aký je to typ? >>
+
+[POKYN] Asi minúta, potom Zverejniť výsledky triede a Ukončiť aktivitu.
+        Správne je „str“.
+
+Úvodzovky rozhodujú. "3.14" vyzerá ako číslo, ale pre Python je to text.
+
+3. Operátory (minúty 12–16)
+
+Aritmetické operátory poznáte: plus, mínus, krát sa píše hviezdičkou
+a delenie lomkou.
+
+[TABUĽA]  +  sčítanie      -  odčítanie      *  násobenie      /  delenie
+
+Pri delení je jedna zvláštnosť. Skúste ju odhadnúť.
+
+<< teraz ukážte žiakom aktivitu: Delenie >>
+
+[POKYN] Asi minúta, zverejnite výsledky a ukončite aktivitu. Správne je
+        „3.5“.
+
+Lomka dáva v Pythone vždy desatinné číslo, typ float – aj 8 / 4 je 2.0,
+nie 2. A výsledok sa vypíše s bodkou.
+
+Operátor plus má ešte jednu úlohu: vie spájať texty. "Dobrý" + " deň"
+dá text "Dobrý deň". Čo sa stane, keď sú v úvodzovkách číslice?
+
+<< teraz ukážte žiakom aktivitu: Plus s textom >>
+
+[POKYN] Žiaci najprv tipnú a potom si výsledok prekrokujú, asi 1,5
+        minúty. Zverejnite výsledky a ukončite aktivitu. Správne je „22“.
+
+Ten istý operátor robí s textami niečo iné ako s číslami. Pri číslach
+sčítava, pri textoch spája. Text a číslo sa ním spojiť nedajú – Python
+ohlási chybu TypeError.
+
+[TABUĽA]  "ab" + "cd"  →  "abcd"       "ab" * 2  →  "abab"
+          "ab" + 5     →  chyba TypeError
+
+4. Výstup a vstup (minúty 16–21)
+
+Funkcia print vypíše na obrazovku text, hodnoty premenných aj výsledky
+výpočtov. Ak jej dáme viac vecí oddelených čiarkou, vypíše ich vedľa
+seba a medzi ne vloží medzeru. Čiarka v print funguje pre texty aj
+čísla, takže pri nej typy neriešime.
+
+[TABUĽA]  meno = "Peter"
+          print("Ahoj", meno, "!")        →  Ahoj Peter !
+          print("Výsledok:", 2 * 21)       →  Výsledok: 42
+
+Funkcia input získa údaj od používateľa. Vypíše výzvu, počká, kým
+používateľ niečo napíše a stlačí Enter, a napísané vráti. Pozor na jednu
+vec: input vždy vráti text, aj keď používateľ napíše číslo. Pozrite sa,
+čo to spraví v programe, ktorý má sčítať dve čísla.
+
+<< teraz ukážte žiakom aktivitu: Sčítanie, ktoré nesčíta >>
+
+[POKYN] Žiaci tipnú a potom krokujú, asi 1,5 minúty. Zverejnite
+        výsledky a ukončite aktivitu. Správne je „76“.
+
+Program nesčítal, ale spojil dva texty. Riešením je prevod typu. Funkcia
+int prevedie text na celé číslo, funkcia float na desatinné číslo.
+
+<< teraz ukážte žiakom animáciu: Prevod textu na číslo >>
+
+[POKYN] Asi 1,5 minúty, žiaci sledujú stĺpec typ. Potom ukončite
+        aktivitu.
+
+[TABUĽA]  vek = int(input("Vek: "))         celé číslo
+          vaha = float(input("Váha: "))     desatinné číslo
+
+Kedy int a kedy float? Ak môže byť vstup desatinný – cena, váha, teplota
+– použijeme float. Ak ide o počet kusov alebo vek v rokoch, stačí int.
+Keby používateľ do int napísal 3.7, program skončí chybou ValueError.
+
+5. Podmienka if, else (minúty 21–25)
+
+Doteraz program vykonal vždy všetky riadky. Podmienka mu dovolí
+rozhodnúť sa. Za slovo if napíšeme porovnanie, za ním dvojbodku a na
+ďalšie riadky odsadené príkazy, ktoré sa vykonajú, len ak porovnanie
+platí. Za else s dvojbodkou nasledujú príkazy pre opačný prípad.
+
+[TABUĽA]  teplota = float(input("Teplota: "))
+          if teplota < 0:
+              print("Mrzne.")
+          else:
+              print("Nemrzne.")
+          print("Hotovo.")
+
+[TABUĽA]  porovnania:  <   >   <=   >=   ==  (rovná sa)   !=  (nerovná sa)
+
+Odsadenie – štyri medzery – nie je ozdoba. Podľa neho Python vie, ktoré
+riadky patria pod if a ktoré pod else. Riadok print("Hotovo.") nie je
+odsadený, preto sa vykoná vždy. A pozor: jedno rovná sa je priradenie,
+dve rovná sa sú porovnanie.
+
+<< teraz ukážte žiakom aktivitu: Ktorá podmienka platí? >>
+
+[POKYN] Asi minúta, zverejnite výsledky a ukončite aktivitu. Správne je
+        „skore >= 100“.
+
+Teraz si pozrite, ktoré riadky programu sa naozaj vykonajú pri dvoch
+rôznych vstupoch.
+
+<< teraz ukážte žiakom hands-on: Program sa rozhoduje >>
+
+[POKYN] Asi 2,5 minúty. Žiaci krokujú dve spustenia (vstup 35 a 20).
+        Potom v paneli otvorte Zobraziť odpovede, prečítajte jednu alebo
+        dve vety bez mien a stlačte Ukončiť aktivitu.
+
+Pri každom spustení sa vykonala len jedna z dvoch vetiev a posledný
+riadok bez odsadenia sa vykonal vždy. Pri presne 20 percentách podmienka
+platila, lebo menšie alebo rovné zahŕňa aj rovnosť.
+
+6. Na záver výkladu (minúty 25–26)
+
+Zopakujme to podstatné: priradenie ukladá hodnotu do premennej, input
+vracia text, int a float ho prevedú na číslo a if s dvojbodkou
+a odsadením rozhoduje, ktoré riadky sa vykonajú.
+
+Na záver výkladu si odhadnite, ako vám pôjdu úlohy.
+
+<< teraz ukážte žiakom aktivitu: Odhad vlastného výkonu >>
+
+[POKYN] Asi 30 sekúnd. Výsledky nezverejňujte, ukončite aktivitu a
+        prejdite na samostatnú prácu podľa pokynov na začiatku súboru.
+
+
+SAMOSTATNÁ PRÁCA (minúty 26–58)
+--------------------------------------------------------------------------
+[POKYN] Žiaci riešia v aplikácii úlohy U1 až U8. V tomto čase sa
+        nevykladá.
+
+
+ZHRNUTIE (minúty 58–68)
+--------------------------------------------------------------------------
+[POKYN] Prepnite fázu na „Zhrnutie“.
+
+Prejdime si tri úlohy.
+
+Úloha U4. Program mal sčítať 12 a 30, ale vypísal 1230. Prečo a ako ho
+opravíte?
+
+[POKYN] Nechajte odpovedať žiaka a potom doplňte:
+
+Funkcia input vracia text. Plus texty spojí, preto vznikne 1230. Oprava:
+každý vstup obalíme funkciou int, napríklad a = int(input("Prvé číslo:
+")). Potom sú v premenných čísla a plus ich sčíta: 42.
+
+Úloha U7. V programe s teplotou boli dve chyby. Ktoré?
+
+[POKYN] Nechajte odpovedať žiaka a potom doplňte:
+
+Za podmienkou if teplota > 30 chýba dvojbodka a riadok s print pod ňou
+nie je odsadený. Python by program kvôli tomu vôbec nespustil – je to
+chyba syntaxe.
+
+Úloha U8. Lístky: prečo pri cene float a pri počte int?
+
+[POKYN] Zozbierajte dve až tri odlišné zdôvodnenia a nechajte žiakov,
+        nech ich porovnajú. Žiadne nevyhlasujte za jediné správne.
+
+Teraz si overíme, či viete poskladať celý program.
+
+<< teraz ukážte žiakom aktivitu: Poskladaj program >>
+
+[POKYN] Asi 1,5 minúty. Správne poradie: načítanie teploty cez float,
+        if t > 30 s dvojbodkou, odsadený print, else, odsadený print.
+        Zverejnite výsledky a ukončite aktivitu.
+
+<< teraz ukážte žiakom aktivitu: Od vstupu k výsledku >>
+
+[POKYN] Asi 1,5 minúty. Správne poradie: výzva, používateľ píše, input
+        vráti text "1.8", float ho prevedie, uloženie do premennej, print
+        vypíše 180.0. Zverejnite výsledky a ukončite aktivitu.
+
+[POKYN] Nasledujúce tri vety povedzte doslova.
+
+Priradenie neznamená rovnicu: vypočíta pravú stranu a výsledok uloží do
+premennej vľavo.
+Funkcia input vždy vráti text; ak s ním chceme počítať, prevedieme ho
+funkciou int alebo float.
+Za if a else patrí dvojbodka a príkazy, ktoré k nim patria, musia byť
+odsadené.
+
+<< teraz ukážte žiakom aktivitu: Výstupný lístok >>
+
+[POKYN] Asi 1,5 minúty. Ukončite aktivitu. Potom nasleduje test.
