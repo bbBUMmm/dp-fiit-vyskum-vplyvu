@@ -1,0 +1,225 @@
+{
+  "topic": "rovnomerný pohyb po kružnici a gravitačné pole Slnka",
+  "lesson_id": "F1",
+  "subject": "fyzika",
+  "grade": "druhého ročníka",
+  "status": "Dvojhodinovka podľa podkladov SPŠ Fajnorka (prezentácie Rovnomerný pohyb po kružnici a Slnečná sústava, RPPK – zadania). Keplerove zákony nie sú v podkladoch, preto ani v úlohách. Pred hodinou overiť s vyučujúcim fyziky.",
+  "skills": [
+    "perioda_frekvencia",
+    "uhlova_rychlost",
+    "smer_rychlosti",
+    "dostredive_zrychlenie",
+    "jednotky",
+    "tiaz_na_planetach",
+    "obeh_planet"
+  ],
+  "skill_labels": {
+    "perioda_frekvencia": "perióda a frekvencia",
+    "uhlova_rychlost": "uhlová rýchlosť a vzťah v = ω · r",
+    "smer_rychlosti": "smer rýchlosti pri pohybe po kružnici",
+    "dostredive_zrychlenie": "dostredivé zrýchlenie",
+    "jednotky": "premena jednotiek a rozmerová skúška",
+    "tiaz_na_planetach": "gravitačné zrýchlenie, tiaž a hmotnosť na iných telesách",
+    "obeh_planet": "obeh planét okolo Slnka ako pohyb po kružnici"
+  },
+  "tasks": [
+    {
+      "id": "U1",
+      "skill": "perioda_frekvencia",
+      "level": "apply",
+      "prompt": "Koleso sa otočí 90-krát za 0,15 minúty. Vypočítaj jeho frekvenciu a periódu. Urob aj rozmerovú skúšku.",
+      "answer": "f = 10 Hz; T = 0,1 s",
+      "check": {
+        "type": "all",
+        "values": [
+          10,
+          0.1
+        ],
+        "tolerance": 0.001
+      },
+      "solution": "t = 0,15 min = 0,15 · 60 s = 9 s, n = 90 otáčok.\nf = n / t = 90 / 9 s = 10 Hz.\nT = 1 / f = 1 / 10 Hz = 0,1 s.\nRozmerová skúška: [f] = 1 / s = s⁻¹ = Hz; [T] = 1 / Hz = 1 / s⁻¹ = s.",
+      "scaffold_for": "U1s"
+    },
+    {
+      "id": "U1s",
+      "skill": "jednotky",
+      "level": "understand",
+      "prompt": "Koľko sekúnd je 0,15 minúty? A koľko otáčok urobí koleso za jednu sekundu, ak urobí 90 otáčok za 9 sekúnd?",
+      "answer": "9 s; 10 otáčok za sekundu",
+      "check": {
+        "type": "all",
+        "values": [
+          9,
+          10
+        ]
+      },
+      "solution": "1 min = 60 s, preto 0,15 min = 0,15 · 60 = 9 s.\nZa 9 s urobí 90 otáčok, za 1 s teda 90 / 9 = 10 otáčok. To je práve frekvencia: 10 Hz."
+    },
+    {
+      "id": "U2",
+      "skill": "tiaz_na_planetach",
+      "level": "apply",
+      "prompt": "Astronaut má hmotnosť 80 kg. Akú veľkú tiaž má na Zemi (g = 9,81 m/s²) a akú na Marse (g = 3,69 m/s²)? Akú hmotnosť má na Marse?",
+      "answer": "Zem: 784,8 N; Mars: 295,2 N; hmotnosť je stále 80 kg",
+      "check": {
+        "type": "all",
+        "values": [
+          784.8,
+          295.2
+        ],
+        "tolerance": 0.6
+      },
+      "solution": "Tiaž G = m · g.\nZem: G = 80 kg · 9,81 m/s² = 784,8 N.\nMars: G = 80 kg · 3,69 m/s² = 295,2 N, asi 0,38-krát toľko.\nHmotnosť sa nemení: na Marse je stále 80 kg. Mení sa len to, akou silou ho planéta priťahuje.",
+      "scaffold_for": "U2s"
+    },
+    {
+      "id": "U2s",
+      "skill": "tiaz_na_planetach",
+      "level": "understand",
+      "prompt": "Teleso prenesieš zo Zeme na Mars. Zmení sa jeho hmotnosť? Zmení sa jeho tiaž? Zdôvodni.",
+      "answer": "hmotnosť nie; tiaž áno (je menšia), lebo g na Marse je menšie",
+      "solution": "Hmotnosť je vlastnosť telesa (koľko je v ňom látky), na mieste nezávisí: zostáva rovnaká.\nTiaž je sila, ktorou teleso priťahuje planéta: G = m · g. Na Marse je g = 3,69 m/s², menej ako na Zemi (9,81 m/s²), preto je tiaž menšia."
+    },
+    {
+      "id": "U3",
+      "skill": "uhlova_rychlost",
+      "level": "apply",
+      "prompt": "Priemer kolesa lokomotívy je 1,5 m. Jeho uhlová rýchlosť je 7 rad/s. Akou veľkou obvodovou rýchlosťou sa pohybuje bod na obvode kolesa? Urob aj rozmerovú skúšku.",
+      "answer": "v = 5,25 m/s",
+      "check": {
+        "type": "number",
+        "value": 5.25,
+        "tolerance": 0.01
+      },
+      "solution": "Polomer je polovica priemeru: r = 1,5 m / 2 = 0,75 m.\nv = ω · r = 7 rad/s · 0,75 m = 5,25 m/s.\nRozmerová skúška: [v] = s⁻¹ · m = m/s (radián je bezrozmerný).",
+      "scaffold_for": "U3s"
+    },
+    {
+      "id": "U3s",
+      "skill": "uhlova_rychlost",
+      "level": "understand",
+      "prompt": "Aký je polomer kolesa s priemerom 1,5 m? Akou rýchlosťou sa pohybuje bod vo vzdialenosti 0,5 m od osi kolesa, ktoré sa otáča uhlovou rýchlosťou 4 rad/s?",
+      "answer": "r = 0,75 m; v = 2 m/s",
+      "check": {
+        "type": "all",
+        "values": [
+          0.75,
+          2
+        ]
+      },
+      "solution": "Polomer je polovica priemeru: 1,5 / 2 = 0,75 m.\nv = ω · r = 4 rad/s · 0,5 m = 2 m/s. Bod ďalej od osi ide rýchlejšie, hoci uhlová rýchlosť celého kolesa je rovnaká."
+    },
+    {
+      "id": "U4",
+      "skill": "smer_rychlosti",
+      "level": "analyse",
+      "prompt": "Mokrý dáždnik držíš zvislo a roztočíš ho v smere hodinových ručičiek (pri pohľade zhora, sever je hore). Z okraja dáždnika sa odtrhne kvapka práve v mieste, ktoré je na juh od rúčky. Ktorým smerom (na ktorú svetovú stranu) kvapka odletí? Zdôvodni a vysvetli, prečo neodletí na juh.",
+      "answer": "na západ, v smere dotyčnice ku kružnici (nie na juh, teda nie von od stredu)",
+      "solution": "Pri pohľade zhora sa okraj dáždnika pohybuje v smere hodinových ručičiek: hore (na severe) ide na východ, vpravo na juh, dole (na juhu) na západ a vľavo na sever.\nRýchlosť má v každom okamihu smer dotyčnice ku kružnici. Keď sa kvapka odtrhne, látka dáždnika ju už nedrží na kružnici (nepôsobí na ňu sila do stredu), preto sa pohybuje priamočiaro v smere, ktorý mala jej rýchlosť v tej chvíli – na západ.\nNa juh, teda „von od stredu“, by letela len vtedy, keby na ňu pôsobila odstredivá sila; taká sila tu nepôsobí.",
+      "check": {
+        "type": "contains",
+        "any": [
+          "západ"
+        ]
+      }
+    },
+    {
+      "id": "U5",
+      "skill": "obeh_planet",
+      "level": "apply",
+      "prompt": "Zem obieha okolo Slnka približne po kružnici s polomerom 150 miliónov km. Jeden obeh trvá 365 dní. Vypočítaj veľkosť obežnej rýchlosti Zeme v km/s.",
+      "answer": "v ≈ 29,9 km/s",
+      "check": {
+        "type": "number",
+        "value": 29.9,
+        "tolerance": 0.2
+      },
+      "solution": "Pohyb Zeme okolo Slnka berieme ako rovnomerný pohyb po kružnici: v = 2πr / T.\nr = 150 000 000 km = 1,5 · 10⁸ km, T = 365 · 24 · 3 600 s = 31 536 000 s.\nv = 2 · 3,14 · 1,5 · 10⁸ km / 31 536 000 s ≈ 29,9 km/s.",
+      "harder_variant": "U5h",
+      "scaffold_for": "U5s"
+    },
+    {
+      "id": "U5s",
+      "skill": "obeh_planet",
+      "level": "understand",
+      "prompt": "Akú dráhu prejde Zem za jeden obeh okolo Slnka, ak je polomer jej dráhy 150 miliónov km? A koľko sekúnd má 365 dní?",
+      "answer": "dráha = 2π · 150 mil. km ≈ 942 mil. km; 365 dní = 31 536 000 s",
+      "check": {
+        "type": "number",
+        "value": 31536000
+      },
+      "solution": "Dráha za jeden obeh je obvod kružnice: s = 2πr = 2 · 3,14 · 150 mil. km ≈ 942 mil. km.\n365 dní · 24 h · 3 600 s = 31 536 000 s.\nRýchlosť je potom podiel dráhy a času."
+    },
+    {
+      "id": "U5h",
+      "skill": "obeh_planet",
+      "level": "analyse",
+      "prompt": "Zem obieha Slnko rýchlosťou asi 29,9 km/s po kružnici s polomerom 150 miliónov km. Aké veľké je jej dostredivé zrýchlenie? Ktoré teleso ho spôsobuje a kam smeruje?",
+      "answer": "a ≈ 0,006 m/s²; spôsobuje ho gravitačná sila Slnka, smeruje do stredu Slnka",
+      "check": {
+        "type": "number",
+        "value": 0.006,
+        "tolerance": 0.0003
+      },
+      "solution": "a = v² / r = (29 900 m/s)² / 1,5 · 10¹¹ m ≈ 0,006 m/s².\nZrýchlenie spôsobuje gravitačná sila Slnka; smeruje do stredu dráhy, teda k Slnku. Je malé, lebo Slnko je veľmi ďaleko, ale stačí na to, aby Zem neodletela po dotyčnici."
+    },
+    {
+      "id": "U6",
+      "skill": "dostredive_zrychlenie",
+      "level": "apply",
+      "prompt": "Auto vošlo do zákruty s polomerom 100 m a získalo dostredivé zrýchlenie s veľkosťou 4 m/s². Akou veľkou rýchlosťou vošlo do zákruty? Vyjadri ju v m/s aj v km/h a urob rozmerovú skúšku.",
+      "answer": "v = 20 m/s = 72 km/h",
+      "check": {
+        "type": "all",
+        "values": [
+          20,
+          72
+        ]
+      },
+      "solution": "a = v² / r, preto v = √(a · r) = √(4 · 100) = √400 = 20 m/s.\n20 m/s = 20 · 3,6 km/h = 72 km/h.\nRozmerová skúška: [v] = √(m/s² · m) = √(m²/s²) = m/s.",
+      "scaffold_for": "U6s"
+    },
+    {
+      "id": "U6s",
+      "skill": "jednotky",
+      "level": "understand",
+      "prompt": "Ako z rovnice a = v² / r vyjadríš rýchlosť v? A koľko km/h je 10 m/s?",
+      "answer": "v = √(a · r); 10 m/s = 36 km/h",
+      "check": {
+        "type": "number",
+        "value": 36
+      },
+      "solution": "a = v² / r → vynásobíme r: v² = a · r → odmocníme: v = √(a · r).\n1 m/s = 3,6 km/h (3 600 s v hodine, 1 000 m v kilometri), preto 10 m/s = 36 km/h."
+    },
+    {
+      "id": "U7",
+      "skill": "dostredive_zrychlenie",
+      "level": "analyse",
+      "prompt": "Spolužiak tvrdí: „Pri rovnomernom pohybe po kružnici sa veľkosť rýchlosti nemení, preto je zrýchlenie nulové.“ Nájdi chybu v jeho úvahe a napíš, kam zrýchlenie smeruje.",
+      "answer": "rýchlosť je vektor, mení sa jej smer; zmena rýchlosti znamená zrýchlenie, ktoré smeruje do stredu kružnice (dostredivé)",
+      "solution": "Rýchlosť je vektor: má veľkosť aj smer. Pri rovnomernom pohybe po kružnici je veľkosť stála, ale smer sa neustále mení (vždy po dotyčnici).\nKaždá zmena rýchlosti, aj zmena len smeru, znamená zrýchlenie. Vektor zmeny rýchlosti Δv a teda aj zrýchlenie smeruje do stredu kružnice – je to dostredivé zrýchlenie s veľkosťou a = v² / r.\nRovnomerný pohyb po kružnici je teda pohyb so zrýchlením."
+    },
+    {
+      "id": "U8",
+      "skill": "obeh_planet",
+      "level": "evaluate",
+      "prompt": "Spolužiak tvrdí: „Planéty ďaleko od Slnka obiehajú dlhšie len preto, že majú dlhšiu dráhu. Idú rovnako rýchlo ako Zem.“ Posúď jeho tvrdenie pomocou údajov: Zem obieha rýchlosťou 29,8 km/s, Jupiter (5,2-krát ďalej) rýchlosťou 13,1 km/s. Ako to súvisí s gravitačným poľom Slnka?",
+      "answer": "tvrdenie je nesprávne: Jupiter ide pomalšie (13,1 < 29,8 km/s); gravitačné pôsobenie Slnka so vzdialenosťou slabne, preto vzdialená planéta ide pomalšie a jej rok je dlhší z dvoch dôvodov",
+      "solution": "Tvrdenie je nesprávne. Keby išiel Jupiter rovnako rýchlo ako Zem, jeho rok by bol 5,2-krát dlhší (dlhšia dráha). Jupiter však ide len 13,1 km/s, menej ako polovičnou rýchlosťou Zeme, preto je jeho rok až 11,9-krát dlhší.\nGravitačné pôsobenie Slnka so vzdialenosťou slabne. Na vzdialenej dráhe stačí na udržanie planéty na kružnici menšie dostredivé zrýchlenie, a teda menšia rýchlosť. Dlhšia dráha aj menšia rýchlosť spolu predlžujú obežnú dobu.",
+      "harder_variant": "U8h"
+    },
+    {
+      "id": "U8h",
+      "skill": "obeh_planet",
+      "level": "create",
+      "prompt": "Mesiac obieha okolo Zeme vo vzdialenosti 384 000 km raz za 27,3 dňa. Navrhni postup, ako z týchto dvoch údajov zistiť jeho dostredivé zrýchlenie, a vypočítaj ho. Porovnaj ho s 9,81 m/s².",
+      "answer": "v = 2πr / T ≈ 1,02 km/s; a = v² / r ≈ 0,0027 m/s², asi 3 600-krát menej ako na povrchu Zeme",
+      "check": {
+        "type": "number",
+        "value": 0.0027,
+        "tolerance": 0.0002
+      },
+      "solution": "T = 27,3 · 24 · 3 600 s ≈ 2 358 720 s, r = 3,84 · 10⁸ m.\nv = 2πr / T = 2 · 3,14 · 3,84 · 10⁸ m / 2 358 720 s ≈ 1 023 m/s.\na = v² / r = 1 023² / 3,84 · 10⁸ ≈ 0,0027 m/s².\nTo je asi 3 600-krát menej ako 9,81 m/s². Mesiac je 60-krát ďalej od stredu Zeme ako jej povrch a 60² = 3 600 – gravitácia slabne s druhou mocninou vzdialenosti."
+    }
+  ]
+}

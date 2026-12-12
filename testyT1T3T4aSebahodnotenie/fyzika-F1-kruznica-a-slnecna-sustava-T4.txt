@@ -1,0 +1,606 @@
+==========================================================================
+FYZIKA · F1 Rovnomerný pohyb po kružnici a gravitačné pole Slnka
+T4 · ODLOŽENÝ TEST · tri týždne po hodine, bez ohlásenia termínu
+==========================================================================
+Forma:      F1-T4
+Predmet:    fyzika
+Téma:       F1 · Rovnomerný pohyb po kružnici a gravitačné pole Slnka
+Test:       T4 · odložený test po troch týždňoch
+Kotvy:      F1-T3 (A1, A3, A4, A5, A6, A9 sú znak po znaku rovnaké)
+Dotazník:   D4 (pred testom časť Q, po teste časť Z)
+Rozsah:     32 úloh · 72 bodov · približne 65 minút (dve vyučovacie hodiny
+            s prestávkou po časti B) + dotazník 4 minúty
+
+Kód žiaka (z obálky): ____________________      Dátum: ______________
+
+POKYNY
+• Test nie je na známku. Skús každú úlohu; aj čiastočná úvaha sa počíta.
+• Test má dve polovice: časti P, A, B a po prestávke časti C, D.
+• Nepoužívaj mobil, internet, poznámky ani asistenta. Kalkulačku môžeš
+  použiť (jednoduchú, nie v mobile).
+• Ak úlohu nevieš, napíš „neviem“ alebo ju nechaj prázdnu a pokračuj ďalej.
+
+DOHODY PLATNÉ V CELOM TESTE
+• Telesá v úlohách považujeme za hmotné body.
+• Odpor vzduchu a trenie zanedbávame, ak nie je uvedené inak.
+• Dráhy planét a mesiacov považujeme za kružnice, ak nie je uvedené inak.
+• Tiaž telesa počítame ako súčin hmotnosti a gravitačného zrýchlenia.
+• Potrebné hodnoty gravitačného zrýchlenia sú uvedené pri úlohe.
+• Počítaj s π ≈ 3,14.
+
+
+ČASŤ P — Skôr než začneš (nezapočítava sa do bodov)
+--------------------------------------------------------------------------
+Pri každom riadku zakrúžkuj číslo od 0 do 100: 0 = určite to nedokážem,
+50 = možno to dokážem, 100 = určite to dokážem. Neexistujú správne
+odpovede; zaujíma nás, ako to vidíš teraz.
+
+P1  Nakoľko si teraz istý/á, že dokážeš vysvetliť, prečo je rovnomerný
+    pohyb po kružnici pohybom so zrýchlením?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P2  Nakoľko si teraz istý/á, že dokážeš vypočítať tiaž telesa na inej
+    planéte?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P3  Nakoľko si teraz istý/á, že dokážeš vypočítať frekvenciu a rýchlosť
+    telesa, ktoré rovnomerne obieha po kružnici?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P4  Nakoľko si teraz istý/á, že dokážeš rozlíšiť meteoroid, meteor
+    a meteorit?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P5  Nakoľko si teraz istý/á, že dokážeš vypočítať obežnú rýchlosť planéty
+    z jej vzdialenosti od Slnka a obežnej doby?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+
+ČASŤ A — Uzavreté úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Pri každej úlohe zakrúžkuj VŠETKY správne odpovede. Pri niektorých úlohách
+je správna jedna odpoveď, pri niektorých viac. Každá úloha má aspoň jednu
+správnu odpoveď.
+Hodnotenie: 2 body, ak označíš presne všetky správne odpovede; 1 bod pri
+jednej chybe (jedna správna chýba alebo jedna nesprávna je navyše);
+inak 0 bodov. Prázdna úloha má 0 bodov.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+A1  Ako sa nazýva prirodzené teleso, ktoré obieha okolo planéty?
+      a) planétka
+      b) kométa
+      c) meteoroid
+      d) mesiac
+      e) hviezda
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A2  Ktoré z týchto pohybov sú periodické?
+      a) obeh Zeme okolo Slnka
+      b) pád kameňa z mosta do rieky
+      c) pohyb hrotu sekundovej ručičky hodín
+      d) jazda auta po rovnej diaľnici stálou rýchlosťou
+      e) otáčanie kolesa mlyna so stálymi otáčkami
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A3  Bod na obvode kolesa sa otáča rovnomerne. Čo platí pre oblúky, ktoré
+    opíše počas jednotlivých sekúnd?
+      a) sú rovnako dlhé
+      b) každý ďalší je dlhší
+      c) každý ďalší je kratší
+      d) ich dĺžka závisí od toho, ktorým smerom bod práve ide
+      e) nedajú sa porovnať, lebo sa mení smer pohybu
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A4  Čo udeľuje Mesiacu dostredivé zrýchlenie pri jeho obehu okolo Zeme?
+      a) magnetické pole Zeme
+      b) odstredivá sila
+      c) zotrvačnosť Mesiaca
+      d) atmosféra Zeme
+      e) gravitačná sila Zeme
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A5  Svetlo letí rýchlosťou 300 000 km/s. Ako dlho letí svetlo zo Slnka na
+    Zem, ak je ich vzdialenosť 150 miliónov km?
+      a) asi 500 s, teda asi 8,3 minúty
+      b) asi 0,5 s
+      c) asi 500 hodín
+      d) asi 50 s
+      e) asi 4,5 · 10¹³ s
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A6  Sedačka kolotoča obieha rovnomerne po kružnici s polomerom 3 m
+    s periódou 6 s. Ktoré údaje sú správne?
+      a) frekvencia je približne 0,17 Hz
+      b) rýchlosť sedačky je približne 18,8 m/s
+      c) uhlová rýchlosť je približne 1,05 rad/s
+      d) frekvencia je 6 Hz
+      e) rýchlosť sedačky je približne 3,14 m/s
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A7  Venuša obieha okolo Slnka po približne kruhovej dráhe s polomerom
+    108 miliónov km. Jeden obeh jej trvá 225 dní. Ktoré údaje sú správne?
+      a) Obežná doba Venuše je približne 1,94 · 10⁷ s.
+      b) Dĺžka dráhy jedného obehu je približne 680 miliónov km.
+      c) Obežná rýchlosť Venuše je približne 35 km/s.
+      d) Obežná rýchlosť Venuše je približne 3 milióny km/s.
+      e) Obežná rýchlosť Venuše je približne 17,5 km/s.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A8  Auto prejde zákrutou s polomerom 50 m stálou rýchlosťou 36 km/h. Aké
+    veľké je jeho dostredivé zrýchlenie?
+      a) 25,9 m/s²
+      b) 0,72 m/s²
+      c) 0,2 m/s²
+      d) 2 m/s²
+      e) 500 m/s²
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A9  V tabuľke je gravitačné zrýchlenie na povrchu niektorých telies:
+    Merkúr 3,7 m/s², Mars 3,7 m/s², Zem 9,81 m/s², Urán 8,7 m/s²,
+    Jupiter 23,1 m/s², Mesiac 1,6 m/s². Urán je oveľa väčší ako Zem.
+    Ktoré závery sú správne?
+      a) Na Merkúri a na Marse by mal ten istý človek rovnakú tiaž.
+      b) Na Jupiteri by mal človek asi 2,4-krát väčšiu tiaž ako na Zemi.
+      c) Na Mesiaci by mal človek asi 6-krát menšiu hmotnosť ako na Zemi.
+      d) Na Jupiteri by kameň padal z rovnakej výšky rovnako dlho ako na
+         Zemi.
+      e) Väčšia planéta má na povrchu vždy väčšie gravitačné zrýchlenie.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A10  Na rovnomerne sa otáčajúcom kolotoči sedia dvaja žiaci v rôznej
+    vzdialenosti od osi. Ktoré veličiny majú obaja rovnaké?
+      a) veľkosť rýchlosti
+      b) perióda
+      c) smer rýchlosti
+      d) uhlová rýchlosť
+      e) veľkosť dostredivého zrýchlenia
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A11  Žiaci počítali dostredivé zrýchlenie telesa, ktoré sa pohybuje
+    rýchlosťou 6 m/s po kružnici s polomerom 3 m. Ktorý postup aj výsledok
+    je správny?
+      a) a = v / r = 2 m/s²
+      b) a = v² / r = 12 m/s²
+      c) a = v · r = 18 m/s²
+      d) a = v² · r = 108 m/s²
+      e) a = r / v² ≈ 0,08 m/s²
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A12  Žiaci hodnotia tvrdenie: „Keby Slnko zrazu zmizlo, Zem by ďalej
+    obiehala po tej istej kružnici, lebo by nič nezmenilo jej rýchlosť.“
+    Ktoré hodnotenie je správne?
+      a) Tvrdenie je pravdivé: na obeh netreba nijakú silu.
+      b) Tvrdenie je nepravdivé: Zem by sa začala pohybovať priamočiaro,
+         po dotyčnici k svojej doterajšej dráhe.
+      c) Tvrdenie je nepravdivé: Zem by odletela kolmo von od miesta, kde
+         bolo Slnko.
+      d) Tvrdenie je nepravdivé: Zem by spadla do stredu sústavy.
+      e) Tvrdenie je pravdivé: Zem drží na dráhe Mesiac.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+ČASŤ B — Polootvorené úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Doplň krátku odpoveď: číslo do políčka (jednotka je uvedená za ním) alebo
+slovo. Postup nemusíš písať. Pri úlohách s viacerými políčkami dostaneš
+1 bod, ak je chybné len jedno políčko.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+B1  Doplň názov: (1) prirodzené teleso, ktoré obieha okolo planéty;
+    (2) svetelná stopa, ktorá vznikne, keď sa malé teleso z vesmíru
+    rozžeraví v atmosfére.
+    Odpoveď:   (1) ____________________      (2) ____________________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B2  Človek má hmotnosť 60 kg. Gravitačné zrýchlenie je na Zemi 9,81 m/s²,
+    na Mesiaci 1,62 m/s².
+    Odpoveď:   tiaž na Zemi = __________ N      tiaž na Mesiaci = ________ N
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B3  Disk sa rovnomerne otočí 45-krát za 0,5 minúty.
+    Odpoveď:   frekvencia = __________ Hz      perióda = __________ s
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B4  Phobos, mesiac Marsu, obieha okolo Marsu po kružnici s polomerom
+    9 380 km. Jeden obeh mu trvá 7,65 hodiny.
+    Odpoveď:   obežná doba = __________ s      obežná rýchlosť = ______ km/s
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B5  Auto má v zákrute s polomerom 80 m dostredivé zrýchlenie 5 m/s². Akou
+    rýchlosťou ide? Napíš ju (1) v m/s a (2) v km/h.
+    Odpoveď:   (1) __________ m/s      (2) __________ km/h
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B6  Robot s hmotnosťou 50 kg má na povrchu neznámej planéty tiaž 443,5 N.
+    Gravitačné zrýchlenie na povrchu je: Merkúr 3,7 m/s², Venuša
+    8,87 m/s², Jupiter 23,1 m/s², Neptún 11 m/s². (1) Aké gravitačné
+    zrýchlenie namerali? (2) Na ktorej planéte robot stojí?
+    Odpoveď:   (1) __________ m/s²      (2) ____________________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B7  Perióda telesa na kružnici sa skráti na polovicu, polomer sa nezmení.
+    Koľkokrát sa zväčší (1) rýchlosť telesa, (2) jeho dostredivé zrýchlenie?
+    Odpoveď:   (1) __________ -krát      (2) __________ -krát
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B8  Sekundová ručička hodín je dlhá 1,5 cm.
+    Odpoveď:   perióda = __________ s      rýchlosť hrotu = __________ mm/s
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+ČASŤ C — Otvorené úlohy (každá úloha 3 body)
+--------------------------------------------------------------------------
+Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup
+a zdôvodnenie, nielen výsledok.
+
+C1  Medzinárodná vesmírna stanica obieha okolo Zeme vo výške 400 km nad
+    povrchom. Polomer Zeme je 6 378 km a jeden obeh stanice trvá
+    92 minút. Vypočítaj polomer jej dráhy, jej obežnú rýchlosť v km/s
+    a v km/h a jej dostredivé zrýchlenie. Porovnaj zrýchlenie
+    s hodnotou 9,81 m/s².
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C2  Guľôčka sa kotúľa po vnútornom okraji obruče, ktorá leží na stole.
+    Z obruče vystrihneme štvrtinu. Opíš, po akej dráhe sa bude guľôčka
+    pohybovať, keď prejde k miestu, kde obruč chýba, a vysvetli prečo.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C3  Astronaut na Mesiaci (g = 1,6 m/s²) ľahko zdvihne ťažkú bednu
+    s prístrojmi. Keď ju však roztlačí po hladkej plošine, ťažko ju
+    zastaví – rovnako ťažko ako na Zemi. Vysvetli, prečo je zdvíhanie na
+    Mesiaci ľahšie, ale zastavenie nie.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C4  Vodič tvrdí: „Keď idem do zákruty dvakrát rýchlejšie, pneumatiky musia
+    zvládnuť dvakrát väčšie zrýchlenie do stredu.“ Posúď tvrdenie výpočtom
+    pre zákrutu s polomerom 50 m a rýchlosti 10 m/s a 20 m/s. Čo z toho
+    vyplýva pre bezpečnú jazdu?
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C5  Na internete si sa dočítal(a): „V noci z 12. na 13. augusta padajú
+    hviezdy – Perzeidy. Mnohé z nich dopadnú na Zem a dajú sa potom nájsť
+    ako meteority.“ Posúď, čo je na texte fyzikálne nepresné a čo
+    pravdivé.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C6  Navrhni detský kolotoč: sedačky majú byť 0,8 m od osi a dostredivé
+    zrýchlenie nesmie byť väčšie ako 2 m/s². Urči najkratšiu povolenú
+    periódu otáčania a zdôvodni ju výpočtom. Posúď, čo by sa stalo so
+    zrýchlením, keby niekto pri tej istej perióde posunul sedačky ďalej od
+    osi.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+
+ČASŤ D — Práca s textom (spolu 14 bodov)
+--------------------------------------------------------------------------
+Prečítaj si text. Úlohy D1 – D6 sa ho týkajú; k textu sa môžeš kedykoľvek
+vrátiť. Pri D1 a D2 označ všetky správne odpovede (ako v časti A), pri D3
+a D4 doplň krátku odpoveď, pri D5 a D6 odpovedaj vlastnými slovami.
+
+TEXT: Centrifúga na výcvik pilotov
+| Piloti stíhacích lietadiel musia pri ostrých zákrutách vydržať veľké
+| zrýchlenie. Trénujú preto v centrifúge: kabína s pilotom je na konci
+| ramena, ktoré sa otáča okolo zvislej osi. Kabína sa pohybuje po
+| vodorovnej kružnici s polomerom 8 m. Pri rovnomernom otáčaní má kabína
+| dostredivé zrýchlenie, ktoré smeruje k osi centrifúgy.
+|
+| Zrýchlenie sa v letectve udáva v násobkoch g, kde g = 9,81 m/s². Pilot
+| v kabíne cíti, akoby ho niečo tlačilo „do chrbta“ smerom od osi.
+| V skutočnosti ho sedadlo tlačí smerom k osi a udeľuje mu dostredivé
+| zrýchlenie; bez neho by sa pilot pohyboval rovno, po dotyčnici.
+|
+| Tréningový program jedného dňa:
+|
+|   fáza    otáčky za minútu    trvanie
+|   1             15             2 min
+|   2             21             1 min
+|   3             30             15 s
+|
+| Netrénovaný človek zvládne zrýchlenie okolo 5 g len niekoľko sekúnd,
+| potom môže stratiť vedomie. Ak by sa rameno náhle uvoľnilo od osi,
+| kabína by sa ďalej pohybovala po dotyčnici ku kružnici.
+
+D1  Kam podľa textu smeruje zrýchlenie kabíny pri rovnomernom otáčaní?
+      a) od osi, „do chrbta“ pilota
+      b) k osi centrifúgy
+      c) v smere pohybu kabíny
+      d) zvislo nadol
+      e) nikam, pri rovnomernom otáčaní kabína zrýchlenie nemá
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+D2  Ktoré tvrdenia o fázach tréningu sú pravdivé?
+      a) Vo fáze 1 je perióda otáčania 4 s.
+      b) Vo fáze 3 je frekvencia otáčania 30 Hz.
+      c) Vo fáze 3 je dostredivé zrýchlenie štvornásobné oproti fáze 1.
+      d) Vo fáze 2 je dostredivé zrýchlenie väčšie ako vo fáze 3.
+      e) Vo všetkých fázach má kabína rovnakú rýchlosť, lebo polomer sa
+         nemení.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+D3  Vypočítaj pre fázu 1 (1) uhlovú rýchlosť ramena a (2) rýchlosť kabíny.
+    Odpoveď:   (1) __________ rad/s      (2) __________ m/s
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+D4  Vypočítaj dostredivé zrýchlenie kabíny vo fáze 3 (1) v m/s² a (2)
+    v násobkoch g.
+    Odpoveď:   (1) __________ m/s²      (2) __________ g
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+D5  Pilot po tréningu povedal: „Cítil som obrovskú silu, ktorá ma tlačila
+    von, preč od osi.“ Posúď jeho výrok podľa textu a podľa toho, čo vieš
+    o pohybe po kružnici. Čo by sa stalo s kabínou, keby sa rameno uvoľnilo?
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+D6  Navrhni fázu 4 tréningu, v ktorej má pilot zažiť zrýchlenie 6 g.
+    Urči, koľko otáčok za minútu musí mať centrifúga (polomer zostáva 8 m),
+    a posúď podľa textu, či je rozumné, aby táto fáza trvala 2 minúty pre
+    pilota, ktorý s výcvikom ešte len začína.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+
+                                 KONIEC TESTU
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV (odtiaľto odstrihnúť)
+##########################################################################
+
+ZRUČNOSTI
+  S1  pohyb po kružnici: perióda, frekvencia, uhlová rýchlosť, v = ω · r
+  S2  smer rýchlosti (dotyčnica) a dostredivé zrýchlenie (smer a veľkosť)
+  S3  slnečná sústava: Slnko, planéty, mesiace a malé telesá
+  S4  gravitačné zrýchlenie, tiaž a hmotnosť na rôznych telesách
+  S5  obeh planét a mesiacov ako pohyb po kružnici v gravitačnom poli
+  S6  premena jednotiek, veľké čísla a rozmerová skúška
+
+ČO T4 MERIA
+  Trvalé osvojenie po troch týždňoch (kotvy A1, A3, A4, A5, A6, A9 sú
+  totožné s T3 a spájajú obe formy na spoločnú škálu) a prenos do nových
+  situácií (ostatné položky, časť D: dlhší súvislý text s tabuľkou, ktorý
+  treba čítať, vybrať z neho údaje a použiť ich).
+  Z časti o pohybe po kružnici: A2, A3, A6, A8, A10, A11, B3, B5, B7, B8,
+  C2, C4, C6 a celá časť D (centrifúga); z časti o gravitačnom poli Slnka:
+  A1, A4, A5, A7, A9, A12, B1, B2, B4, B6, C1, C3, C5.
+
+KĽÚČ, ÚROVNE A ČO PREZRÁDZA NESPRÁVNA VOĽBA
+(mylné predstavy podľa McCloskey, Caramazza & Green 1980 [UNVERIFIED],
+Viennot 1979 [UNVERIFIED] a Bar, Brosh & Sneider 2016 [UNVERIFIED])
+
+A1  Kľúč: d
+    Úroveň: zapamätanie · Zručnosť: S3 · Dvojča: F1-T3 A1 · Kotva: K1
+    a) planétka obieha okolo Slnka
+    b) kométa obieha okolo Slnka
+    c) meteoroid je malé teleso v medziplanetárnom priestore
+    e) hviezda svieti vlastným svetlom a planétu neobieha
+
+A2  Kľúč: a, c, e
+    Úroveň: porozumenie · Zručnosť: S1
+    b) pád sa neopakuje
+    d) rovnomerný priamočiary pohyb sa neopakuje
+
+A3  Kľúč: a
+    Úroveň: porozumenie · Zručnosť: S1 · Dvojča: F1-T3 A3 · Kotva: K2
+    b) zamieňa rovnomerný pohyb so zrýchleným
+    c) zamieňa rovnomerný pohyb so spomaleným
+    d) myslí si, že dĺžka oblúka závisí od smeru
+    e) zmenu smeru zamieňa so zmenou veľkosti rýchlosti
+
+A4  Kľúč: e
+    Úroveň: porozumenie · Zručnosť: S5 · Dvojča: F1-T3 A4 · Kotva: K3
+    a) zamieňa gravitáciu s magnetizmom
+    b) „odstredivá“ predstava
+    c) zotrvačnosť by Mesiac viedla rovno, nie po kružnici
+    d) atmosféra do výšky dráhy Mesiaca nesiaha
+
+A5  Kľúč: a
+    Úroveň: aplikácia · Zručnosť: S6 · Dvojča: F1-T3 A5 · Kotva: K4
+    b) 150 / 300 bez rádov (milióny, tisíce)
+    c) správne číslo so zlou jednotkou
+    d) chyba rádu pri delení
+    e) násobí namiesto delenia
+
+A6  Kľúč: a, c, e
+    Úroveň: aplikácia · Zručnosť: S1, S6 · Dvojča: F1-T3 A6 · Kotva: K5
+    b) 2πr bez delenia periódou
+    d) zamieňa periódu a frekvenciu
+
+A7  Kľúč: a, b, c
+    Úroveň: aplikácia · Zručnosť: S5, S6
+    Výpočet: T = 225 · 86 400 s = 1,944 · 10⁷ s; 2πr ≈ 678 miliónov km;
+    v ≈ 6,79 · 10⁸ km / 1,94 · 10⁷ s ≈ 35 km/s.
+    d) delí dňami a výsledok (km za deň) označí ako km/s
+    e) počíta s πr namiesto 2πr
+
+A8  Kľúč: d
+    Úroveň: analýza · Zručnosť: S2, S6
+    Výpočet: 36 km/h = 10 m/s; a = 10² / 50 = 2 m/s².
+    a) neprevedie km/h na m/s
+    b) nedá rýchlosť na druhú a neprevedie jednotky
+    c) nedá rýchlosť na druhú
+    e) násobí namiesto delenia
+
+A9  Kľúč: a, b
+    Úroveň: analýza · Zručnosť: S4 · Dvojča: F1-T3 A9 · Kotva: K6
+    c) zamieňa hmotnosť s tiažou
+    d) väčšie gravitačné zrýchlenie znamená rýchlejší pád
+    e) Urán je väčší ako Zem, a predsa má menšie gravitačné zrýchlenie
+
+A10  Kľúč: b, d
+    Úroveň: analýza · Zručnosť: S1
+    a) rýchlosť rastie so vzdialenosťou od osi (v = ω · r)
+    c) smer rýchlosti závisí od polohy na kružnici
+    e) zrýchlenie rastie so vzdialenosťou od osi (a = ω² · r)
+
+A11  Kľúč: b
+    Úroveň: hodnotenie · Zručnosť: S2, S6
+    Rozmerová skúška vylúči a, c, d, e: len v² / r má jednotku m/s².
+    a) zabudne rýchlosť umocniť
+    c) násobí namiesto delenia
+    d) násobí polomerom
+    e) prevrátený vzťah
+
+A12  Kľúč: b
+    Úroveň: hodnotenie · Zručnosť: S5
+    a) kruhový pohyb bez sily
+    c) „odstredivá“ predstava
+    d) bez Slnka by nebolo nič, čo Zem priťahuje do stredu
+    e) zamieňa úlohu Mesiaca a Slnka
+
+B1  Kľúč: (1) = "mesiac" | "prirodzená družica" | "družica"; (2) = "meteor"
+    Úroveň: porozumenie · Zručnosť: S3
+    Typická chyba: (2) meteorit alebo meteoroid.
+
+B2  Kľúč: tiaž na Zemi = 588,6 N ± 0,5; tiaž na Mesiaci = 97,2 N ± 0,5
+    Úroveň: aplikácia · Zručnosť: S4
+    Typická chyba: 60 N na Mesiaci (hmotnosť považuje za tiaž).
+
+B3  Kľúč: frekvencia = 1,5 Hz; perióda = 0,67 s ± 0,01
+    Úroveň: aplikácia · Zručnosť: S1, S6
+    Výpočet: 0,5 min = 30 s; f = 45 / 30 = 1,5 Hz; T = 1 / 1,5 ≈ 0,67 s.
+    Typická chyba: 90 Hz (neprevedie minúty).
+
+B4  Kľúč: obežná doba = 27540 s ± 10; obežná rýchlosť = 2,14 km/s ± 0,02
+    Úroveň: aplikácia · Zručnosť: S5, S6
+    Výpočet: T = 7,65 · 3 600 s = 27 540 s; v = 2π · 9 380 km / 27 540 s
+    ≈ 2,14 km/s.
+
+B5  Kľúč: (1) = 20 m/s; (2) = 72 km/h
+    Úroveň: analýza · Zručnosť: S2, S6
+    Výpočet: v = √(a · r) = √400 = 20 m/s = 72 km/h.
+    Typická chyba: 400 (zabudne odmocniť), 5,6 km/h (delí 3,6).
+
+B6  Kľúč: (1) = 8,87 ± 0,01; (2) = "Venuša" | "Venusa" | "Venuši"
+    Úroveň: analýza · Zručnosť: S4
+    Výpočet: g = 443,5 N / 50 kg = 8,87 m/s².
+
+B7  Kľúč: (1) = 2; (2) = 4
+    Úroveň: analýza · Zručnosť: S2, S1
+    Typická chyba: (2) 2 (zrýchlenie považuje za úmerné rýchlosti).
+
+B8  Kľúč: perióda = 60 s; rýchlosť hrotu = 1,57 mm/s ± 0,02
+    Úroveň: aplikácia · Zručnosť: S1
+    Výpočet: v = 2π · 15 mm / 60 s ≈ 1,57 mm/s.
+    Typická chyba: perióda 1 s (zamieňa s jedným „tiknutím“).
+
+C1  Rubrika (3 b.)
+    Úroveň: aplikácia · Zručnosť: S5, S6
+    K1  r = 6 378 km + 400 km = 6 778 km, T = 92 · 60 s = 5 520 s
+    K2  v = 2πr / T ≈ 7,7 km/s ≈ 27 800 km/h
+    K3  a = v² / r ≈ 8,8 m/s², asi 90 % hodnoty 9,81 m/s² – gravitácia
+        vo výške stanice je takmer taká ako pri povrchu
+    Typická chyba: r = 400 km (zabudne pripočítať polomer Zeme).
+
+C2  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S2, S1
+    K1  guľôčka sa po opustení obruče pohybuje po priamke
+    K2  v smere dotyčnice v mieste, kde obruč opustila (nie po oblúku, nie
+        von od stredu)
+    K3  zdôvodnenie: obruč na guľôčku už nepôsobí silou smerom do stredu,
+        preto sa podľa zákona zotrvačnosti pohybuje rovnomerne priamočiaro
+    Ukážka 0 b.: „Bude ešte chvíľu zatáčať.“
+
+C3  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S4
+    K1  pri zdvíhaní prekonávame tiaž; tiaž bedne je na Mesiaci asi 6-krát
+        menšia (g = 1,6 m/s²)
+    K2  hmotnosť bedne sa nezmenila – hmotnosť je mierou zotrvačnosti
+    K3  na zastavenie (zmenu rýchlosti) treba rovnakú silu ako na Zemi, lebo
+        závisí od hmotnosti, nie od tiaže; žiak jasne rozlíši tiaž
+        a hmotnosť
+
+C4  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S2, S6
+    K1  pri 10 m/s: a = 10² / 50 = 2 m/s²
+    K2  pri 20 m/s: a = 20² / 50 = 8 m/s², teda štvornásobok
+    K3  záver: tvrdenie je nesprávne, zrýchlenie (a potrebná sila) rastie
+        s druhou mocninou rýchlosti; preto treba pred zákrutou výrazne
+        spomaliť
+
+C5  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S3
+    K1  „padajúce hviezdy“ nie sú hviezdy, ale meteory – svetelné stopy
+        meteoroidov, ktoré sa rozžeravia v atmosfére
+    K2  pravdivé: Perzeidy sú meteorický roj, ktorý vzniká, keď Zem prechádza
+        prúdom meteoroidov z rozpadu kométy; v auguste sú každý rok
+    K3  nepresné: meteoroidy z rojov sú drobné a v atmosfére úplne zhoria;
+        meteorit (kus, ktorý dopadne) z roja takmer nikdy nevznikne
+
+C6  Rubrika (3 b.)
+    Úroveň: tvorenie · Zručnosť: S2, S1
+    K1  vzťah a = 4π² · r / T² (alebo v = 2πr / T a a = v² / r)
+    K2  z a ≤ 2 m/s² vyjde T ≥ približne 4 s (T² ≥ 15,8 s²)
+    K3  pri tej istej perióde a väčšom polomere rastie zrýchlenie priamo
+        úmerne polomeru – limit by sa prekročil, kolotoč treba spomaliť
+
+D1  Kľúč: b
+    Úroveň: porozumenie · Zručnosť: S2
+    a) pocit pilota zamieňa so skutočným smerom zrýchlenia
+    c) zamieňa zrýchlenie s rýchlosťou
+    d) zamieňa so smerom tiaže
+    e) „rovnomerný = bez zrýchlenia“
+
+D2  Kľúč: a, c
+    Úroveň: analýza · Zručnosť: S1, S2
+    Výpočet: fáza 1: f = 0,25 Hz, T = 4 s; fáza 3: f = 0,5 Hz (dvojnásobná),
+    zrýchlenie a = ω² · r štvornásobné.
+    b) otáčky za minútu považuje za frekvenciu
+    d) prehliada, že zrýchlenie rastie s otáčkami
+    e) rýchlosť závisí aj od otáčok, nielen od polomeru
+
+D3  Kľúč: (1) = 1,57 rad/s ± 0,01; (2) = 12,6 m/s ± 0,1
+    Úroveň: aplikácia · Zručnosť: S1
+    Výpočet: f = 15 / 60 = 0,25 Hz; ω = 2π · 0,25 ≈ 1,57 rad/s;
+    v = ω · r ≈ 12,6 m/s.
+
+D4  Kľúč: (1) = 79 m/s² ± 1; (2) = 8 ± 0,1
+    Úroveň: analýza · Zručnosť: S2, S6
+    Výpočet: f = 0,5 Hz; ω ≈ 3,14 rad/s; a = ω² · r ≈ 79 m/s² ≈ 8,0 g.
+    Typická chyba: 7 200 m/s² (dosadí 30 ako frekvenciu).
+
+D5  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S2
+    K1  skutočná sila na pilota mieri k osi (sedadlo ho tlačí dovnútra)
+    K2  pocit „von“ vzniká zo zotrvačnosti – telo by sa pohybovalo po
+        dotyčnici, sedadlo ho z nej stále stáča
+    K3  po uvoľnení ramena by kabína letela po dotyčnici, nie radiálne von
+        od osi
+
+D6  Rubrika (3 b.)
+    Úroveň: tvorenie · Zručnosť: S2, S1, S6
+    K1  a = 6 · 9,81 ≈ 58,9 m/s² a vzťah a = ω² · r
+    K2  ω = √(58,9 / 8) ≈ 2,71 rad/s, f ≈ 0,43 Hz, teda asi 26 otáčok za
+        minútu
+    K3  posúdenie podľa textu: 6 g je viac ako 5 g, ktoré netrénovaný človek
+        zvládne len niekoľko sekúnd – 2 minúty sú pre začiatočníka
+        nebezpečné; navrhne kratšie trvanie alebo postupné zvyšovanie
+
+SÚHRN
+  Forma podľa špecifikácie verzie 3, téma podľa podkladov SPŠ Fajnorka
+  (prezentácie Rovnomerný pohyb po kružnici a Slnečná sústava, RPPK –
+  zadania): jedna dvojhodinovka, úlohy zložené z testov oboch jej častí.
+  Body: A 12 × 2 = 24, B 8 × 2 = 16, C 6 × 3 = 18, D 2 + 2 + 2 + 2 + 3 + 3
+  = 14, spolu 72. Čas: približne 65 minút, dve hodiny s prestávkou po B.
+  Položky s viacerými správnymi odpoveďami: A2, A6, A7, A9, A10 a D2.
+  Kľúče položiek s jednou správnou: d, a, e, a, d, b, b.
+  Kotvy (totožné s T3): A1, A3, A4, A5, A6, A9.
+  Testlet D sa v analýze berie ako jedna polytómna položka (0–14 b.), aby
+  lokálna závislosť položiek k jednému textu nenafúkla spoľahlivosť.
+  Keplerove zákony v podkladoch školy nie sú, preto ich nemeria ani jedna
+  položka. Gravitačné zrýchlenie Jupitera 23,1 m/s² podľa NASA (Planetary
+  Fact Sheet, nssdc.gsfc.nasa.gov/planetary/factsheet, 13. 11. 2026).

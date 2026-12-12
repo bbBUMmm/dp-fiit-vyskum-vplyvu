@@ -1,0 +1,202 @@
+==========================================================================
+INFORMATIKA · I1 Prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka
+T1 · VSTUPNÝ TEST · na začiatku hodiny, pred výkladom
+==========================================================================
+Forma:      I1-T1
+Predmet:    informatika
+Téma:       I1 · Prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka
+Test:       T1 · vstupný test pred hodinou („nulové vedomosti“)
+Dvojča:     I1-T3
+Dotazník:   D1 (2 otázky pred testom)
+Rozsah:     6 úloh · 14 bodov · s dotazníkom 10 otázok · asi 12 minút
+
+Kód žiaka (z obálky): ____________________      Dátum: ______________
+
+POKYNY
+• Test nie je na známku. Téma sa ešte len bude preberať, takže je úplne
+  v poriadku, ak veľa vecí nevieš. Zaujíma nás, ako o nich uvažuješ.
+• Skús každú úlohu; aj čiastočná úvaha sa počíta. Ak úlohu nevieš, napíš
+  „neviem“ alebo ju nechaj prázdnu a pokračuj ďalej.
+• Nepoužívaj mobil, internet, poznámky ani asistenta. Program si nespúšťaj
+  na počítači – uvažuj o ňom.
+
+DOHODY PLATNÉ V CELOM TESTE
+• Programy sú v jazyku Python 3. Riadky sa vykonávajú zhora nadol.
+• Keď program čaká na vstup, používateľ napíše uvedený text a stlačí Enter.
+• Výstup programu píš presne tak, ako by sa objavil na obrazovke.
+
+
+ČASŤ P — Skôr než začneš (nezapočítava sa do bodov)
+--------------------------------------------------------------------------
+Pri každom riadku zakrúžkuj číslo od 0 do 100: 0 = určite to nedokážem,
+50 = možno to dokážem, 100 = určite to dokážem. Neexistujú správne
+odpovede; zaujíma nás, ako to vidíš teraz.
+
+P1  Nakoľko si teraz istý/á, že dokážeš napísať program v Pythone, ktorý
+    načíta číslo od používateľa a niečo s ním vypočíta?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P2  Nakoľko si teraz istý/á, že dokážeš napísať program, ktorý sa podľa
+    zadanej hodnoty rozhodne, čo vypíše?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+
+ČASŤ C — Otvorené úlohy (každá úloha 3 body)
+--------------------------------------------------------------------------
+Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup
+a zdôvodnenie, nielen výsledok.
+
+C2  Autor napísal program, ktorý má zdvojnásobiť zadané číslo:
+        cislo = input("Zadaj číslo: ")
+        print(cislo * 2)
+    Používateľ zadá 4 a program vypíše 44, hoci autor čakal 8. Vysvetli,
+    prečo sa to stalo, a navrhni, ako program opraviť.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C4  Dvaja žiaci napísali program, ktorý má pri teplote vyššej ako 30 stupňov
+    vypísať horúco.
+    Program A:
+        t = int(input("Teplota: "))
+        if t > 30:
+            print("horúco")
+    Program B:
+        t = input("Teplota: ")
+        if t > 30:
+            print("horúco")
+    Posúď oba programy. Čo sa stane, keď používateľ zadá 31? A čo, keď zadá
+    30.5? Ktorý program je lepší a ako by si ho ešte vylepšil(a)?
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+
+ČASŤ A — Uzavreté úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Pri každej úlohe zakrúžkuj VŠETKY správne odpovede. Pri niektorých úlohách
+je správna jedna odpoveď, pri niektorých viac. Každá úloha má aspoň jednu
+správnu odpoveď.
+Hodnotenie: 2 body, ak označíš presne všetky správne odpovede; 1 bod pri
+jednej chybe (jedna správna chýba alebo jedna nesprávna je navyše);
+inak 0 bodov. Prázdna úloha má 0 bodov.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+A1  Čo vypíše príkaz print(type(3.0))?
+      a) <class 'int'>
+      b) <class 'float'>
+      c) <class 'str'>
+      d) <class 'bool'>
+      e) <class 'number'>
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A4  Program vykoná tieto tri riadky:
+        x = 3
+        y = x
+        x = 10
+    Aké hodnoty majú potom premenné x a y?
+      a) x je 10, y je 10
+      b) x je 3, y je 3
+      c) x je 10, y je 3
+      d) x je 3, y je 10
+      e) x je 13, y je 3
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A6  Ktoré príkazy vypíšu na obrazovku presne 12?
+      a) print(1 + 2)
+      b) print("1" + "2")
+      c) print(3 * 4)
+      d) print("12")
+      e) print("6" * 2)
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A10  Žiaci posudzujú program:
+        n = int(input("Číslo: "))
+        if n > 0:
+            print("kladné")
+        else:
+            print("záporné")
+    Ktoré tvrdenie o programe je pravdivé?
+      a) Program je správny pre všetky celé čísla.
+      b) Pre n = 5 vypíše kladné aj záporné.
+      c) Program skončí chybou, lebo za else chýba podmienka.
+      d) Pre n = 0 vypíše záporné, hoci nula nie je záporné číslo.
+      e) Pre n = -3 nevypíše nič, lebo podmienka n > 0 neplatí.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+                                 KONIEC TESTU
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV (odtiaľto odstrihnúť)
+##########################################################################
+
+ZRUČNOSTI
+  S1  program a premenné: poradie príkazov, priradenie a zmena hodnoty
+  S2  dátové typy int, float, str, bool a funkcia type()
+  S3  aritmetické operátory a spájanie reťazcov
+  S4  výstup údajov funkciou print()
+  S5  vstup input() a prevod int(), float()
+  S6  podmienka if, else: porovnávacie operátory a odsadenie
+
+ČO T1 MERIA
+  Vedomosti a PREKONCEPCIE pred výučbou. Nízke skóre je očakávané a nie je
+  chybou testu. Rozptyľovače zachytávajú typické začiatočnícke predstavy:
+  premenná ako „odkaz“ alebo vzorec, „text a číslo sú to isté“, operátor +
+  vždy sčítava, vstup je hneď číslo. Pozri aj D1-Q1: či žiak tému už
+  preberal (2D a 2B mohli mať Python v 1. ročníku).
+
+KĽÚČ, ÚROVNE A ČO PREZRÁDZA NESPRÁVNA VOĽBA
+
+C2  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S5, S3 · Dvojča: I1-T3 C2
+    K1  input() vráti text (str) "4", nie číslo
+    K2  text krát číslo zopakuje text: "4" * 2 je "44"
+    K3  oprava: cislo = int(input("Zadaj číslo: ")) (uzná sa aj float);
+        potom program vypíše 8
+    Ukážka 0 b.: „Počítač sa pomýlil.“
+
+C4  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S6, S5 · Dvojča: I1-T3 C4
+    K1  program B skončí chybou (TypeError): porovnáva text s číslom 30,
+        lebo chýba prevod vstupu na číslo
+    K2  program A pre 31 vypíše horúco, ale pre 30.5 skončí chybou
+        (ValueError), lebo int() nepreberie desatinné číslo
+    K3  záver: lepší je A; ešte lepšie t = float(input(...)), ktoré zvládne
+        celé aj desatinné čísla (uzná sa aj doplnenie vetvy else)
+
+A1  Kľúč: b
+    Úroveň: zapamätanie · Zručnosť: S2 · Dvojča: I1-T3 A1
+    a) 3.0 sa rovná trom, prehliada desatinnú bodku: float nie je int
+    c) zamieňa typ hodnoty s tým, ako vyzerá výpis
+    d) nevie, čo je bool (True/False)
+    e) vymyslený typ: všetky čísla považuje za jeden typ
+
+A4  Kľúč: c
+    Úroveň: porozumenie · Zručnosť: S1 · Dvojča: I1-T3 A4
+    a) premenná ako „odkaz“: y sa mení spolu s x
+    b) myslí si, že druhé priradenie hodnotu nezmení
+    d) zamieňa smer priradenia (hodnota ide sprava doľava)
+    e) priradenie chápe ako pripočítanie
+
+A6  Kľúč: b, c, d
+    Úroveň: aplikácia · Zručnosť: S3, S4 · Dvojča: I1-T3 A6
+    a) myslí si, že + spája aj čísla (vypíše 3)
+    e) text krát číslo chápe ako násobenie čísel (vypíše 66)
+
+A10  Kľúč: d
+    Úroveň: hodnotenie · Zručnosť: S6 · Dvojča: I1-T3 A10
+    a) neoverí hraničný prípad n = 0
+    b) myslí si, že sa vykonajú obe vetvy
+    c) myslí si, že else potrebuje vlastnú podmienku
+    e) prehliada vetvu else
+
+SÚHRN
+  Forma podľa špecifikácie verzie 3 (6 úloh, čísla úloh z verzie 2), téma
+  podľa podkladov SPŠ Fajnorka (tematické okruhy Python 1–8).
+  Poradie: P (sebadôvera) → C (otvorené) → A (uzavreté).
+  Body: C 2 × 3 = 6, A 4 × 2 = 8, spolu 14.
+  Položky s viacerými správnymi odpoveďami: A6 (žiakovi sa neoznačujú).
+  Kľúče položiek s jednou správnou: b, c, d.
+  Dvojčatá v T3: všetkých 6 úloh (C2, C4, A1, A4, A6, A10).

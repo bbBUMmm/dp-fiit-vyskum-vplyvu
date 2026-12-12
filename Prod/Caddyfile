@@ -1,0 +1,21 @@
+# The HTTPS proxy in front of the application. Caddy obtains and renews the
+# certificate for SITE_ADDRESS by itself (Let's Encrypt); for a local test set
+# SITE_ADDRESS=localhost (a local certificate) or :80 (plain HTTP).
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy app:8080 {
+		health_uri /healthz
+		health_interval 30s
+	}
+	log {
+		output stdout
+		format json
+	}
+}

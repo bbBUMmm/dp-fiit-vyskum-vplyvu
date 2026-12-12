@@ -1,6 +1,6 @@
 # LaTeX build output
-mastersLaTeX/out/
-mastersLaTeX/.attic/
+Log/mastersLaTeX/out/
+Log/mastersLaTeX/.attic/
 *.aux
 *.bbl
 *.bcf
@@ -14,7 +14,7 @@ mastersLaTeX/.attic/
 *.toc
 
 # Analysis artefacts (regenerate with: python pipeline.py / power.py / figures.py)
-mastersLaTeX/analysis/out/
+Log/mastersLaTeX/analysis/out/
 __pycache__/
 *.pyc
 .venv/
@@ -25,6 +25,8 @@ ai-prompt-monitor/target/
 # Captured research data — NEVER commit
 ai-prompt-monitor/captures/
 *.jsonl
+# ...except the assistant's red-team set: app content, the app won't start without it
+!Prod/content/asistent/redteam.jsonl
 
 # Key material and school-held secrets — NEVER commit
 *.p12
@@ -40,3 +42,8 @@ ai-prompt-monitor/config/*.local.yaml
 .DS_Store
 Thumbs.db
 school-kit/
+
+# Server secrets (deploy.sh copies them to the server) — NEVER commit
+server/
+/Deployment.md
+/git-commit-back-to-the-future17-11-2026

@@ -1,0 +1,71 @@
+==========================================================================
+DOTAZNÍK D1 · k vstupnému testu T1 (na začiatku hodiny)
+dve otázky pred testom · približne pol minúty
+==========================================================================
+Forma:      D1
+Predmet:    všetky
+Test:       D1 · dotazník k testu T1
+Rozsah:     2 položky · približne pol minúty
+
+POKYNY
+• Toto nie je test. Neexistujú správne ani nesprávne odpovede; zaujíma
+  nás, ako to vidíš ty. Odpovede nikto neuvidí pri tvojom mene.
+• Pri každej položke zakrúžkuj jednu odpoveď.
+
+
+ČASŤ Q — Pred testom
+--------------------------------------------------------------------------
+Najprv dve otázky o tebe a o predmete {predmet}.
+
+Q1  Stretol/a si sa už s témou „{tema}“?
+      a) nie, je pre mňa nová
+      b) áno, na základnej škole
+      c) áno, na strednej škole na hodinách
+      d) áno, mimo školy (video, kurz, sám/sama)
+      e) neviem
+
+Q6  Ako často používaš nástroje umelej inteligencie (ChatGPT, Gemini,
+    Copilot, Claude a podobne), keď sa učíš {predmet_akuz}?
+      a) denne
+      b) niekoľkokrát týždenne
+      c) niekoľkokrát mesačne
+      d) zriedka
+      e) nikdy
+
+                              KONIEC DOTAZNÍKA
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV
+##########################################################################
+
+ŠKÁLY
+  tema_znama  Q1   či žiak tému už poznal (kontrola predpokladu T1)
+  ui_v_predmete  Q6   ako často používa UI práve v tomto predmete
+
+ČO MERAJÚ POLOŽKY A PREČO SÚ TU
+  Q1  Kontrola predpokladu T1: téma ešte nebola prebratá. Žiak, ktorý tému
+      preberal, ostáva v analýze, ale Q1 vstupuje ako kovariát a T1 sa pri
+      ňom interpretuje inak.
+  Q6  Návyk používať UI práve v tomto predmete -- moderátor účinku
+      podmienky G a A (H1, H4).
+
+SKRÁTENIE (verzia 3, 13. 11. 2026)
+  Celé sedenie T1 má 10 otázok: D1 2 · časť P (sebadôvera) 2 · otvorené
+  úlohy 2 · uzavreté úlohy 4. Z dotazníka zostali dve samostatné otázky;
+  vypadla škála záujmu o predmet (pôvodné Q2–Q5) a časť Z po teste (odhad
+  bodov, úsilie, snaha). Čísla Q1 a Q6 sa zachovali, aby sa staré záznamy
+  nedali priradiť inej otázke. Pôvodná verzia: testy/archiv-v2.
+
+TLAČ
+  Na obrazovke sa {predmet}, {predmet_akuz} a {tema} doplnia samy podľa
+  testu. Papierový hárok pre konkrétny test vytlačí príkaz
+  „python testy.py --tlac D1 --pre F1-T1“ (v priečinku assessment).
+
+PREKLAD A OVERENIE
+  Slovenské znenie je pracovný preklad autora. Pred pilotom: kognitívne
+  interview s 3–5 žiakmi (ITC 2018).
+
+ZDROJE
+  International Test Commission (2018) https://doi.org/10.1080/15305058.2017.1398166
+  Úplné záznamy sú v 00-metodika-a-specifikacia.txt.

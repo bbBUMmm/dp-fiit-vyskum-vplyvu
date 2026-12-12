@@ -1,0 +1,84 @@
+# The configuration of the application: schools, classes and people (answer 16).
+# Copy to config/config.toml.
+# Secrets are NOT here: salts and the API key come from the environment (.env).
+# Check it before starting:  python -m app check-config --config config/config.toml
+
+[app]
+public_url = "https://vyskumfiiit.sk"
+metrics_visible_to_teachers = true   # answer 33; false hides them during collection
+log_answer_text = true              # true = also store the TEXT of pupils' task answers (default: only their length)
+show_qr = true                      # true = the teacher's screen shows a QR code with the address
+token_hours = 12                     # staff login lifetime
+auto_close_hours = 10                # close a class session nobody used for this long; 0 = never
+backup_keep_days = 14
+
+[assistant]
+# The model of G and A. .env (STUDY_PROVIDER, STUDY_MODEL, STUDY_API_KEY) wins over
+# these lines. The prompts and filters: content/asistent (docs/ASSISTANT.md).
+provider = "anthropic"               # stub | echo | anthropic (Claude) | openai (any OpenAI-compatible API)
+model = "claude-haiku-5-5"           # one exact model for the whole collection
+base_url = "https://api.openai.com/v1"   # openai only
+timeout = 20
+max_tokens = 300                     # openai; Claude: [model] max_tokens in content/asistent/asistent.toml
+monthly_limit = 20000                # assistant calls per month for the app; 0 = none
+per_pupil_session_limit = 60         # per pupil and class session; 0 = none
+
+# --- schools ------------------------------------------------------------------
+# id: 2 characters without confusable ones (no O 0 I 1 L S 5 Z 2 B 8); it is the
+# prefix of every pupil code. name: also names the school's folders in RUNS/.
+# The salt turns a pupil's code into the pseudonym in the data; it must stay secret
+# and must never change during the study. It is in .env as SALT_<id> (SALT_GY).
+# A trial's data are kept apart by a test run (Výskum -> Prehľad), not here.
+# topics: the topic ids (content/topics.toml) the school's lessons may have; each
+# school gets the lessons made from its own materials. Without the key: all topics.
+# topics = [] means none yet (the teacher sees "no topics prepared").
+[[schools]]
+id = "GY"
+name = "Gymnázium (príklad)"
+allowed_networks = []                # e.g. ["203.0.113.0/24"]; empty = any network
+topics = ["I1", "F1"]
+
+[[schools]]
+id = "TC"
+name = "SOŠ technická (príklad)"
+
+# --- classes --------------------------------------------------------------------
+[[classes]]
+id = "GY-2A"
+school = "GY"
+label = "2.A"                        # unique in the school; RUNS/.../CLASS_2.A
+# roster_file = "/config/mena-GY-2A.txt"   # optional: names removed from texts, never shown
+
+[[classes]]
+id = "GY-2B"
+school = "GY"
+label = "2.B"
+
+[[classes]]
+id = "TC-3A"
+school = "TC"
+label = "III.A"
+
+# --- people -------------------------------------------------------------------------
+# password_hash: python -m app hash-password
+# role: admin (the researcher) | viewer (the supervisor, read-only) | teacher
+[[users]]
+code = "ADMIN"
+name = "Výskumník"
+role = "admin"
+password_hash = "pbkdf2_sha256$600000$REPLACE$REPLACE"
+
+[[users]]
+code = "VEDUCI"
+name = "Vedúci práce"
+role = "viewer"
+password_hash = "pbkdf2_sha256$600000$REPLACE$REPLACE"
+
+[[users]]
+code = "GY-FYZ"
+name = "Učiteľ fyziky"
+role = "teacher"
+school = "GY"
+classes = ["GY-2A", "GY-2B"]
+subjects = ["fyzika"]
+password_hash = "pbkdf2_sha256$600000$REPLACE$REPLACE"

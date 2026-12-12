@@ -1,0 +1,10 @@
+**/__pycache__
+**/*.pyc
+.git
+data
+backups
+config/*.toml
+!config/config.example.toml
+.env
+tests/e2e/node_modules
+e2e-shots

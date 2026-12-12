@@ -1,0 +1,117 @@
+# API
+
+JSON in and out (`Content-Type: application/json`, body ≤ 64 kB). Errors are
+`{"error": "<Slovak message for the user>", ...}` with the status below. Every
+response carries the security headers listed in ARCHITECTURE.md §6.
+
+| status | meaning |
+|---|---|
+| 400 | the request is wrong (the message says what to fix); `field` names the input when there is one |
+| 401 | no login or it expired — staff log in again; pupil pages log in again with their codes |
+| 403 | not allowed for this role, class, subject or network |
+| 404 | does not exist (or a closed session for actions that need an open one) |
+| 405 | wrong method · 413 body too large · 415 not JSON |
+| 409 | a state the page must react to: `closed: true` (the lesson ended), `part` (the teacher switched parts), `done: true` (test already finished) |
+| 423 | the pupil is locked by the screen lock (`locked: true, guard: {tag, reason}`); only polling, consent, logout and `/api/p/guard` answer until the teacher unlocks (docs/LOCKDOWN.md) |
+| 403 `seb` | the session runs in Safe Exam Browser and the request has no valid proof: `{seb: true, sebUrl, sebDownload}` |
+| 429 | rate limit |
+
+## Pupils — header `X-Token`
+
+| method | path | body → answer |
+|---|---|---|
+| POST | `/api/p/login` | `{joinCode, code, device}` → `{token, resumed, consent, state}`. 400 with `field: "joinCode"` or `"code"`; 403 outside the school's network |
+| GET | `/api/p/state` | → `{sessionId, part, kind: wait\|lesson\|test, closed, subject, topic, topicId, className, assistant, consent}`; `{closed: true}` when the lesson ended |
+| POST | `/api/p/consent` | `{}` reads, `{choice: "yes"\|"no"}` changes → `{state, version, text}` (+ `purged` after a withdrawal); 403 without a signed paper consent |
+| POST | `/api/p/logout` | → `{ok}` |
+| POST | `/api/p/guard` | `{page, nav, events: [{seq, kind, detail}], state: {vis, fs, armed}}` → `{locked, tag, reason, since, ack, released, mode, part}` — the screen lock's heartbeat (5 s) and reports; `released` after the end of the session |
+
+In a Safe Exam Browser session every pupil request also carries `X-Seb-Url` and
+`X-Seb-Ck` (the page's SEB key), or SEB for Windows sends `X-SafeExamBrowser-ConfigKeyHash`.
+
+### The lesson (409 with `part` when the lesson is not the current part)
+
+| method | path | body → answer |
+|---|---|---|
+| GET | `/api/p/lesson/config` | → `{condition, topic, subject, assistantEnabled, adaptive, nTasks, part}` |
+| GET | `/api/p/lesson/pulse` | → `{activity, phase, part, closed}` — the page's 3-second beat |
+| POST | `/api/p/lesson/next` | → the next task `{taskId, prompt, skillLabel, index, total, kind}` or `{done: true}` |
+| POST | `/api/p/lesson/attempt` | `{taskId, answer, correct, confidence, pastedFromAssistant}` → `{ok, correct, mastery}` |
+| POST | `/api/p/lesson/skip` | `{taskId}` |
+| POST | `/api/p/lesson/ask` | `{taskId, prompt, draft}` → `{text}` or `{text, degraded: true}`, or `{text, safety: "crisis"\|"block"}` when the safety filter answered without the model (docs/ASSISTANT.md); 403 in K and outside the lesson part; 429 too fast |
+| POST | `/api/p/lesson/solution` | `{taskId}` → `{mode: later\|gate\|unlocked, solution?}` |
+| POST | `/api/p/lesson/explain` | `{taskId, text}` → `{accepted, reason, solution?}` (the gate of A) |
+| POST | `/api/p/lesson/event` | `{kind: first_keystroke\|copy\|paste, taskId, ...}` |
+| POST | `/api/p/lesson/telemetry` | `{clicks, keys, focusLoss, hiddenMs, activeMs, idleMs, taskId, view}` |
+| GET | `/api/p/lesson/activity` | → the live activity as the pupil may see it (no key before reveal) |
+| POST | `/api/p/lesson/activity/respond` | `{activityId, version, response}` → `{ok, mine}` |
+| POST | `/api/p/lesson/activity/engage` | `{activityId, version, steps, plays, msVisible, predictions, predictionsCorrect}` |
+
+### A test or questionnaire (bodies carry `part`, the form the page shows)
+
+| method | path | body → answer |
+|---|---|---|
+| GET | `/api/p/test/info` | → `{title, items, minutes, part, section?, form?}` |
+| POST | `/api/p/test/start` | `{part}` → `{total, answered, resumed, consent}`; 409 `done` when already finished, 409 on a second active device |
+| POST | `/api/p/test/item` | `{part}` → `{done:false, index, total, item}` or `{done:true, answered}` |
+| POST | `/api/p/test/answer` | `{part, item_id, raw, jol?, paste_events, blur_seconds, revisions}` → `{ok}`; `raw: "?"` = "I don't know" |
+| POST | `/api/p/test/ping` | `{part}` → `{ok, part, changed, closed?}` — the heartbeat (keeps the one-sitting lock) |
+
+## Staff — header `X-Auth`
+
+| method | path | who | body → answer |
+|---|---|---|---|
+| POST | `/api/t/login` | — | `{code, password}` → `{token, user}` |
+| POST | `/api/t/logout` | any | |
+| GET | `/api/t/me` | any | → `{user, can: {write, admin, viewer, metrics, qr}, topics, publicUrl, version}` |
+| GET | `/api/t/classes` | any | → classes the person may see, with open and recent sessions, codes count, delayed tests due (only for the school's topics), `topics` (the class's school's topics the person teaches), `testRun` (a new lesson would go to a test run) |
+| GET | `/api/t/classes/{cid}/codes` | teacher of the class, viewer, admin | → `{codes: [{code, createdAt}], label, schoolName}` |
+| POST | `/api/t/classes/{cid}/codes` | teacher of the class, admin | `{count: 1..60}` → `{codes}` |
+| POST | `/api/t/sessions` | teacher (class + subject), admin | `{classId, topic, condition: K\|G\|A, lockdown: browser\|seb\|none}` → the session overview; `condition` is required for a topic with a lesson; `lockdown` defaults to `browser`; 403 when the topic is not one of the class's school (`[[schools]] topics`); 409 when the class has an open session or no codes |
+| GET | `/api/t/sessions/{sid}` | as above, viewer | → `{session, parts, pupils, lesson, tests, check}` (`session.run`: the run and its folder); for a closed session `{closed: true, parts, check}` |
+| POST | `/api/t/sessions/{sid}/part` | teacher, admin | `{part: null\|"lesson"\|"<FORM>"\|"BANK:<id>", confirm?}` → the overview, or `{needConfirm: true, warning}` (nothing changed) for an early delayed test |
+| POST | `/api/t/sessions/{sid}/close` | teacher, admin | → the data check `{ok, report}` |
+| POST | `/api/t/sessions/{sid}/unlock` | teacher, admin | `{ids: [<id from guard.locked>]}` or `{all: true}` → `{unlocked, guard}`; audited (`pupils_unlocked`) |
+| GET | `/api/t/sessions/{sid}/check` | teacher, viewer, admin | → `{ok, report: {errors, warnings, notes, files}}` |
+| GET | `/api/t/sessions/{sid}/library` | | → activity packs of the topic + the school's library |
+| POST | `/api/t/sessions/{sid}/phase` | teacher, admin | `{phase}` |
+| POST | `/api/t/sessions/{sid}/activity/start` | teacher, admin | `{id}` |
+| POST | `/api/t/sessions/{sid}/activity/reveal` | teacher, admin | |
+| POST | `/api/t/sessions/{sid}/activity/close` | teacher, admin | |
+| POST | `/api/t/sessions/{sid}/activity/create` | teacher, admin | `{definition, start, save}`; `save` keeps it in the school's library |
+| GET | `/api/t/sessions/{sid}/metrics` | admin, viewer; teacher if configured | → `{rows, summary}` |
+| GET | `/api/t/sessions/{sid}/metrics.csv` | as above | CSV |
+| GET | `/api/t/topics/{tid}/lesson` | | → tasks with answers and solutions, activities |
+| GET | `/api/t/topics/{tid}/lecture` | | text/plain |
+| GET | `/api/t/qr.svg?text=` | | only with `show_qr = true` |
+
+The session overview has `guard: {mode, locked: [{id, tag, reason, detail, at, locks}],
+quiet, loggedOut, noFullscreen, watched, lockedCount, unlocks}` and, in a Safe Exam
+Browser session, `sebQuitPassword`.
+
+## Safe Exam Browser — no login
+
+| method | path | answer |
+|---|---|---|
+| GET | `/seb/{joinCode}.seb` | the session's SEB settings (`application/seb`); 404 unless an open session in SEB mode |
+| GET | `/seb/koniec` | the end page; SEB quits when it loads it |
+
+## Admin — header `X-Auth`; the viewer may read
+
+| method | path | body → answer |
+|---|---|---|
+| GET | `/api/a/overview` | → app, assistant and budget (`assistant.usage`: the counter's rows per month, model and condition, `total`, `thisMonth`, `priceUsd`), schools, classes, users (no hashes), topics |
+| GET | `/api/a/sessions` | → all sessions with their data-check result |
+| GET | `/api/a/audit?limit=200` | → the audit log |
+| GET | `/api/a/runs` | → `{root, runs: [{id, kind: prod\|test, school, classId, folder, startedAt, endedAt, on, sessions}], schools: [{id, name, classes}]}` |
+| POST | `/api/a/test-run` | admin only; `{school, classId?, on: true\|false}` → `{run}`; 409 when the school's test run is already on (or off) |
+| GET | `/api/a/check` | → `{runs: [{folder, kind, school, ok, errors, warnings, notes}]}` the data check of every run |
+| GET | `/api/a/export.zip?run=prod\|all\|<id>` | admin only; ZIP: the run folders as in RUNS plus `_ANALYSIS/` (see OPERATIONS.md); default `prod` |
+| POST | `/api/a/withdraw` | admin only; `{code}` → `{files, removedRecords, pupilFiles}` |
+| GET | `/api/a/classes/{cid}/consent` | → `{enabled, codes}` |
+| POST | `/api/a/classes/{cid}/consent` | admin only; `{enabled, codes: [..] or text}`; 400 lists codes not of the class |
+| GET | `/api/a/print/{form}` | the pupils' paper version, without the key |
+
+## Health
+
+`GET /healthz` → `{ok, version, content, db, openSessions, uptimeS}` (no login).

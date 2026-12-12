@@ -1,0 +1,202 @@
+==========================================================================
+FYZIKA · F1 Rovnomerný pohyb po kružnici a gravitačné pole Slnka
+T1 · VSTUPNÝ TEST · na začiatku hodiny, pred výkladom
+==========================================================================
+Forma:      F1-T1
+Predmet:    fyzika
+Téma:       F1 · Rovnomerný pohyb po kružnici a gravitačné pole Slnka
+Test:       T1 · vstupný test pred hodinou („nulové vedomosti“)
+Dvojča:     F1-T3
+Dotazník:   D1 (2 otázky pred testom)
+Rozsah:     6 úloh · 14 bodov · s dotazníkom 10 otázok · asi 12 minút
+
+Kód žiaka (z obálky): ____________________      Dátum: ______________
+
+POKYNY
+• Test nie je na známku. Téma sa ešte len bude preberať, takže je úplne
+  v poriadku, ak veľa vecí nevieš. Zaujíma nás, ako o nich uvažuješ.
+• Skús každú úlohu; aj čiastočná úvaha sa počíta. Ak úlohu nevieš, napíš
+  „neviem“ alebo ju nechaj prázdnu a pokračuj ďalej.
+• Nepoužívaj mobil, internet, poznámky ani asistenta. Kalkulačku môžeš
+  použiť (jednoduchú, nie v mobile).
+
+DOHODY PLATNÉ V CELOM TESTE
+• Telesá v úlohách považujeme za hmotné body.
+• Odpor vzduchu a trenie zanedbávame, ak nie je uvedené inak.
+• Dráhy planét a mesiacov považujeme za kružnice, ak nie je uvedené inak.
+• Tiaž telesa počítame ako súčin hmotnosti a gravitačného zrýchlenia.
+• Potrebné hodnoty gravitačného zrýchlenia sú uvedené pri úlohe.
+• Počítaj s π ≈ 3,14.
+
+
+ČASŤ P — Skôr než začneš (nezapočítava sa do bodov)
+--------------------------------------------------------------------------
+Pri každom riadku zakrúžkuj číslo od 0 do 100: 0 = určite to nedokážem,
+50 = možno to dokážem, 100 = určite to dokážem. Neexistujú správne
+odpovede; zaujíma nás, ako to vidíš teraz.
+
+P1  Nakoľko si teraz istý/á, že dokážeš vysvetliť, prečo je rovnomerný
+    pohyb po kružnici pohybom so zrýchlením?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P2  Nakoľko si teraz istý/á, že dokážeš vypočítať tiaž telesa na inej
+    planéte?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+
+ČASŤ C — Otvorené úlohy (každá úloha 3 body)
+--------------------------------------------------------------------------
+Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup
+a zdôvodnenie, nielen výsledok.
+
+C2  Sedíš na kolotoči, ktorý sa otáča stále rovnako rýchlo. Kamarát tvrdí:
+    „Keď sa rýchlosť nemení, nemáš nijaké zrýchlenie a nepôsobí na teba
+    nijaká sila.“ Čo je na jeho úvahe nesprávne? Vysvetli.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C4  Batoh má hmotnosť 12 kg. Kamarát tvrdí: „Na Marse má batoh menšiu
+    hmotnosť, preto by sa tam niesol ľahšie.“ Posúď jeho tvrdenie aj jeho
+    zdôvodnenie výpočtom. (Gravitačné zrýchlenie na Zemi je 9,81 m/s², na
+    Marse 3,7 m/s².)
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+
+ČASŤ A — Uzavreté úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Pri každej úlohe zakrúžkuj VŠETKY správne odpovede. Pri niektorých úlohách
+je správna jedna odpoveď, pri niektorých viac. Každá úloha má aspoň jednu
+správnu odpoveď.
+Hodnotenie: 2 body, ak označíš presne všetky správne odpovede; 1 bod pri
+jednej chybe (jedna správna chýba alebo jedna nesprávna je navyše);
+inak 0 bodov. Prázdna úloha má 0 bodov.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+A1  Ktoré teleso je centrálnym telesom slnečnej sústavy a zároveň jedinou
+    hviezdou v nej?
+      a) Zem
+      b) Jupiter
+      c) Slnko
+      d) Mesiac
+      e) Polárka
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A4  Prečo Zem obieha okolo Slnka a neodletí preč do vesmíru?
+      a) Slnko ju priťahuje gravitačnou silou, ktorá stále stáča jej pohyb
+         k Slnku.
+      b) Zem sa vo vesmíre nemá o čo oprieť, preto sa nemôže pohnúť preč.
+      c) Vo vesmíre nie je odpor, preto sa Zem pohybuje po kružnici sama od
+         seba, bez sily.
+      d) Zem drží na dráhe tlak slnečného svetla.
+      e) Slnko je obrovský magnet a Zem priťahuje magnetickou silou.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A6  Bod na obvode kolesa s polomerom 0,5 m obehne kružnicu rovnomerne raz za
+    2 s. Ktoré údaje sú správne?
+      a) frekvencia je 0,5 Hz
+      b) uhlová rýchlosť je približne 3,14 rad/s
+      c) rýchlosť bodu je približne 1,57 m/s
+      d) rýchlosť bodu je približne 3,14 m/s
+      e) frekvencia je 2 Hz
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A10  Žiaci hodnotia tvrdenie: „Rovnomerný pohyb po kružnici je pohyb bez
+    zrýchlenia, lebo veľkosť rýchlosti sa nemení.“ Ktoré hodnotenie je
+    správne?
+      a) Tvrdenie je pravdivé, lebo zrýchlenie súvisí len so zmenou veľkosti
+         rýchlosti.
+      b) Tvrdenie je pravdivé, ale len pri malých rýchlostiach.
+      c) Tvrdenie je nepravdivé, lebo veľkosť rýchlosti sa pri pohybe po
+         kružnici vždy mení.
+      d) Tvrdenie je nepravdivé, lebo sa mení smer rýchlosti, a teda sa mení
+         rýchlosť ako vektor.
+      e) Tvrdenie sa nedá posúdiť bez toho, aby sme poznali polomer kružnice.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+                                 KONIEC TESTU
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV (odtiaľto odstrihnúť)
+##########################################################################
+
+ZRUČNOSTI
+  S1  pohyb po kružnici: perióda, frekvencia, uhlová rýchlosť, v = ω · r
+  S2  smer rýchlosti (dotyčnica) a dostredivé zrýchlenie (smer a veľkosť)
+  S3  slnečná sústava: Slnko, planéty, mesiace a malé telesá
+  S4  gravitačné zrýchlenie, tiaž a hmotnosť na rôznych telesách
+  S5  obeh planét a mesiacov ako pohyb po kružnici v gravitačnom poli
+  S6  premena jednotiek, veľké čísla a rozmerová skúška
+
+ČO T1 MERIA
+  Vedomosti a PREKONCEPCIE pred výučbou. Nízke skóre je očakávané a nie je
+  chybou testu. Rozptyľovače zachytávajú doložené predstavy: „rovnomerný =
+  bez zrýchlenia“, odstredivá sila namiesto dostredivej, zámena periódy
+  a frekvencie, „vo vesmíre nie je gravitácia“, zámena hmotnosti a tiaže,
+  zámena meteoru, meteoroidu a meteoritu. Pozri aj D1-Q1: či žiak tému už
+  preberal.
+  Z časti o pohybe po kružnici: C2, A6, A10; z časti o gravitačnom poli
+  Slnka: C4, A1, A4.
+
+KĽÚČ, ÚROVNE A ČO PREZRÁDZA NESPRÁVNA VOĽBA
+(mylné predstavy podľa McCloskey, Caramazza & Green 1980 [UNVERIFIED],
+Viennot 1979 [UNVERIFIED] a Bar, Brosh & Sneider 2016 [UNVERIFIED])
+
+C2  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S2 · Dvojča: F1-T3 C2
+    K1  rýchlosť je vektor: jej veľkosť je stála, ale smer sa neustále mení
+    K2  zmena rýchlosti (aj len smeru) znamená zrýchlenie
+    K3  zrýchlenie smeruje do stredu kružnice (dostredivé); spôsobuje ho sila,
+        ktorou sedačka (reťaz) pôsobí smerom k osi
+    Ukážka 0 b.: „Kamarát má pravdu, rýchlosť je stále rovnaká.“
+
+C4  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S4, S6 · Dvojča: F1-T3 C4
+    K1  hmotnosť batoha je všade rovnaká, 12 kg
+    K2  tiaž na Zemi 12 · 9,81 ≈ 117,7 N, na Marse 12 · 3,7 = 44,4 N
+    K3  záver: batoh by sa na Marse niesol ľahšie (menšia tiaž), ale
+        zdôvodnenie je nesprávne – nemení sa hmotnosť, mení sa tiaž
+
+A1  Kľúč: c
+    Úroveň: zapamätanie · Zručnosť: S3 · Dvojča: F1-T3 A1
+    a) Zem nie je stredom sústavy (geocentrická predstava)
+    b) najväčšia planéta nie je hviezda
+    d) mesiac obieha planétu
+    e) Polárka je hviezda, ale mimo slnečnej sústavy
+
+A4  Kľúč: a
+    Úroveň: porozumenie · Zručnosť: S5 · Dvojča: F1-T3 A4
+    b) predstava „pohyb potrebuje oporu“
+    c) kruhový pohyb bez sily (predstava „prirodzeného“ kruhového pohybu)
+    d) zamieňa gravitáciu so žiarením
+    e) zamieňa gravitáciu s magnetizmom
+
+A6  Kľúč: a, b, c
+    Úroveň: aplikácia · Zručnosť: S1, S6 · Dvojča: F1-T3 A6
+    Výpočet: f = 1 / 2 s = 0,5 Hz; ω = 2π / T ≈ 3,14 rad/s;
+    v = ω · r ≈ 1,57 m/s.
+    d) zabudne deliť periódou (2πr = 3,14 m) alebo počíta ω · 2r
+    e) zamieňa periódu a frekvenciu
+
+A10  Kľúč: d
+    Úroveň: hodnotenie · Zručnosť: S2, S1 · Dvojča: F1-T3 A10
+    a) „rovnomerný = bez zrýchlenia“
+    b) vymyslená podmienka
+    c) protirečí definícii rovnomerného pohybu
+    e) zrýchlenie existuje pri každom polomere
+
+SÚHRN
+  Forma podľa špecifikácie verzie 3, téma podľa podkladov SPŠ Fajnorka
+  (prezentácie Rovnomerný pohyb po kružnici a Slnečná sústava, RPPK –
+  zadania): jedna dvojhodinovka, úlohy zložené z testov oboch jej častí.
+  Body: C 2 × 3 = 6, A 4 × 2 = 8, spolu 14.
+  Položky s viacerými správnymi odpoveďami: A6 (žiakovi sa neoznačujú).
+  Kľúče položiek s jednou správnou: c, a, d.
+  Dvojčatá v T3: všetkých 6 úloh (C2, C4, A1, A4, A6, A10).
+  Keplerove zákony v podkladoch školy nie sú, preto ich nemeria ani jedna
+  položka. Gravitačné zrýchlenie Jupitera 23,1 m/s² podľa NASA (Planetary
+  Fact Sheet, nssdc.gsfc.nasa.gov/planetary/factsheet, 13. 11. 2026).

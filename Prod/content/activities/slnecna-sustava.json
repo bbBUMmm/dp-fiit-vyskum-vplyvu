@@ -1,0 +1,233 @@
+{
+  "pack": "slnecna-sustava",
+  "title": "Fyzika — gravitačné pole Slnka: slnečná sústava",
+  "subject": "fyzika",
+  "note": "Podľa podkladov SPŠ Fajnorka (prezentácia Gravitačné pole Slnka). Údaje v aplikácii sú opravené: Pluto je od roku 2006 trpasličia planéta, Saturn obehne Slnko za 29,5 roka. Vzdialenosti v animácii nie sú v mierke, obežné doby áno.",
+  "activities": [
+    {
+      "id": "SS-POLL-HVIEZDA",
+      "type": "poll",
+      "phase": "uvod",
+      "title": "Koľko hviezd?",
+      "question": "Koľko hviezd je v slnečnej sústave?",
+      "options": [
+        "žiadna",
+        "jedna",
+        "osem",
+        "milióny"
+      ],
+      "key": 1,
+      "confidence": true,
+      "explain": "Jediná hviezda slnečnej sústavy je Slnko – obrovská žeravá plazmová guľa, ktorá má asi 99 % hmotnosti celej sústavy. Ostatné hviezdy na oblohe sú mimo nej."
+    },
+    {
+      "id": "SS-ORDER-PLANETY",
+      "type": "order",
+      "phase": "vyklad",
+      "title": "Poradie planét",
+      "question": "Zoraď planéty od Slnka – od najbližšej po najvzdialenejšiu.",
+      "items": [
+        "Merkúr",
+        "Venuša",
+        "Zem",
+        "Mars",
+        "Jupiter",
+        "Saturn",
+        "Urán",
+        "Neptún"
+      ]
+    },
+    {
+      "id": "SS-POLL-PLUTO",
+      "type": "poll",
+      "phase": "vyklad",
+      "title": "Pluto",
+      "question": "Medzi aké telesá dnes astronómovia zaraďujú Pluto?",
+      "options": [
+        "planéty",
+        "trpasličie planéty",
+        "mesiace",
+        "kométy"
+      ],
+      "key": 1,
+      "confidence": true,
+      "explain": "Od roku 2006 je Pluto trpasličia planéta (rovnako ako Ceres v pásme planétok). Na starších obrázkoch a v starších učebniciach je ešte medzi planétami."
+    },
+    {
+      "id": "SS-LAB-OBEH",
+      "type": "handson",
+      "phase": "vyklad",
+      "title": "Planéty okolo Slnka",
+      "intro": "Planéty obiehajú so skutočnými obežnými dobami (vzdialenosti nie sú v mierke). Klikni na planéty, zrýchli čas a otvor tabuľku planét.",
+      "widget": "orbits",
+      "params": {
+        "bodies": [
+          "Merkúr",
+          "Venuša",
+          "Zem",
+          "Mars",
+          "Jupiter",
+          "Saturn"
+        ],
+        "speed": 60,
+        "kepler": false,
+        "speeds": false
+      },
+      "ask": "Ktorej planéte trvá jeden obeh najkratšie a ktorej najdlhšie? Ako to súvisí so vzdialenosťou od Slnka?"
+    },
+    {
+      "id": "SS-PRED-HMOTNOST",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Hmotnosť na Marse",
+      "question": "Astronaut má na Zemi hmotnosť 70 kg. Akú hmotnosť má na Marse?",
+      "input": {
+        "kind": "choice",
+        "options": [
+          "70 kg",
+          "26 kg",
+          "187 kg",
+          "0 kg"
+        ]
+      },
+      "answer": 0,
+      "confidence": true,
+      "explain": "Hmotnosť sa s miestom nemení – je to množstvo látky v tele. Mení sa tiaž G = m · g: na Marse je g = 3,69 m/s², takže tiaž je asi 0,38-krát menšia ako na Zemi."
+    },
+    {
+      "id": "SS-PRED-MESIAC",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Kufor na Mesiaci",
+      "question": "Kufor má hmotnosť 20 kg. Akou veľkou tiažou pôsobí na podložku na Mesiaci, kde je g = 1,62 m/s²?",
+      "input": {
+        "kind": "number",
+        "tolerance": 0.5,
+        "unit": "N"
+      },
+      "answer": 32.4,
+      "confidence": true,
+      "explain": "G = m · g = 20 kg · 1,62 m/s² = 32,4 N. Na Zemi by to bolo 20 · 9,81 = 196,2 N, asi 6-krát viac."
+    },
+    {
+      "id": "SS-PRED-KEPLER",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Štyrikrát ďalej",
+      "question": "Planéta je od Slnka 4-krát ďalej ako Zem. Ako dlho trvá jej jeden obeh? (Pomôcka: T² / a³ je pre všetky planéty rovnaké.)",
+      "input": {
+        "kind": "choice",
+        "options": [
+          "2 roky",
+          "4 roky",
+          "8 rokov",
+          "16 rokov"
+        ]
+      },
+      "answer": 2,
+      "confidence": true,
+      "widget": "orbits",
+      "params": {
+        "bodies": [
+          "Zem",
+          "Mars",
+          "Jupiter"
+        ],
+        "speed": 300,
+        "select": "Jupiter",
+        "speeds": false
+      },
+      "explain": "T² = a³ = 4³ = 64 (v rokoch a AU), T = √64 = 8 rokov. Obežná doba rastie rýchlejšie ako vzdialenosť: vzdialenejšia planéta má dlhšiu dráhu a zároveň ide pomalšie."
+    },
+    {
+      "id": "SS-PRED-KOMETA",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Kométa",
+      "question": "Kométa obieha okolo Slnka po veľmi pretiahnutej elipse. Kde sa pohybuje najrýchlejšie?",
+      "input": {
+        "kind": "choice",
+        "options": [
+          "najďalej od Slnka",
+          "najbližšie k Slnku",
+          "všade rovnako rýchlo",
+          "v polovici cesty"
+        ]
+      },
+      "answer": 1,
+      "confidence": true,
+      "widget": "orbits",
+      "params": {
+        "bodies": [
+          "Merkúr",
+          "Venuša",
+          "Zem",
+          "Mars"
+        ],
+        "speed": 120,
+        "comet": true,
+        "speeds": false
+      },
+      "explain": "Pri Slnku je jeho gravitačné pôsobenie najsilnejšie a kométa sa tam pohybuje najrýchlejšie; ďaleko od Slnka sa vlečie (druhý Keplerov zákon). Blízko Slnka sa z jadra uvoľňujú plyny a prach – vzniká kóma a chvost."
+    },
+    {
+      "id": "SS-ANIM-METEOR",
+      "type": "animation",
+      "phase": "vyklad",
+      "title": "Meteoroid, meteor, meteorit",
+      "intro": "Tri slová, tri rôzne veci. Prejdi snímky.",
+      "widget": "frames",
+      "params": {
+        "interval": 3400,
+        "frames": [
+          {
+            "title": "Meteoroid",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'><rect x='0' y='0' width='320' height='180' fill='#0f172a'/><circle cx='20' cy='20' r='1' fill='#e2e8f0'/><circle cx='70' cy='50' r='1' fill='#e2e8f0'/><circle cx='130' cy='15' r='1' fill='#e2e8f0'/><circle cx='200' cy='40' r='1' fill='#e2e8f0'/><circle cx='260' cy='25' r='1' fill='#e2e8f0'/><circle cx='300' cy='60' r='1' fill='#e2e8f0'/><circle cx='40' cy='90' r='1' fill='#e2e8f0'/><circle cx='230' cy='80' r='1' fill='#e2e8f0'/><path d='M0 180 Q160 120 320 180 Z' fill='#2563eb'/><polygon points='60,40 67,36 72,42 68,49 61,47' fill='#a8a29e'/><line x1='75' y1='48' x2='120' y2='75' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='3 4'/><text x='84' y='36' font-size='12' font-weight='700' fill='#e2e8f0' text-anchor='start'>meteoroid</text><text x='316' y='172' font-size='12' font-weight='700' fill='#e2e8f0' text-anchor='end'>Zem</text></svg>",
+            "text": "Meteoroid je malé teleso v medziplanetárnom priestore – často úlomok kométy alebo planétky."
+          },
+          {
+            "title": "Meteor",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'><rect x='0' y='0' width='320' height='180' fill='#0f172a'/><circle cx='20' cy='20' r='1' fill='#e2e8f0'/><circle cx='70' cy='50' r='1' fill='#e2e8f0'/><circle cx='130' cy='15' r='1' fill='#e2e8f0'/><circle cx='200' cy='40' r='1' fill='#e2e8f0'/><circle cx='260' cy='25' r='1' fill='#e2e8f0'/><circle cx='300' cy='60' r='1' fill='#e2e8f0'/><circle cx='40' cy='90' r='1' fill='#e2e8f0'/><circle cx='230' cy='80' r='1' fill='#e2e8f0'/><path d='M0 180 Q160 120 320 180 Z' fill='#2563eb'/><path d='M0 180 Q160 92 320 180' fill='none' stroke='#7dd3fc' stroke-width='16' stroke-opacity='.35'/><defs><linearGradient id='mg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fde68a' stop-opacity='0'/><stop offset='1' stop-color='#fbbf24'/></linearGradient></defs><line x1='90' y1='45' x2='168' y2='112' stroke='url(#mg)' stroke-width='6' stroke-linecap='round'/><circle cx='168' cy='112' r='6' fill='#fff7ed'/><text x='178' y='100' font-size='12' font-weight='700' fill='#e2e8f0' text-anchor='start'>meteor</text><text x='316' y='172' font-size='12' font-weight='700' fill='#7dd3fc' text-anchor='end'>atmosféra</text></svg>",
+            "text": "Keď meteoroid vletí do atmosféry, trením sa rozžeraví a vidíme svetelnú stopu – meteor („padajúcu hviezdu“)."
+          },
+          {
+            "title": "Meteorit",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'><rect x='0' y='0' width='320' height='180' fill='#0f172a'/><circle cx='20' cy='20' r='1' fill='#e2e8f0'/><circle cx='70' cy='50' r='1' fill='#e2e8f0'/><circle cx='130' cy='15' r='1' fill='#e2e8f0'/><circle cx='200' cy='40' r='1' fill='#e2e8f0'/><circle cx='260' cy='25' r='1' fill='#e2e8f0'/><circle cx='300' cy='60' r='1' fill='#e2e8f0'/><circle cx='40' cy='90' r='1' fill='#e2e8f0'/><circle cx='230' cy='80' r='1' fill='#e2e8f0'/><path d='M0 180 Q160 120 320 180 Z' fill='#2563eb'/><path d='M0 180 Q160 92 320 180' fill='none' stroke='#7dd3fc' stroke-width='16' stroke-opacity='.35'/><line x1='150' y1='95' x2='196' y2='140' stroke='#fbbf24' stroke-width='2' stroke-opacity='.5' stroke-dasharray='3 4'/><polygon points='196,140 202.3,136.4 206.8,141.8 203.2,148.1 196.9,146.3' fill='#a8a29e'/><text x='214' y='156' font-size='12' font-weight='700' fill='#e2e8f0' text-anchor='start'>meteorit</text><text x='20' y='30' font-size='12' font-weight='700' fill='#e2e8f0' text-anchor='start'>väčšina meteoroidu zhorela</text></svg>",
+            "text": "Väčšina meteoroidu zhorí. Ak časť dopadne na Zem, je to meteorit – ten môžeš podržať v ruke."
+          }
+        ]
+      }
+    },
+    {
+      "id": "SS-POLL-METEOR",
+      "type": "poll",
+      "phase": "zhrnutie",
+      "title": "Padajúca hviezda",
+      "question": "„Padajúca hviezda“, ktorú v noci vidíme na oblohe, je…",
+      "options": [
+        "meteorit",
+        "meteor",
+        "kométa",
+        "hviezda, ktorá padá na Zem"
+      ],
+      "key": 1,
+      "confidence": true,
+      "explain": "Je to meteor – svetelný úkaz, keď meteoroid zhorí v atmosfére. Nejde o hviezdu: hviezdy sú obrovské a nesmierne ďaleko."
+    },
+    {
+      "id": "SS-PRED-MARS",
+      "type": "predict",
+      "phase": "zhrnutie",
+      "title": "Rýchlosť Marsu",
+      "question": "Mars obieha okolo Slnka približne po kružnici s polomerom 228 miliónov km a obeh mu trvá 687 dní. Akou rýchlosťou obieha (v km/s)?",
+      "input": {
+        "kind": "number",
+        "tolerance": 0.6,
+        "unit": "km/s"
+      },
+      "answer": 24.1,
+      "confidence": true,
+      "explain": "v = 2πr / T = 2 · 3,14 · 228 000 000 km / (687 · 86 400 s) ≈ 24,1 km/s. Je to menej ako pri Zemi (asi 30 km/s): ďalej od Slnka je jeho gravitačné pôsobenie slabšie."
+    }
+  ]
+}

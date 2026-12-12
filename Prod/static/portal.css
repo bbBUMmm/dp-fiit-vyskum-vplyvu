@@ -1,0 +1,139 @@
+/* portal.css -- what the merged application adds to style.css: the start page,
+   the pupil's waiting page, and the staff portal. Same tokens, same calm
+   design; style.css itself is unchanged from the kit. */
+
+/* ---------------------------------------------------------------- start page */
+.landing { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px 48px; }
+.landing-inner { width: 100%; max-width: 480px; display: grid; gap: 18px; }
+.landing .brand { justify-content: center; margin-bottom: 4px; }
+.landing-card { padding: 28px 26px; }
+.landing-card h1 { font-size: 1.6rem; margin-bottom: 6px; text-align: center; }
+.landing-card .lead { color: var(--muted); margin-bottom: 18px; text-align: center; }
+.landing-card label { display: block; font-weight: 650; font-size: .92rem; margin-bottom: 6px; color: var(--ink-2); }
+.landing-card .fineprint { margin-top: 16px; }
+.landing-teacher { padding: 20px 22px; }
+.landing-teacher h2 { font-size: 1.05rem; margin-bottom: 2px; }
+.landing-note { text-align: center; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------- waiting page */
+.wait { min-height: calc(100vh - 64px); display: grid; place-items: center; padding: 24px 16px; }
+.wait-card { max-width: 480px; width: 100%; text-align: center; }
+.wait-card h1 { font-size: 1.4rem; margin: 14px 0 8px; }
+.wait-card .spinner { margin: 6px auto 0; }
+
+/* ----------------------------------------------------------------- portal */
+.portal { max-width: 1480px; margin: 0 auto; padding: 20px 22px 80px; display: grid; gap: 20px;
+          grid-template-columns: minmax(0, 1fr); }   /* wide tables scroll inside, the page does not */
+.portal h1 { font-size: 1.35rem; }
+.portal h2 { font-size: 1.1rem; }
+.portal h3 { font-size: .98rem; }
+.portal label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 4px; color: var(--ink-2); }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+@media (max-width: 420px) { .grid-cards { grid-template-columns: minmax(0, 1fr); } }
+.class-card { display: grid; gap: 14px; }
+.class-card .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.open-session { border: 2px solid var(--primary); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--primary-soft); display: grid; gap: 8px; }
+.list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .88rem; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.list li:last-child { border-bottom: 0; }
+.inline-form { display: grid; gap: 10px; }
+.inline-form .row > * { flex: 1 1 160px; }
+select, input[type=text], input[type=password], input[type=number], textarea {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm); padding: 9px 11px; width: 100%; }
+select:focus, input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus); }
+
+.session-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+@media (max-width: 760px) { .session-head { grid-template-columns: minmax(0, 1fr); } }
+.join-box { text-align: center; padding: 10px 22px; border-radius: var(--radius); background: var(--ink); color: var(--bg); }
+.join-box .eyebrow { color: inherit; opacity: .75; }
+.join-code { font-family: var(--mono); font-size: 2.8rem; font-weight: 800; letter-spacing: .08em; line-height: 1.1; }
+.join-url { font-family: var(--mono); font-size: .9rem; opacity: .85; word-break: break-all; }
+.join-full { color: inherit; opacity: .8; margin-top: 6px; }
+.join-box:fullscreen { display: grid; place-content: center; gap: 2vh; border-radius: 0; }
+.join-box:fullscreen .eyebrow { font-size: 3vh; }
+.join-box:fullscreen .join-code { font-size: 22vh; }
+.join-box:fullscreen .join-url { font-size: 5vh; }
+.parts { display: flex; flex-wrap: wrap; gap: 10px; }
+.part-btn { display: grid; gap: 2px; text-align: left; min-width: 180px; flex: 1 1 200px; padding: 12px 14px;
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink);
+  font: inherit; cursor: pointer; }
+.part-btn:hover:not(:disabled) { border-color: var(--primary); }
+.part-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.part-btn:disabled { opacity: .55; cursor: not-allowed; }
+.part-btn b { font-size: .95rem; }
+.part-btn span { font-size: .78rem; color: var(--muted); }
+.part-btn.running { border-color: var(--good); background: var(--good-soft); }
+.part-btn.running span { color: var(--good); font-weight: 700; }
+.tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .tiles-3 { grid-template-columns: minmax(0, 1fr); } }
+.code-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; margin: 8px 0; }
+.code-grid div { padding: 7px 8px; border-radius: 8px; background: var(--surface-2); text-align: center; white-space: nowrap; font-size: .92rem; }
+.phase-row { display: grid; gap: 6px; margin-bottom: 14px; }
+.test-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin-top: 10px; }
+.test-grid div { border-radius: 8px; padding: 6px; background: var(--surface-2); font-size: .74rem; text-align: center; }
+.test-grid div.done { background: var(--good-soft); color: var(--good); }
+.test-grid div.off { opacity: .55; }
+.report p { margin: 4px 0; font-size: .86rem; }
+.report .e { color: var(--bad); }
+.report .w { color: var(--warn); }
+.report .n { color: var(--muted); }
+.tabs-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs-row button { font: inherit; font-size: .88rem; font-weight: 600; padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.tabs-row button[aria-selected=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+table.grid { border-collapse: collapse; width: 100%; font-size: .84rem; }
+table.grid th, table.grid td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { color: var(--muted); font-weight: 650; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; }
+.mono { font-family: var(--mono); }
+pre.text { white-space: pre-wrap; font-family: var(--mono); font-size: .84rem; line-height: 1.5; background: var(--surface-2);
+  padding: 12px 14px; border-radius: var(--radius-sm); max-height: 70vh; overflow: auto; }
+.task-list { display: grid; gap: 10px; }
+.task-list article { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+.task-list article p { margin: 6px 0 0; font-size: .9rem; }
+.empty { color: var(--muted); font-size: .9rem; }
+
+/* --------------------------------------------------------- printed code cards */
+.print-area { display: none; }
+@media print {
+  body > *:not(.print-area) { display: none !important; }
+  html, body { background: #fff !important; color: #000; }
+  .print-area { display: block; }
+  .print-area table.grid td { height: 9mm; border-bottom: 1px solid #999; color: #000; }
+  .print-area table.grid th { color: #000; }
+  .print-area .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .print-area .code-card { border: 1px dashed #555; padding: 5mm 6mm; break-inside: avoid; font-family: Arial, sans-serif; color: #000; }
+  .print-area .code-card .c { font-family: "Courier New", monospace; font-size: 20pt; font-weight: 700; letter-spacing: 1.5pt; margin: 3mm 0; }
+  .print-area .code-card .s { font-size: 9pt; }
+  .print-area .code-card .n { margin-top: 4mm; font-size: 10pt; }
+  .print-area h1 { font-size: 13pt; margin: 0 0 4mm; }
+}
+
+/* ---- the test-run switch (Výskum -> Prehľad) */
+.test-run-row { align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.portal label.field-inline { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
+.field-inline select { min-width: 200px; }
+.portal label.switch { display: inline-flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; font-size: .95rem; font-weight: 600; color: var(--ink); position: relative; min-height: 40px; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.switch-track { width: 44px; height: 24px; border-radius: 999px; background: var(--line-strong); position: relative; transition: background .15s; flex: none; }
+.switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-sm); transition: transform .15s; }
+.switch input:checked + .switch-track { background: var(--warn); }
+.switch input:checked + .switch-track::after { transform: translateX(20px); }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--focus); outline-offset: 2px; }
+.switch input:disabled + .switch-track { opacity: .5; cursor: not-allowed; }
+@media (max-width: 560px) { .field-inline select { min-width: 0; width: 100%; } .portal label.field-inline { width: 100%; } }
+/* long folder names and paths wrap instead of widening the page */
+.portal p { overflow-wrap: break-word; }
+.chip.chip-path { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+
+/* the screen lock card on the teacher's session page */
+.radio-row { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 4px 0; cursor: pointer; }
+.radio-row input { margin-top: 4px; }
+.stack-sm > * + * { margin-top: 4px; }
+.lock-rows { margin-top: 12px; display: grid; gap: 8px; }
+.lock-row { display: flex; gap: 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--bad);
+  border-radius: var(--radius-sm); background: var(--bad-soft); }
+.lock-row-tag { font-weight: 700; font-size: 1.1rem; min-width: 3.5em; }
+.lock-row-why { flex: 1; }

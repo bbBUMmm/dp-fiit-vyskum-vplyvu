@@ -1,0 +1,9 @@
+# local state and secrets: never in git
+.env
+config/*.toml
+!config/config.example.toml
+data/
+backups/
+e2e-shots/
+**/__pycache__/
+RUNS/

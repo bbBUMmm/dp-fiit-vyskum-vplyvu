@@ -1,0 +1,22 @@
+# Copy to .github/workflows/prod.yml at the repository root to run on every push.
+name: prod
+on:
+  push:
+    paths: ["Prod/**", "exercise-client/**", "assessment/**", "testy/**"]
+  pull_request:
+    paths: ["Prod/**"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: unit and API tests (and the drift of the research core)
+        run: python -m unittest discover -s tests -t tests
+      - name: the image, with the suite inside it
+        run: docker build --target test -t vyskum-ai:test .

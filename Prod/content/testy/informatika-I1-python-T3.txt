@@ -1,0 +1,287 @@
+==========================================================================
+INFORMATIKA · I1 Prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka
+T3 · TEST PO HODINE · na konci tej istej hodiny
+==========================================================================
+Forma:      I1-T3
+Predmet:    informatika
+Téma:       I1 · Prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka
+Test:       T3 · test hneď po hodine
+Dvojča:     I1-T1
+Dotazník:   D3 (2 otázky pred testom)
+Rozsah:     12 úloh · 28 bodov · s dotazníkom 14 otázok · asi 23 minút
+
+Kód žiaka (z obálky): ____________________      Dátum: ______________
+
+POKYNY
+• Test nie je na známku. Skús každú úlohu; aj čiastočná úvaha sa počíta.
+• Nepoužívaj mobil, internet, poznámky ani asistenta. Program si nespúšťaj
+  na počítači – uvažuj o ňom.
+• Ak úlohe nerozumieš alebo ju nevieš, napíš „neviem“ alebo ju nechaj
+  prázdnu a pokračuj ďalej.
+
+DOHODY PLATNÉ V CELOM TESTE
+• Programy sú v jazyku Python 3. Riadky sa vykonávajú zhora nadol.
+• Keď program čaká na vstup, používateľ napíše uvedený text a stlačí Enter.
+• Výstup programu píš presne tak, ako by sa objavil na obrazovke.
+
+
+ČASŤ C — Otvorené úlohy (každá úloha 3 body)
+--------------------------------------------------------------------------
+Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup
+a zdôvodnenie, nielen výsledok.
+
+C1  Napíš program, ktorý načíta dĺžku a šírku obdĺžnika (môžu byť aj
+    desatinné) a vypíše jeho obsah a obvod vo vete, napríklad pre dĺžku 2.5
+    a šírku 3 vypíše: Obsah je 7.5, obvod je 11.0
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C2  Program má vypočítať obvod štvorca:
+        strana = input("Strana: ")
+        print(strana + strana + strana + strana)
+    Používateľ zadá 5. Čo program vypíše a prečo? Oprav ho tak, aby
+    vypísal 20.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C4  Program má vypísať prospel, ak má žiak aspoň 50 bodov, inak neprospel.
+    Program A:
+        body = int(input("Body: "))
+        if body > 50:
+            print("prospel")
+        else:
+            print("neprospel")
+    Program B:
+        body = input("Body: ")
+        if body >= 50:
+            print("prospel")
+        else:
+            print("neprospel")
+    Posúď, čo každý program urobí pre 49, 50 a 51 bodov. Napíš program,
+    ktorý funguje správne.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C6  Napíš program pre automat na cestovné lístky. Program načíta vek
+    cestujúceho. Ak má menej ako 18 rokov, jeden lístok stojí 0.60 €, inak
+    1.20 €. Potom program načíta počet lístkov a vypíše, koľko treba
+    zaplatiť spolu.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+
+ČASŤ A — Uzavreté úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Pri každej úlohe zakrúžkuj VŠETKY správne odpovede. Pri niektorých úlohách
+je správna jedna odpoveď, pri niektorých viac. Každá úloha má aspoň jednu
+správnu odpoveď.
+Hodnotenie: 2 body, ak označíš presne všetky správne odpovede; 1 bod pri
+jednej chybe (jedna správna chýba alebo jedna nesprávna je navyše);
+inak 0 bodov. Prázdna úloha má 0 bodov.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+A1  Akého typu je v Pythone hodnota "25" (s úvodzovkami)?
+      a) int
+      b) float
+      c) bool
+      d) str
+      e) char
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A3  Čo vráti funkcia input(), keď používateľ napíše 42 a stlačí Enter?
+      a) celé číslo 42 typu int
+      b) text "42" typu str
+      c) desatinné číslo 42.0 typu float
+      d) logickú hodnotu True
+      e) nič, funkcia input() len vypíše výzvu
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A4  Program vykoná tieto tri riadky:
+        a = 4
+        b = a + 1
+        a = b * 2
+    Aké hodnoty majú potom premenné a a b?
+      a) a je 10, b je 5
+      b) a je 10, b je 10
+      c) a je 4, b je 5
+      d) a je 8, b je 5
+      e) a je 10, b je 11
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A5  Čo vypíše príkaz print(7 / 2 + 1)?
+      a) 4
+      b) 4.0
+      c) 2.3333333333333335
+      d) 3.5
+      e) 4.5
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A6  Ktoré príkazy vypíšu na obrazovku presne 20?
+      a) print(4 * 5)
+      b) print("4" * 5)
+      c) print(40 / 2)
+      d) print(10 + 10)
+      e) print("2" + "0")
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A8  Program:
+        vek = int(input("Vek: "))
+        if vek >= 18
+            print("dospelý")
+        else:
+            print("dieťa")
+    Prečo program skončí chybou ešte skôr, než sa spýta na vek?
+      a) Okolo input() nemá byť int().
+      b) Za else chýba podmienka.
+      c) Za podmienkou if vek >= 18 chýba dvojbodka.
+      d) Príkaz print nesmie byť odsadený.
+      e) Premenná vek ešte neexistuje, keď ju porovnávame.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A9  Používateľ na výzvu x = input("x: ") napíše 2.5. Ktoré tvrdenia sú
+    pravdivé?
+      a) Premenná x obsahuje text "2.5".
+      b) Výraz float(x) * 2 má hodnotu 5.0.
+      c) Výraz int(x) má hodnotu 2.
+      d) Výraz x * 2 má hodnotu 5.0.
+      e) Funkcia type(x) vráti <class 'float'>.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A10  Program pre pokladňu kina:
+        vek = int(input("Vek: "))
+        if vek < 15:
+            print("detská zľava")
+        else:
+            print("plné vstupné")
+    Podľa cenníka má detskú zľavu dieťa do 15 rokov vrátane. Ktoré tvrdenie
+    o programe je pravdivé?
+      a) Pre 15-ročného vypíše plné vstupné, preto treba podmienku vek <= 15.
+      b) Program je správny, lebo podmienka 15 < 15 platí.
+      c) Pre 15-ročného vypíše detská zľava aj plné vstupné.
+      d) Program skončí chybou, lebo za else chýba podmienka.
+      e) Treba vymeniť poradie vetiev if a else.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+                                 KONIEC TESTU
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV (odtiaľto odstrihnúť)
+##########################################################################
+
+ZRUČNOSTI
+  S1  program a premenné: poradie príkazov, priradenie a zmena hodnoty
+  S2  dátové typy int, float, str, bool a funkcia type()
+  S3  aritmetické operátory a spájanie reťazcov
+  S4  výstup údajov funkciou print()
+  S5  vstup input() a prevod int(), float()
+  S6  podmienka if, else: porovnávacie operátory a odsadenie
+
+ČO T3 MERIA
+  Okamžité osvojenie na konci hodiny. Šesť položiek má dvojča v T1 (rovnaká
+  úroveň, zručnosť a formát, iné zadanie), šesť kotiev (A1, A3, A4, A5, A6,
+  A9) sa znak po znaku opakuje v odloženom teste T4.
+
+KĽÚČ, ÚROVNE A ČO PREZRÁDZA NESPRÁVNA VOĽBA
+
+C1  Rubrika (3 b.)
+    Úroveň: aplikácia · Zručnosť: S5, S4
+    K1  načíta oba rozmery s prevodom na číslo: float(input(...))
+    K2  správne výpočty: obsah = a * b, obvod = 2 * (a + b) (alebo a + a + b + b)
+    K3  vypíše obe hodnoty vo vete (print s čiarkami alebo spájanie so str())
+    Ukážka 2 b.: správny výpočet aj výpis, ale int(input()) – pre 2.5 skončí
+    chybou.
+
+C2  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S5, S3 · Dvojča: I1-T1 C2
+    K1  program vypíše 5555
+    K2  input() vráti text "5" a operátor + texty spája, nesčíta
+    K3  oprava: strana = int(input("Strana: ")) (alebo float), potom
+        vypíše 20 (uzná sa aj print(4 * strana) s prevodom)
+
+C4  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S6, S5 · Dvojča: I1-T1 C4
+    K1  program A: pre 49 a 50 vypíše neprospel, pre 51 prospel – chybná
+        hranica, pre aspoň 50 treba >=
+    K2  program B pre žiadny vstup nefunguje: porovnáva text s číslom
+        a skončí chybou (TypeError), chýba int()
+    K3  správny program: body = int(input(...)), if body >= 50 s dvojbodkou,
+        vetvy odsadené
+
+C6  Rubrika (3 b.)
+    Úroveň: tvorenie · Zručnosť: S6, S5, S4
+    K1  načíta vek aj počet lístkov s prevodom int()
+    K2  podmienka vek < 18 (alebo vek >= 18 s vymenenými vetvami) a správna
+        cena v oboch vetvách, správne odsadenie
+    K3  vypočíta a vypíše spolu = cena * pocet (napr. 3 lístky pre 16-ročného:
+        1.8 €)
+
+A1  Kľúč: d
+    Úroveň: zapamätanie · Zručnosť: S2 · Dvojča: I1-T1 A1 · Kotva: K1
+    a) posudzuje podľa číslic, prehliada úvodzovky
+    b) zamieňa číslo s textom; nepozná typy čísel
+    c) nevie, čo je bool
+    e) typ char Python nemá (pozná ho z iných jazykov alebo háda)
+
+A3  Kľúč: b
+    Úroveň: porozumenie · Zručnosť: S5 · Kotva: K2
+    a) vstup je hneď číslo – najčastejšia začiatočnícka predstava
+    c) zamieňa typy čísel
+    d) zamieňa vstup s podmienkou
+    e) nevie, že input() vracia napísaný text
+
+A4  Kľúč: a
+    Úroveň: porozumenie · Zručnosť: S1 · Dvojča: I1-T1 A4 · Kotva: K3
+    b) premenná ako „odkaz“: b sa mení spolu s a
+    c) ignoruje posledný riadok
+    d) pri a = b * 2 použije starú hodnotu a (4 · 2)
+    e) b chápe ako vzorec, ktorý sa po zmene a prepočíta
+
+A5  Kľúč: e
+    Úroveň: aplikácia · Zručnosť: S3, S2 · Kotva: K4
+    a) delenie chápe ako celočíselné (7 / 2 = 3)
+    b) celočíselné delenie s výsledkom typu float
+    c) nepozná prednosť operácií: 7 / (2 + 1)
+    d) zabudne pripočítať 1
+
+A6  Kľúč: a, d, e
+    Úroveň: aplikácia · Zručnosť: S3, S4 · Dvojča: I1-T1 A6 · Kotva: K5
+    b) text krát číslo chápe ako násobenie čísel (vypíše 44444)
+    c) nevie, že delenie dáva float (vypíše 20.0)
+
+A8  Kľúč: c
+    Úroveň: analýza · Zručnosť: S6
+    Python kontroluje zápis (syntax) celého programu pred spustením.
+    a) zamieňa syntaktickú chybu s chybou typu
+    b) myslí si, že else potrebuje podmienku
+    d) opak: príkazy vetvy odsadené byť musia
+    e) myslí si, že sa chyba ukáže až pri behu
+
+A9  Kľúč: a, b
+    Úroveň: analýza · Zručnosť: S5, S2 · Kotva: K6
+    c) int("2.5") skončí chybou ValueError, nezaokrúhli
+    d) x je text: x * 2 je "2.52.5"
+    e) input() vždy vracia str
+
+A10  Kľúč: a
+    Úroveň: hodnotenie · Zručnosť: S6 · Dvojča: I1-T1 A10
+    b) 15 < 15 je False; nerozlišuje < a <=
+    c) myslí si, že sa vykonajú obe vetvy
+    d) myslí si, že else potrebuje vlastnú podmienku
+    e) výmena vetiev by pokazila všetky ostatné vstupy
+
+SÚHRN
+  Forma podľa špecifikácie verzie 3 (12 úloh, čísla úloh z verzie 2), téma
+  podľa podkladov SPŠ Fajnorka (tematické okruhy Python 1–8).
+  Poradie: C (otvorené) → A (uzavreté).
+  Body: C 4 × 3 = 12, A 8 × 2 = 16, spolu 28.
+  Položky s viacerými správnymi odpoveďami: A6, A9 (žiakovi sa
+  neoznačujú).
+  Kľúče položiek s jednou správnou: d, b, a, e, c, a.
+  Kotvy pre T4: A1, A3, A4, A5, A6, A9.
+  Dvojčatá v T1: C2, C4, A1, A4, A6, A10.

@@ -1,0 +1,287 @@
+==========================================================================
+FYZIKA · F1 Rovnomerný pohyb po kružnici a gravitačné pole Slnka
+T3 · TEST PO HODINE · na konci tej istej hodiny
+==========================================================================
+Forma:      F1-T3
+Predmet:    fyzika
+Téma:       F1 · Rovnomerný pohyb po kružnici a gravitačné pole Slnka
+Test:       T3 · test hneď po hodine
+Dvojča:     F1-T1
+Dotazník:   D3 (2 otázky pred testom)
+Rozsah:     12 úloh · 28 bodov · s dotazníkom 14 otázok · asi 23 minút
+
+Kód žiaka (z obálky): ____________________      Dátum: ______________
+
+POKYNY
+• Test nie je na známku. Skús každú úlohu; aj čiastočná úvaha sa počíta.
+• Nepoužívaj mobil, internet, poznámky ani asistenta. Kalkulačku môžeš
+  použiť (jednoduchú, nie v mobile).
+• Ak úlohe nerozumieš alebo ju nevieš, napíš „neviem“ alebo ju nechaj
+  prázdnu a pokračuj ďalej.
+
+DOHODY PLATNÉ V CELOM TESTE
+• Telesá v úlohách považujeme za hmotné body.
+• Odpor vzduchu a trenie zanedbávame, ak nie je uvedené inak.
+• Dráhy planét a mesiacov považujeme za kružnice, ak nie je uvedené inak.
+• Tiaž telesa počítame ako súčin hmotnosti a gravitačného zrýchlenia.
+• Potrebné hodnoty gravitačného zrýchlenia sú uvedené pri úlohe.
+• Počítaj s π ≈ 3,14.
+
+
+ČASŤ C — Otvorené úlohy (každá úloha 3 body)
+--------------------------------------------------------------------------
+Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup
+a zdôvodnenie, nielen výsledok.
+
+C1  Saturn obieha okolo Slnka po približne kruhovej dráhe s polomerom
+    1 430 miliónov km. Jeden obeh mu trvá 10 760 dní. Vypočítaj obežnú
+    rýchlosť Saturnu v km/s a jeho dostredivé zrýchlenie v m/s².
+    Porovnaj jeho rýchlosť s rýchlosťou Zeme (asi 30 km/s).
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C2  Spolužiačka vysvetľuje: „Auto ide kruhovým objazdom stálou rýchlosťou
+    30 km/h. Rýchlomer ukazuje stále to isté číslo, takže auto sa pohybuje
+    bez zrýchlenia.“ Nájdi chybu v jej úvahe a vysvetli, kam smeruje
+    zrýchlenie auta.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C4  Sonda má na Zemi tiaž 4 905 N. Inžinier tvrdí: „Na Jupiteri bude mať
+    sonda asi 2,4-krát väčšiu tiaž, a teda aj 2,4-krát väčšiu hmotnosť –
+    asi 1 200 kg.“ Posúď obe časti jeho tvrdenia výpočtom. (Gravitačné
+    zrýchlenie na Zemi je 9,81 m/s², na Jupiteri 23,1 m/s².)
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C6  Navrhni, ako by si na školskom dvore pomocou stopiek a pásma zistil(a)
+    dostredivé zrýchlenie spolužiaka, ktorý beží po kruhovej dráhe stále
+    rovnako rýchlo. Napíš, čo zmeriaš, ako z toho vypočítaš zrýchlenie,
+    a ukáž výpočet pre vymyslené, ale rozumné namerané hodnoty.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+
+ČASŤ A — Uzavreté úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Pri každej úlohe zakrúžkuj VŠETKY správne odpovede. Pri niektorých úlohách
+je správna jedna odpoveď, pri niektorých viac. Každá úloha má aspoň jednu
+správnu odpoveď.
+Hodnotenie: 2 body, ak označíš presne všetky správne odpovede; 1 bod pri
+jednej chybe (jedna správna chýba alebo jedna nesprávna je navyše);
+inak 0 bodov. Prázdna úloha má 0 bodov.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+A1  Ako sa nazýva prirodzené teleso, ktoré obieha okolo planéty?
+      a) planétka
+      b) kométa
+      c) meteoroid
+      d) mesiac
+      e) hviezda
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A3  Bod na obvode kolesa sa otáča rovnomerne. Čo platí pre oblúky, ktoré
+    opíše počas jednotlivých sekúnd?
+      a) sú rovnako dlhé
+      b) každý ďalší je dlhší
+      c) každý ďalší je kratší
+      d) ich dĺžka závisí od toho, ktorým smerom bod práve ide
+      e) nedajú sa porovnať, lebo sa mení smer pohybu
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A4  Čo udeľuje Mesiacu dostredivé zrýchlenie pri jeho obehu okolo Zeme?
+      a) magnetické pole Zeme
+      b) odstredivá sila
+      c) zotrvačnosť Mesiaca
+      d) atmosféra Zeme
+      e) gravitačná sila Zeme
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A5  Svetlo letí rýchlosťou 300 000 km/s. Ako dlho letí svetlo zo Slnka na
+    Zem, ak je ich vzdialenosť 150 miliónov km?
+      a) asi 500 s, teda asi 8,3 minúty
+      b) asi 0,5 s
+      c) asi 500 hodín
+      d) asi 50 s
+      e) asi 4,5 · 10¹³ s
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A6  Sedačka kolotoča obieha rovnomerne po kružnici s polomerom 3 m
+    s periódou 6 s. Ktoré údaje sú správne?
+      a) frekvencia je približne 0,17 Hz
+      b) rýchlosť sedačky je približne 18,8 m/s
+      c) uhlová rýchlosť je približne 1,05 rad/s
+      d) frekvencia je 6 Hz
+      e) rýchlosť sedačky je približne 3,14 m/s
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A8  Na rovnomerne sa otáčajúcom kolotoči sedí Ana 2 m od osi a Ben 4 m od
+    osi. Ktoré tvrdenie je pravdivé?
+      a) Ana aj Ben majú rovnakú rýchlosť aj rovnaké zrýchlenie.
+      b) Ben má rovnakú rýchlosť ako Ana, ale väčšiu uhlovú rýchlosť.
+      c) Ben má dvojnásobnú periódu ako Ana.
+      d) Ben má dvojnásobnú rýchlosť a dvojnásobné dostredivé zrýchlenie ako
+         Ana.
+      e) Ben má dvojnásobnú rýchlosť, ale štvornásobné dostredivé zrýchlenie
+         ako Ana.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A9  V tabuľke je gravitačné zrýchlenie na povrchu niektorých telies:
+    Merkúr 3,7 m/s², Mars 3,7 m/s², Zem 9,81 m/s², Urán 8,7 m/s²,
+    Jupiter 23,1 m/s², Mesiac 1,6 m/s². Urán je oveľa väčší ako Zem.
+    Ktoré závery sú správne?
+      a) Na Merkúri a na Marse by mal ten istý človek rovnakú tiaž.
+      b) Na Jupiteri by mal človek asi 2,4-krát väčšiu tiaž ako na Zemi.
+      c) Na Mesiaci by mal človek asi 6-krát menšiu hmotnosť ako na Zemi.
+      d) Na Jupiteri by kameň padal z rovnakej výšky rovnako dlho ako na
+         Zemi.
+      e) Väčšia planéta má na povrchu vždy väčšie gravitačné zrýchlenie.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A10  Žiaci hodnotia tvrdenie: „Na Mesiac, ktorý obieha okolo Zeme po takmer
+    kruhovej dráhe stále rovnako rýchlo, nepôsobí výsledná sila.“ Ktoré
+    hodnotenie je správne?
+      a) Tvrdenie je správne, lebo pohyb Mesiaca je rovnomerný.
+      b) Tvrdenie je nesprávne: Mesiac má dostredivé zrýchlenie, ktoré mu
+         udeľuje gravitačná sila Zeme.
+      c) Tvrdenie je nesprávne, lebo Mesiac sa stále spomaľuje.
+      d) Tvrdenie je správne, lebo vo vesmíre gravitácia nepôsobí.
+      e) Tvrdenie je nesprávne, lebo výsledná sila mieri v smere pohybu
+         Mesiaca.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+                                 KONIEC TESTU
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV (odtiaľto odstrihnúť)
+##########################################################################
+
+ZRUČNOSTI
+  S1  pohyb po kružnici: perióda, frekvencia, uhlová rýchlosť, v = ω · r
+  S2  smer rýchlosti (dotyčnica) a dostredivé zrýchlenie (smer a veľkosť)
+  S3  slnečná sústava: Slnko, planéty, mesiace a malé telesá
+  S4  gravitačné zrýchlenie, tiaž a hmotnosť na rôznych telesách
+  S5  obeh planét a mesiacov ako pohyb po kružnici v gravitačnom poli
+  S6  premena jednotiek, veľké čísla a rozmerová skúška
+
+ČO T3 MERIA
+  Okamžité osvojenie na konci hodiny. Šesť položiek má dvojča v T1 (rovnaká
+  úroveň, zručnosť a formát, iné zadanie), šesť kotiev (A1, A3, A4, A5, A6,
+  A9) sa znak po znaku opakuje v odloženom teste T4.
+  Z časti o pohybe po kružnici: C2, C6, A3, A6, A8, A10; z časti
+  o gravitačnom poli Slnka: C1, C4, A1, A4, A5, A9.
+
+KĽÚČ, ÚROVNE A ČO PREZRÁDZA NESPRÁVNA VOĽBA
+(mylné predstavy podľa McCloskey, Caramazza & Green 1980 [UNVERIFIED],
+Viennot 1979 [UNVERIFIED] a Bar, Brosh & Sneider 2016 [UNVERIFIED])
+
+C1  Rubrika (3 b.)
+    Úroveň: aplikácia · Zručnosť: S5, S6
+    K1  obežná doba v sekundách: 10 760 · 86 400 s ≈ 9,30 · 10⁸ s
+    K2  v = 2πr / T ≈ 8,98 · 10⁹ km / 9,30 · 10⁸ s ≈ 9,7 km/s; Saturn je
+        asi 3-krát pomalší ako Zem
+    K3  a = v² / r = (9 670 m/s)² / 1,43 · 10¹² m ≈ 0,000065 m/s²
+        (6,5 · 10⁻⁵ m/s²), s jednotkami
+    Typická chyba: delí dňami namiesto sekúnd (v ≈ 835 000 km/deň označí
+    ako km/s).
+
+C2  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S2 · Dvojča: F1-T1 C2
+    K1  rýchlomer ukazuje len veľkosť rýchlosti; smer rýchlosti sa
+        v objazde neustále mení
+    K2  zmena smeru rýchlosti je zmena rýchlosti, teda auto má zrýchlenie
+    K3  zrýchlenie smeruje do stredu objazdu (dostredivé), a = v² / r
+
+C4  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S4, S6 · Dvojča: F1-T1 C4
+    K1  hmotnosť sondy: m = 4 905 N / 9,81 m/s² = 500 kg
+    K2  tiaž na Jupiteri: 500 · 23,1 = 11 550 N, to je asi 2,4-násobok –
+        prvá časť tvrdenia je pravdivá
+    K3  hmotnosť sa nemení, zostáva 500 kg – druhá časť tvrdenia je
+        nesprávna (zamieňa tiaž a hmotnosť)
+
+C6  Rubrika (3 b.)
+    Úroveň: tvorenie · Zručnosť: S2, S1, S6
+    K1  zmeria polomer dráhy (pásmom) a čas jedného kola – najlepšie
+        niekoľkých kôl a vydelí ich počtom (perióda)
+    K2  v = 2πr / T a a = v² / r (alebo a = 4π²r / T²)
+    K3  výpočet s jednotkami a rozumnými hodnotami, napr. r = 10 m,
+        T = 20 s: v ≈ 3,14 m/s, a ≈ 0,99 m/s²
+
+A1  Kľúč: d
+    Úroveň: zapamätanie · Zručnosť: S3 · Dvojča: F1-T1 A1 · Kotva: K1
+    a) planétka obieha okolo Slnka
+    b) kométa obieha okolo Slnka
+    c) meteoroid je malé teleso v medziplanetárnom priestore
+    e) hviezda svieti vlastným svetlom a planétu neobieha
+
+A3  Kľúč: a
+    Úroveň: porozumenie · Zručnosť: S1 · Kotva: K2
+    b) zamieňa rovnomerný pohyb so zrýchleným
+    c) zamieňa rovnomerný pohyb so spomaleným
+    d) myslí si, že dĺžka oblúka závisí od smeru
+    e) zmenu smeru zamieňa so zmenou veľkosti rýchlosti
+
+A4  Kľúč: e
+    Úroveň: porozumenie · Zručnosť: S5 · Dvojča: F1-T1 A4 · Kotva: K3
+    a) zamieňa gravitáciu s magnetizmom
+    b) „odstredivá“ predstava
+    c) zotrvačnosť by Mesiac viedla rovno, nie po kružnici
+    d) atmosféra do výšky dráhy Mesiaca nesiaha
+
+A5  Kľúč: a
+    Úroveň: aplikácia · Zručnosť: S6 · Kotva: K4
+    Výpočet: 150 000 000 km / 300 000 km/s = 500 s ≈ 8,3 min.
+    b) 150 / 300 bez rádov (milióny, tisíce)
+    c) správne číslo so zlou jednotkou
+    d) chyba rádu pri delení
+    e) násobí namiesto delenia
+
+A6  Kľúč: a, c, e
+    Úroveň: aplikácia · Zručnosť: S1, S6 · Dvojča: F1-T1 A6 · Kotva: K5
+    Výpočet: f = 1 / 6 ≈ 0,17 Hz; ω = 2π / 6 ≈ 1,05 rad/s;
+    v = ω · r ≈ 3,14 m/s.
+    b) 2πr bez delenia periódou
+    d) zamieňa periódu a frekvenciu
+
+A8  Kľúč: d
+    Úroveň: analýza · Zručnosť: S2, S1
+    Rovnaká uhlová rýchlosť: v = ω · r a a = ω² · r rastú s polomerom.
+    a) nevidí, že rýchlosť závisí od vzdialenosti od osi
+    b) zamieňa rýchlosť s uhlovou rýchlosťou
+    c) perióda je pre celý kolotoč rovnaká
+    e) dosadí do a = v² / r dvojnásobnú rýchlosť, ale zabudne na dvojnásobný
+       polomer
+
+A9  Kľúč: a, b
+    Úroveň: analýza · Zručnosť: S4 · Kotva: K6
+    Výpočet: 23,1 / 9,81 ≈ 2,4.
+    c) zamieňa hmotnosť s tiažou
+    d) väčšie gravitačné zrýchlenie znamená rýchlejší pád
+    e) Urán je väčší ako Zem, a predsa má menšie gravitačné zrýchlenie
+
+A10  Kľúč: b
+    Úroveň: hodnotenie · Zručnosť: S2, S1 · Dvojča: F1-T1 A10
+    a) „rovnomerný = bez zrýchlenia“
+    c) zmenu smeru zamieňa so zmenou veľkosti rýchlosti
+    d) gravitácia pôsobí aj vo vesmíre, inak by Mesiac odletel
+    e) predstava „sila v smere pohybu“
+
+SÚHRN
+  Forma podľa špecifikácie verzie 3, téma podľa podkladov SPŠ Fajnorka
+  (prezentácie Rovnomerný pohyb po kružnici a Slnečná sústava, RPPK –
+  zadania): jedna dvojhodinovka, úlohy zložené z testov oboch jej častí.
+  Body: C 4 × 3 = 12, A 8 × 2 = 16, spolu 28.
+  Položky s viacerými správnymi odpoveďami: A6, A9 (žiakovi sa neoznačujú).
+  Kľúče položiek s jednou správnou: d, a, e, a, d, b.
+  Kotvy pre T4: A1, A3, A4, A5, A6, A9.
+  Dvojčatá v T1: C2, C4, A1, A4, A6, A10.
+  Keplerove zákony v podkladoch školy nie sú, preto ich nemeria ani jedna
+  položka. Gravitačné zrýchlenie Jupitera 23,1 m/s² podľa NASA (Planetary
+  Fact Sheet, nssdc.gsfc.nasa.gov/planetary/factsheet, 13. 11. 2026).

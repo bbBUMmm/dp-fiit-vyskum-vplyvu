@@ -1,0 +1,5 @@
+# The application itself uses only the Python standard library. Two dependencies:
+# the production WSGI server, and the official Anthropic SDK for Claude
+# (imported only when STUDY_PROVIDER=anthropic; docs/ASSISTANT.md).
+waitress==3.0.2
+anthropic==2.18.0

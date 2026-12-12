@@ -1,0 +1,33 @@
+# The topics the application offers. A topic with a `lesson` can run a lesson
+# (conditions K, G, A); every topic has its tests T1, T3 and T4 in testy/.
+# `packs` are the activity packs offered on the teacher's dashboard.
+# `lecture` is the teacher's script in prednasky/ (shown in the lesson preview).
+# Which school sees which topic is set per school in config.toml
+# ([[schools]] topics = [...]); a school without that key sees all topics.
+#
+# Content: SPŠ Fajnorka (the materials the school sent for the pilot lessons).
+# Physics and mathematics are 90-minute double lessons.
+
+[[topics]]
+id = "I1"
+subject = "informatika"
+title = "Prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka"
+lesson = "tasks/i1_python.json"
+packs = ["python", "vseobecne"]
+lecture = "prednasky/i1-python.txt"
+
+[[topics]]
+id = "F1"
+subject = "fyzika"
+title = "Rovnomerný pohyb po kružnici a gravitačné pole Slnka (dvojhodinovka)"
+lesson = "tasks/f1_kruznica_a_slnecna_sustava.json"
+packs = ["kruznica", "slnecna-sustava", "vseobecne"]
+lecture = "prednasky/f1-kruznica-a-slnecna-sustava.txt"
+
+[[topics]]
+id = "M1"
+subject = "matematika"
+title = "Obvod a obsah rovnobežníka a kosoštvorca (dvojhodinovka)"
+lesson = "tasks/m1_rovnobeznik.json"
+packs = ["rovnobeznik", "vseobecne"]
+lecture = "prednasky/m1-rovnobeznik-a-kosostvorec.txt"

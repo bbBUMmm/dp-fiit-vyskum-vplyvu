@@ -1,0 +1,502 @@
+{
+  "pack": "python",
+  "title": "Informatika — prvé programy v Pythone",
+  "subject": "informatika",
+  "note": "Podľa tematických okruhov SPŠ Fajnorka (Python, okruhy 1–8). Krokovanie programov je pripravené vopred, v prehliadači sa Python nespúšťa.",
+  "activities": [
+    {
+      "id": "PY-ANIM-PREMENNA",
+      "type": "animation",
+      "phase": "vyklad",
+      "title": "Premenná si pamätá hodnotu",
+      "intro": "Krokuj program riadok po riadku. Sleduj tabuľku premenných: kedy sa ktorá hodnota zmení?",
+      "widget": "code-trace",
+      "params": {
+        "code": [
+          "x = 3",
+          "y = x",
+          "x = x + 6",
+          "print(x, y)"
+        ],
+        "steps": [
+          {
+            "line": 0,
+            "vars": {},
+            "note": "Program ešte nebeží. Riadky sa budú vykonávať zhora nadol, jeden po druhom."
+          },
+          {
+            "line": 1,
+            "vars": {
+              "x": [
+                "3",
+                "int"
+              ]
+            },
+            "note": "Priradenie: do premennej x sa uloží hodnota 3. Premenná vznikne pri prvom priradení."
+          },
+          {
+            "line": 2,
+            "vars": {
+              "x": [
+                "3",
+                "int"
+              ],
+              "y": [
+                "3",
+                "int"
+              ]
+            },
+            "note": "y dostane hodnotu, ktorú má práve x – číslo 3. Nie „odkaz na x“, ale samotnú hodnotu."
+          },
+          {
+            "line": 3,
+            "vars": {
+              "x": [
+                "9",
+                "int"
+              ],
+              "y": [
+                "3",
+                "int"
+              ]
+            },
+            "note": "Najprv sa vypočíta pravá strana: x + 6 = 3 + 6 = 9. Výsledok sa uloží do x. Premenná y sa NEZMENÍ."
+          },
+          {
+            "line": 4,
+            "vars": {
+              "x": [
+                "9",
+                "int"
+              ],
+              "y": [
+                "3",
+                "int"
+              ]
+            },
+            "out": "9 3\n",
+            "note": "print vypíše hodnoty za čiarkami oddelené medzerou: 9 3."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PY-PRED-PREMENNA",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Koľko je x?",
+      "question": "x = 7\nx = x * 3\nx = x - 2\nprint(x)\n\nČo vypíše program?",
+      "input": {
+        "kind": "number",
+        "tolerance": 0
+      },
+      "answer": 19,
+      "confidence": true,
+      "explain": "7 · 3 = 21, potom 21 − 2 = 19. Každé priradenie prepíše starú hodnotu premennej x novou."
+    },
+    {
+      "id": "PY-POLL-TYP",
+      "type": "poll",
+      "phase": "vyklad",
+      "title": "Aký je to typ?",
+      "question": "Aký typ má hodnota \"3.14\" (aj s úvodzovkami)?",
+      "options": [
+        "int",
+        "float",
+        "str",
+        "bool"
+      ],
+      "key": 2,
+      "confidence": true,
+      "explain": "Všetko v úvodzovkách je text (str), aj keď vyzerá ako číslo. Bez úvodzoviek by 3.14 bol float."
+    },
+    {
+      "id": "PY-POLL-DELENIE",
+      "type": "poll",
+      "phase": "vyklad",
+      "title": "Delenie",
+      "question": "Čo vypíše print(7 / 2)?",
+      "options": [
+        "3",
+        "3.5",
+        "3,5",
+        "chybu"
+      ],
+      "key": 1,
+      "confidence": true,
+      "explain": "Operátor / dáva v Pythone vždy desatinné číslo (float). Desatinná je bodka, nie čiarka: 3.5."
+    },
+    {
+      "id": "PY-PRED-PLUS",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Plus s textom",
+      "question": "Čo vypíše print(\"2\" + \"2\")?",
+      "input": {
+        "kind": "choice",
+        "options": [
+          "4",
+          "22",
+          "2 + 2",
+          "chybu"
+        ]
+      },
+      "answer": 1,
+      "confidence": true,
+      "widget": "code-trace",
+      "params": {
+        "code": [
+          "print(\"2\" + \"2\")",
+          "print(2 + 2)"
+        ],
+        "steps": [
+          {
+            "line": 1,
+            "vars": {},
+            "out": "22\n",
+            "note": "\"2\" a \"2\" sú texty. Operátor + texty SPOJÍ: vznikne \"22\"."
+          },
+          {
+            "line": 2,
+            "vars": {},
+            "out": "4\n",
+            "note": "2 a 2 sú čísla (int). Operátor + ich SČÍTA: 4. Ten istý operátor robí s textom niečo iné ako s číslami."
+          }
+        ]
+      },
+      "explain": "Pri textoch + spája, pri číslach sčítava. \"2\" + \"2\" je \"22\", 2 + 2 je 4."
+    },
+    {
+      "id": "PY-PRED-INPUT",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Sčítanie, ktoré nesčíta",
+      "question": "x = input(\"Zadaj x: \")\ny = input(\"Zadaj y: \")\nprint(x + y)\n\nPoužívateľ zadá 7 a potom 6. Čo program vypíše?",
+      "input": {
+        "kind": "choice",
+        "options": [
+          "13",
+          "76",
+          "7 + 6",
+          "chybu"
+        ]
+      },
+      "answer": 1,
+      "confidence": true,
+      "widget": "code-trace",
+      "params": {
+        "code": [
+          "x = input(\"Zadaj x: \")",
+          "y = input(\"Zadaj y: \")",
+          "print(x + y)"
+        ],
+        "steps": [
+          {
+            "line": 0,
+            "vars": {},
+            "note": "Program sa spustí. Sleduj stĺpec typ."
+          },
+          {
+            "line": 1,
+            "vars": {
+              "x": [
+                "\"7\"",
+                "str"
+              ]
+            },
+            "out": "Zadaj x: ",
+            "input": "7",
+            "note": "input() vypíše výzvu a počká. Používateľ napíše 7 – do x sa uloží TEXT \"7\" (typ str)."
+          },
+          {
+            "line": 2,
+            "vars": {
+              "x": [
+                "\"7\"",
+                "str"
+              ],
+              "y": [
+                "\"6\"",
+                "str"
+              ]
+            },
+            "out": "Zadaj y: ",
+            "input": "6",
+            "note": "Aj y je text: \"6\"."
+          },
+          {
+            "line": 3,
+            "vars": {
+              "x": [
+                "\"7\"",
+                "str"
+              ],
+              "y": [
+                "\"6\"",
+                "str"
+              ]
+            },
+            "out": "76\n",
+            "note": "\"7\" + \"6\" sú dva texty, + ich spojí: 76."
+          }
+        ]
+      },
+      "explain": "input() vráti vždy text (str). Dva texty operátor + spojí, preto 76. Aby program sčítal, treba text previesť na číslo funkciou int()."
+    },
+    {
+      "id": "PY-ANIM-INT",
+      "type": "animation",
+      "phase": "vyklad",
+      "title": "Prevod textu na číslo",
+      "intro": "Ten istý program s funkciou int(). Sleduj, ako sa zmení typ premenných.",
+      "widget": "code-trace",
+      "params": {
+        "code": [
+          "x = int(input(\"Zadaj x: \"))",
+          "y = int(input(\"Zadaj y: \"))",
+          "print(x + y)"
+        ],
+        "steps": [
+          {
+            "line": 0,
+            "vars": {},
+            "note": "Zmena je len v prvých dvoch riadkoch: okolo input() je int()."
+          },
+          {
+            "line": 1,
+            "vars": {
+              "x": [
+                "7",
+                "int"
+              ]
+            },
+            "out": "Zadaj x: ",
+            "input": "7",
+            "note": "input() vráti text \"7\", int() ho prevedie na celé číslo 7. Do x sa uloží číslo."
+          },
+          {
+            "line": 2,
+            "vars": {
+              "x": [
+                "7",
+                "int"
+              ],
+              "y": [
+                "6",
+                "int"
+              ]
+            },
+            "out": "Zadaj y: ",
+            "input": "6",
+            "note": "Rovnako y: text \"6\" → číslo 6."
+          },
+          {
+            "line": 3,
+            "vars": {
+              "x": [
+                "7",
+                "int"
+              ],
+              "y": [
+                "6",
+                "int"
+              ]
+            },
+            "out": "13\n",
+            "note": "7 + 6 sú čísla, + ich sčíta: 13. Pre desatinné čísla by sme použili float()."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PY-POLL-CHYBA",
+      "type": "poll",
+      "phase": "vyklad",
+      "title": "Ktorý riadok skončí chybou?",
+      "question": "Ktorý z príkazov skončí chybou?",
+      "options": [
+        "print(\"Skóre: \" + 7)",
+        "print(\"Skóre:\", 7)",
+        "print(\"Skóre: \" + str(7))",
+        "print(7 + 1)"
+      ],
+      "key": 0,
+      "confidence": true,
+      "explain": "Text a celé číslo sa operátorom + spojiť nedajú (TypeError). Pomôže str(7) alebo čiarka v print."
+    },
+    {
+      "id": "PY-POLL-PODMIENKA",
+      "type": "poll",
+      "phase": "vyklad",
+      "title": "Ktorá podmienka platí?",
+      "question": "Premenná skore má hodnotu 100. Ktorá podmienka je pravdivá (True)?",
+      "options": [
+        "skore > 100",
+        "skore >= 100",
+        "skore < 100",
+        "skore != 100"
+      ],
+      "key": 1,
+      "confidence": true,
+      "explain": "100 >= 100 je True (100 je „väčšie alebo rovné“ 100). 100 > 100 je False. Pozor: skore = 100 nie je porovnanie, ale priradenie; porovnanie na rovnosť je ==."
+    },
+    {
+      "id": "PY-LAB-IF",
+      "type": "handson",
+      "phase": "vyklad",
+      "title": "Program sa rozhoduje",
+      "intro": "Program spustíme dvakrát: raz používateľ zadá 35 percent batérie, raz 20 percent. Krokuj a sleduj, ktoré riadky sa vykonajú.",
+      "widget": "code-trace",
+      "params": {
+        "code": [
+          "baterka = int(input(\"Batéria v %: \"))",
+          "if baterka <= 20:",
+          "    print(\"Nabi si mobil.\")",
+          "else:",
+          "    print(\"Batéria vydrží.\")",
+          "print(\"Koniec\")"
+        ],
+        "steps": [
+          {
+            "line": 0,
+            "vars": {},
+            "note": "Prvé spustenie: používateľ zadá 35."
+          },
+          {
+            "line": 1,
+            "vars": {
+              "baterka": [
+                "35",
+                "int"
+              ]
+            },
+            "out": "Batéria v %: ",
+            "input": "35",
+            "note": "int() prevedie text \"35\" na číslo 35."
+          },
+          {
+            "line": 2,
+            "vars": {
+              "baterka": [
+                "35",
+                "int"
+              ]
+            },
+            "note": "Podmienka 35 <= 20 je False (nepravda). Odsadený blok pod if sa preskočí."
+          },
+          {
+            "line": 4,
+            "vars": {
+              "baterka": [
+                "35",
+                "int"
+              ]
+            },
+            "note": "Vykoná sa vetva else."
+          },
+          {
+            "line": 5,
+            "vars": {
+              "baterka": [
+                "35",
+                "int"
+              ]
+            },
+            "out": "Batéria vydrží.\n",
+            "note": "Odsadený príkaz patrí do vetvy else."
+          },
+          {
+            "line": 6,
+            "vars": {
+              "baterka": [
+                "35",
+                "int"
+              ]
+            },
+            "out": "Koniec\n",
+            "note": "Riadok 6 nie je odsadený: nepatrí do žiadnej vetvy, vykoná sa vždy."
+          },
+          {
+            "line": 0,
+            "vars": {},
+            "note": "Druhé spustenie: používateľ zadá presne 20."
+          },
+          {
+            "line": 1,
+            "vars": {
+              "baterka": [
+                "20",
+                "int"
+              ]
+            },
+            "out": "Batéria v %: ",
+            "input": "20",
+            "note": "baterka je teraz 20."
+          },
+          {
+            "line": 2,
+            "vars": {
+              "baterka": [
+                "20",
+                "int"
+              ]
+            },
+            "note": "20 <= 20 je True – „menšie alebo rovné“ zahŕňa aj rovnosť. Vykoná sa blok pod if."
+          },
+          {
+            "line": 3,
+            "vars": {
+              "baterka": [
+                "20",
+                "int"
+              ]
+            },
+            "out": "Nabi si mobil.\n",
+            "note": "Vetva else sa tentoraz celá preskočí."
+          },
+          {
+            "line": 6,
+            "vars": {
+              "baterka": [
+                "20",
+                "int"
+              ]
+            },
+            "out": "Koniec\n",
+            "note": "Koniec sa vypíše v oboch prípadoch."
+          }
+        ]
+      },
+      "ask": "Čo vypíše program, keď používateľ zadá 21? A čo by sa zmenilo pri vstupe 20, keby v podmienke bolo baterka < 20? Odpovedz jednou-dvoma vetami."
+    },
+    {
+      "id": "PY-ORDER-PROGRAM",
+      "type": "order",
+      "phase": "zhrnutie",
+      "title": "Poskladaj program",
+      "question": "Zoraď riadky tak, aby program načítal teplotu a vypísal, či je horúco (viac ako 30 stupňov).",
+      "items": [
+        "t = float(input(\"Teplota: \"))",
+        "if t > 30:",
+        "    print(\"Je horúco.\")",
+        "else:",
+        "    print(\"Nie je horúco.\")"
+      ]
+    },
+    {
+      "id": "PY-ORDER-TYPY",
+      "type": "order",
+      "phase": "zhrnutie",
+      "title": "Od vstupu k výsledku",
+      "question": "Zoraď, čo sa deje v programe vyska = float(input(\"Výška v m: \")) a print(vyska * 100), keď používateľ napíše 1.8.",
+      "items": [
+        "input() vypíše výzvu Výška v m: a počká",
+        "používateľ napíše 1.8 a stlačí Enter",
+        "input() vráti text \"1.8\"",
+        "float() prevedie text na číslo 1.8",
+        "do premennej vyska sa uloží 1.8",
+        "print vypíše 180.0"
+      ]
+    }
+  ]
+}

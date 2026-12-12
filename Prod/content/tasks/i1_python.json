@@ -1,0 +1,228 @@
+{
+  "topic": "prvé programy v Pythone: premenné, dátové typy, vstup, výstup a podmienka",
+  "lesson_id": "I1",
+  "subject": "informatika",
+  "grade": "druhého ročníka",
+  "status": "Podľa podkladov SPŠ Fajnorka (Tematické okruhy Python, okruhy 1–8). Pred hodinou overiť s vyučujúcim informatiky.",
+  "skills": [
+    "premenne",
+    "typy",
+    "operatory",
+    "vystup",
+    "vstup_konverzia",
+    "podmienky"
+  ],
+  "skill_labels": {
+    "premenne": "premenné a priradenie hodnoty",
+    "typy": "dátové typy int, float, str, bool a funkcia type()",
+    "operatory": "aritmetické operátory a spájanie reťazcov",
+    "vystup": "výstup údajov funkciou print()",
+    "vstup_konverzia": "vstup input() a prevod int(), float()",
+    "podmienky": "podmienka if, else, porovnanie a odsadenie"
+  },
+  "tasks": [
+    {
+      "id": "U1",
+      "skill": "premenne",
+      "level": "understand",
+      "prompt": "Čo vypíše tento program? Napíš presne, čo bude na obrazovke.\n\na = 5\nb = a\na = a + 3\nprint(a, b)",
+      "answer": "8 5",
+      "check": {
+        "type": "sequence",
+        "value": [
+          8,
+          5
+        ]
+      },
+      "solution": "a = 5 uloží do a hodnotu 5.\nb = a uloží do b tú istú hodnotu 5. Premenná b si pamätá hodnotu, nie „odkaz na a“.\na = a + 3: najprv sa vypočíta pravá strana 5 + 3 = 8 a výsledok sa uloží do a. Premenná b sa nemení.\nprint(a, b) vypíše 8 5.",
+      "scaffold_for": "U1s"
+    },
+    {
+      "id": "U1s",
+      "skill": "premenne",
+      "level": "understand",
+      "prompt": "Akú hodnotu má premenná x po vykonaní týchto troch riadkov?\n\nx = 10\nx = x - 4\nx = x * 2",
+      "answer": "12",
+      "check": {
+        "type": "number",
+        "value": 12
+      },
+      "solution": "Riadky sa vykonávajú zhora nadol a vždy sa najprv vypočíta pravá strana.\nx = 10 → x je 10.\nx = x - 4 → 10 - 4 = 6, x je 6.\nx = x * 2 → 6 * 2 = 12, x je 12."
+    },
+    {
+      "id": "U2",
+      "skill": "typy",
+      "level": "understand",
+      "prompt": "Aký typ (int, float, str alebo bool) vypíše príkaz print(type(...)) pre každú z týchto hodnôt?\n\na) 7\nb) 7.0\nc) \"7\"\nd) 3 > 2\ne) 7 / 7",
+      "answer": "a) int, b) float, c) str, d) bool, e) float",
+      "solution": "a) 7 je celé číslo → int.\nb) 7.0 má desatinnú bodku → float.\nc) \"7\" je v úvodzovkách, je to text → str.\nd) 3 > 2 je porovnanie, jeho výsledok je True → bool.\ne) Delenie / dáva v Pythone vždy desatinné číslo: 7 / 7 je 1.0 → float.",
+      "scaffold_for": "U2s"
+    },
+    {
+      "id": "U2s",
+      "skill": "typy",
+      "level": "remember",
+      "prompt": "Podľa čoho Python pozná, že hodnota \"15\" je text (str), a nie číslo? Čo vypíše print(type(\"15\"))?",
+      "answer": "hodnota je v úvodzovkách; <class 'str'>",
+      "check": {
+        "type": "contains",
+        "any": [
+          "str"
+        ]
+      },
+      "solution": "Všetko, čo je v úvodzovkách (\"…\" alebo '…'), je textový reťazec, aj keď sú v ňom samé číslice.\nprint(type(\"15\")) vypíše <class 'str'>. Bez úvodzoviek by 15 bolo int."
+    },
+    {
+      "id": "U3",
+      "skill": "operatory",
+      "level": "apply",
+      "prompt": "Čo vypíšu tieto tri príkazy? Napíš tri riadky výstupu.\n\nprint(\"3\" + \"4\")\nprint(3 + 4)\nprint(\"3\" * 3)",
+      "answer": "34, 7, 333",
+      "check": {
+        "type": "sequence",
+        "value": [
+          34,
+          7,
+          333
+        ]
+      },
+      "solution": "\"3\" + \"4\": oba sú texty, + ich spojí → 34.\n3 + 4: obe sú čísla, + ich sčíta → 7.\n\"3\" * 3: text krát celé číslo zopakuje text trikrát → 333.\nTen istý operátor robí s textom niečo iné ako s číslami.",
+      "harder_variant": "U3h"
+    },
+    {
+      "id": "U3h",
+      "skill": "operatory",
+      "level": "analyse",
+      "prompt": "Ktorý z týchto príkazov skončí chybou a prečo? Pre ostatné napíš, čo vypíšu.\n\nprint(\"Ahoj\" + \" \" + \"svet\")\nprint(\"Mám \" + 16 + \" rokov\")\nprint(\"Mám\", 16, \"rokov\")\nprint(10 / 4)",
+      "answer": "chybou skončí druhý (text + int, TypeError); Ahoj svet; Mám 16 rokov; 2.5",
+      "check": {
+        "type": "contains",
+        "any": [
+          "typeerror",
+          "druh"
+        ]
+      },
+      "solution": "1. Spojí tri texty → Ahoj svet.\n2. \"Mám \" + 16: text a celé číslo sa operátorom + spojiť nedajú → TypeError. Opravy: str(16) alebo čiarky v print.\n3. print s čiarkami vypíše hodnoty oddelené medzerou → Mám 16 rokov.\n4. 10 / 4 = 2.5 (delenie dáva float)."
+    },
+    {
+      "id": "U4",
+      "skill": "vstup_konverzia",
+      "level": "analyse",
+      "prompt": "Program má sčítať dve čísla:\n\na = input(\"Prvé číslo: \")\nb = input(\"Druhé číslo: \")\nprint(a + b)\n\nPoužívateľ zadá 12 a potom 30. Čo program vypíše a prečo? Ako ho opravíš?",
+      "answer": "1230; input vráti text, + texty spojí; a = int(input(\"Prvé číslo: \")), b = int(input(\"Druhé číslo: \"))",
+      "check": {
+        "type": "contains",
+        "any": [
+          "1230"
+        ]
+      },
+      "solution": "input() vráti vždy text (str), aj keď používateľ napíše číslice. a je \"12\", b je \"30\".\nOperátor + dva texty spojí: \"12\" + \"30\" je \"1230\". Program vypíše 1230.\nOprava: text prevedieme na číslo hneď pri načítaní:\na = int(input(\"Prvé číslo: \"))\nb = int(input(\"Druhé číslo: \"))\nprint(a + b)   → 42",
+      "scaffold_for": "U4s"
+    },
+    {
+      "id": "U4s",
+      "skill": "vstup_konverzia",
+      "level": "understand",
+      "prompt": "Používateľ na výzvu vek = input(\"Vek: \") napíše 16. Akú hodnotu a aký typ má premenná vek? A akú hodnotu a typ bude mať po riadku vek = int(vek)?",
+      "answer": "\"16\" typu str; potom 16 typu int",
+      "check": {
+        "type": "contains",
+        "any": [
+          "str"
+        ]
+      },
+      "solution": "input() vráti to, čo používateľ napísal, ako text: vek je \"16\", typ str.\nint(vek) prevedie text \"16\" na celé číslo 16 a vek = int(vek) ho uloží späť do premennej vek. Teraz je vek 16, typ int, a dá sa s ním počítať."
+    },
+    {
+      "id": "U5",
+      "skill": "vystup",
+      "level": "apply",
+      "prompt": "Premenné sú nastavené takto:\n\nmeno = \"Jana\"\nvek = 16\n\nNapíš jeden príkaz print, ktorý vypíše presne:\nJana má 16 rokov, o rok bude mať 17.\n\nČíslo 17 nepíš do programu ručne, vypočítaj ho z premennej vek.",
+      "answer": "print(meno, \"má\", vek, \"rokov, o rok bude mať\", str(vek + 1) + \".\")",
+      "check": {
+        "type": "contains",
+        "any": [
+          "vek + 1",
+          "vek+1"
+        ]
+      },
+      "solution": "Jedna možnosť:\nprint(meno, \"má\", vek, \"rokov, o rok bude mať\", str(vek + 1) + \".\")\nprint oddelí hodnoty za čiarkami medzerou. Za číslom 17 je bodka bez medzery, preto ju k nemu pripojíme ako text: str(vek + 1) + \".\".\nIná možnosť: print(meno + \" má \" + str(vek) + \" rokov, o rok bude mať \" + str(vek + 1) + \".\")"
+    },
+    {
+      "id": "U6",
+      "skill": "podmienky",
+      "level": "apply",
+      "prompt": "Napíš program, ktorý načíta vek používateľa (celé číslo). Ak má aspoň 18 rokov, vypíše „Môžeš voliť.“, inak vypíše „Ešte nemôžeš voliť.“",
+      "answer": "vek = int(input(\"Vek: \"))\nif vek >= 18:\n    print(\"Môžeš voliť.\")\nelse:\n    print(\"Ešte nemôžeš voliť.\")",
+      "check": {
+        "type": "contains",
+        "any": [
+          ">= 18",
+          ">=18"
+        ]
+      },
+      "solution": "vek = int(input(\"Vek: \"))\nif vek >= 18:\n    print(\"Môžeš voliť.\")\nelse:\n    print(\"Ešte nemôžeš voliť.\")\n\n„Aspoň 18“ znamená 18 alebo viac, teda >=. Za if aj else je dvojbodka a príkazy vetiev sú odsadené o štyri medzery. Bez int() by sa porovnával text s číslom a program by skončil chybou.",
+      "scaffold_for": "U6s"
+    },
+    {
+      "id": "U6s",
+      "skill": "podmienky",
+      "level": "understand",
+      "prompt": "Ktorá podmienka znamená „vek je aspoň 18“? Vyber jednu a zdôvodni.\n\na) vek > 18\nb) vek >= 18\nc) vek == 18\nd) vek = 18",
+      "answer": "b) vek >= 18",
+      "check": {
+        "type": "contains",
+        "any": [
+          ">="
+        ]
+      },
+      "solution": "b) vek >= 18 platí pre 18 aj pre viac.\na) vek > 18 vynechá 18-ročných.\nc) vek == 18 platí len pre presne 18.\nd) vek = 18 nie je porovnanie, ale priradenie; v podmienke if je to chyba."
+    },
+    {
+      "id": "U7",
+      "skill": "podmienky",
+      "level": "analyse",
+      "prompt": "V programe sú dve chyby. Nájdi ich, vysvetli a napíš opravený program.\n\nteplota = float(input(\"Teplota: \"))\nif teplota > 30\nprint(\"Je horúco.\")\nelse:\n    print(\"Nie je horúco.\")",
+      "answer": "chýba dvojbodka za if teplota > 30; print pod if nie je odsadený",
+      "check": {
+        "type": "contains",
+        "any": [
+          "dvojbod",
+          "odsad"
+        ]
+      },
+      "solution": "1. Za podmienkou chýba dvojbodka: if teplota > 30:\n2. Príkaz, ktorý patrí do vetvy if, musí byť odsadený (štyri medzery). Inak Python nevie, čo do vetvy patrí, a ohlási chybu.\nOpravený program:\nteplota = float(input(\"Teplota: \"))\nif teplota > 30:\n    print(\"Je horúco.\")\nelse:\n    print(\"Nie je horúco.\")"
+    },
+    {
+      "id": "U8",
+      "skill": "vstup_konverzia",
+      "level": "evaluate",
+      "prompt": "Napíš program, ktorý načíta cenu jedného lístka (napríklad 2.5) a počet lístkov (napríklad 4) a vypíše celkovú cenu. Zdôvodni, prečo pri cene použiješ float() a pri počte int().",
+      "answer": "cena = float(input(\"Cena lístka: \"))\npocet = int(input(\"Počet lístkov: \"))\nprint(\"Spolu:\", cena * pocet, \"€\")  → pre 2.5 a 4 vypíše Spolu: 10.0 €",
+      "check": {
+        "type": "contains",
+        "any": [
+          "float(",
+          "float ("
+        ]
+      },
+      "solution": "cena = float(input(\"Cena lístka: \"))\npocet = int(input(\"Počet lístkov: \"))\nprint(\"Spolu:\", cena * pocet, \"€\")\n\nCena môže mať desatinnú časť (2.5), int(\"2.5\") by skončilo chybou ValueError, preto float(). Počet lístkov je vždy celé číslo, preto int(). Pre 2.5 a 4 program vypíše Spolu: 10.0 €.",
+      "harder_variant": "U8h"
+    },
+    {
+      "id": "U8h",
+      "skill": "podmienky",
+      "level": "create",
+      "prompt": "Rozšír program s lístkami: ak je celková cena vyššia ako 20 €, program vypíše „Zľava 10 %“ a cenu po zľave, inak vypíše len celkovú cenu. Over ho pre 2.5 € a 4 lístky aj pre 3 € a 10 lístkov.",
+      "answer": "spolu = cena * pocet; if spolu > 20: print(\"Zľava 10 %\", spolu * 0.9) else: print(spolu); 10.0 a 27.0",
+      "check": {
+        "type": "all",
+        "values": [
+          10,
+          27
+        ]
+      },
+      "solution": "cena = float(input(\"Cena lístka: \"))\npocet = int(input(\"Počet lístkov: \"))\nspolu = cena * pocet\nif spolu > 20:\n    print(\"Zľava 10 %, platíš:\", spolu * 0.9)\nelse:\n    print(\"Platíš:\", spolu)\n\n2.5 € a 4 lístky: spolu = 10.0, bez zľavy → Platíš: 10.0.\n3 € a 10 lístkov: spolu = 30.0 > 20 → Zľava 10 %, platíš: 27.0."
+    }
+  ]
+}

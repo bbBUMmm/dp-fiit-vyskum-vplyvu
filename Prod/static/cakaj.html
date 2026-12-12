@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233f3cbb%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-size=%2213%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3EAI%3C/text%3E%3C/svg%3E">
+<title>Čakáme na učiteľa</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="logo" aria-hidden="true">AI</span>
+    <div style="min-width:0">
+      <div class="eyebrow" id="w-subject"></div>
+      <div class="title" id="w-topic">Hodina</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span id="net" class="net" aria-live="polite">online</span>
+    <button id="consent-btn" class="btn btn-ghost btn-sm" type="button" aria-haspopup="dialog">Súhlas</button>
+    <button id="logout" class="btn btn-ghost btn-sm" type="button">Odhlásiť</button>
+  </div>
+</header>
+<main class="wait">
+  <div class="card card-pad wait-card">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1>Si prihlásený/á</h1>
+    <p class="lead" id="w-text">Počkaj, kým učiteľ spustí ďalšiu časť hodiny. Stránka sa prepne sama.</p>
+    <p class="muted small" id="w-class"></p>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="consent.js"></script>
+<script src="pupil.js"></script>
+<script src="lockdown.js"></script>
+<script src="cakaj.js"></script>
+</body>
+</html>

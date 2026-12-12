@@ -1,0 +1,249 @@
+{
+  "topic": "obvod a obsah rovnobežníka a kosoštvorca",
+  "lesson_id": "M1",
+  "subject": "matematika",
+  "grade": "druhého ročníka",
+  "status": "Dvojhodinovka podľa podkladov SPŠ Fajnorka (28. Obvod a obsah rovnobežníka, 29. Obvod a obsah kosoštvorca). Chyby v podkladoch sú opravené a cvičenie 2 má upravené čísla (pozri úvod textu výkladu). Pred hodinou overiť s vyučujúcim matematiky.",
+  "skills": [
+    "vlastnosti",
+    "obvod",
+    "obsah_vyska",
+    "obsah_sinus",
+    "obsah_uhlopriecky",
+    "zmena_rozmerov"
+  ],
+  "skill_labels": {
+    "vlastnosti": "vlastnosti rovnobežníka a kosoštvorca: strany, uhly, uhlopriečky",
+    "obvod": "obvod rovnobežníka o = 2(a + b) a kosoštvorca o = 4a",
+    "obsah_vyska": "obsah zo strany a výšky na ňu: S = a · v_a = b · v_b",
+    "obsah_sinus": "obsah zo strán a uhla medzi nimi: S = a · b · sin α",
+    "obsah_uhlopriecky": "obsah z uhlopriečok: S = (u₁ · u₂ / 2) · sin φ, kosoštvorec S = u₁ · u₂ / 2",
+    "zmena_rozmerov": "zmena obsahu pri zmene rozmerov, percentá a pomery"
+  },
+  "tasks": [
+    {
+      "id": "U1",
+      "skill": "obsah_vyska",
+      "level": "understand",
+      "prompt": "Rovnobežník ABCD má strany AB = 8 cm a BC = 6 cm. Výška na stranu AB (vzdialenosť priamok AB a CD) meria 5 cm.\n\nVypočítaj obsah rovnobežníka. Vysvetli, prečo obsah nepočítame ako 8 · 6.",
+      "answer": "S = 40 cm²",
+      "check": {
+        "type": "number",
+        "value": 40
+      },
+      "solution": "Obsah rovnobežníka je súčin strany a výšky, ktorá k nej patrí: S = a · v_a.\nS = 8 cm · 5 cm = 40 cm².\nStrana BC je šikmá, nie kolmá na AB. Keby sme rovnobežník prestrihli pozdĺž výšky a trojuholník presunuli na druhú stranu, dostaneme obdĺžnik 8 cm × 5 cm, nie 8 cm × 6 cm. Súčin 8 · 6 = 48 cm² by platil len pre obdĺžnik so stranami 8 cm a 6 cm.",
+      "scaffold_for": "U1s"
+    },
+    {
+      "id": "U1s",
+      "skill": "obsah_vyska",
+      "level": "remember",
+      "prompt": "a) Obdĺžnik má strany 7 cm a 3 cm. Aký má obsah?\nb) Rovnobežník so stranou 7 cm a výškou na túto stranu 3 cm prestrihneme pozdĺž výšky a odstrihnutý trojuholník priložíme na druhú stranu. Vznikne obdĺžnik z časti a). Aký obsah má rovnobežník?",
+      "answer": "S = 21 cm²",
+      "check": {
+        "type": "number",
+        "value": 21
+      },
+      "solution": "a) Obsah obdĺžnika je súčin strán: S = 7 cm · 3 cm = 21 cm².\nb) Rovnobežník sme len prestrihli a časť presunuli; nič sme nepridali ani neubrali. Preto má rovnobežník tiež 21 cm². To je dôvod, prečo pre rovnobežník platí S = a · v_a."
+    },
+    {
+      "id": "U2",
+      "skill": "obvod",
+      "level": "apply",
+      "prompt": "Rovnobežník má obvod 46 cm a jeho dlhšia strana meria 14 cm.\na) Akú dĺžku má kratšia strana?\nb) Aký obvod má kosoštvorec, ktorého strana je rovnako dlhá ako dlhšia strana rovnobežníka?",
+      "answer": "b = 9 cm; o = 56 cm",
+      "check": {
+        "type": "all",
+        "values": [
+          9,
+          56
+        ]
+      },
+      "solution": "a) o = 2 · (a + b), teda 46 = 2 · (14 + b).\n23 = 14 + b, b = 9 cm.\nSkúška: 2 · (14 + 9) = 46 cm.\nb) Kosoštvorec má štyri rovnako dlhé strany: o = 4 · a = 4 · 14 cm = 56 cm."
+    },
+    {
+      "id": "U3",
+      "skill": "obsah_sinus",
+      "level": "apply",
+      "prompt": "Strany rovnobežníka zvierajú uhol α = 86°. Vypočítaj jeho obvod a obsah, ak a = 25,3 cm a b = 13,8 cm.\nPočítaj so sin 86° ≈ 0,998.",
+      "answer": "o = 78,2 cm; S ≈ 348,3 cm²",
+      "check": {
+        "type": "all",
+        "values": [
+          78.2,
+          348.3
+        ],
+        "tolerance": 0.3
+      },
+      "solution": "Obvod: o = 2 · (a + b) = 2 · (25,3 + 13,8) = 2 · 39,1 = 78,2 cm.\nVýška na stranu a: v pravouhlom trojuholníku pri vrchole A je b prepona, preto v_a = b · sin α = 13,8 · 0,998 ≈ 13,77 cm.\nObsah: S = a · v_a = a · b · sin α = 25,3 · 13,8 · 0,998 = 349,14 · 0,998 ≈ 348,4 cm² (s presnejšou hodnotou sínusu 348,3 cm²).\nKeďže uhol je takmer pravý, obsah je len o málo menší ako 25,3 · 13,8 = 349,14 cm².",
+      "scaffold_for": "U3s"
+    },
+    {
+      "id": "U3s",
+      "skill": "obsah_sinus",
+      "level": "understand",
+      "prompt": "Rovnobežník má strany a = 11 cm, b = 8 cm a uhol α = 30° (sin 30° = 0,5).\na) Akú dĺžku má výška v_a? Pomôcka: v pravouhlom trojuholníku pri vrchole A je strana b prepona a platí sin α = v_a / b.\nb) Aký je obsah rovnobežníka?",
+      "answer": "v_a = 4 cm; S = 44 cm²",
+      "check": {
+        "type": "all",
+        "values": [
+          4,
+          44
+        ]
+      },
+      "solution": "a) sin α = v_a / b, preto v_a = b · sin α = 8 · 0,5 = 4 cm.\nb) S = a · v_a = 11 · 4 = 44 cm².\nTo isté jedným vzťahom: S = a · b · sin α = 11 · 8 · 0,5 = 44 cm²."
+    },
+    {
+      "id": "U4",
+      "skill": "vlastnosti",
+      "level": "understand",
+      "prompt": "V rovnobežníku ABCD má uhol pri vrchole A veľkosť 70°. Uhlopriečky sa pretínajú v bode S a uhlopriečka AC meria 12 cm.\na) Aké veľké sú uhly pri vrcholoch B, C a D?\nb) Akú dĺžku má úsečka AS?\nc) Musia byť uhlopriečky AC a BD rovnako dlhé? Zdôvodni.",
+      "answer": "β = δ = 110°, γ = 70°; |AS| = 6 cm; uhlopriečky nemusia byť rovnako dlhé",
+      "check": {
+        "type": "all",
+        "values": [
+          110,
+          6
+        ]
+      },
+      "solution": "a) Protiľahlé uhly rovnobežníka sú rovnaké a susedné uhly majú spolu 180°. γ = α = 70°, β = δ = 180° − 70° = 110°.\nb) Uhlopriečky rovnobežníka sa navzájom rozpoľujú, preto |AS| = 12 : 2 = 6 cm.\nc) Nemusia. Rovnako dlhé uhlopriečky má len rovnobežník s pravými uhlami (obdĺžnik). Pri uhle 70° je jedna uhlopriečka dlhšia ako druhá."
+    },
+    {
+      "id": "U5",
+      "skill": "obsah_vyska",
+      "level": "analyse",
+      "prompt": "Vypočítaj obvod rovnobežníka, ak pomer jeho strán je a : b = 4 : 3, výška na stranu a je v_a = 2,1 cm a obsah S = 16,8 cm².",
+      "answer": "a = 8 cm; b = 6 cm; o = 28 cm",
+      "check": {
+        "type": "all",
+        "values": [
+          8,
+          6,
+          28
+        ]
+      },
+      "solution": "Zo vzťahu S = a · v_a: 16,8 = a · 2,1, teda a = 16,8 : 2,1 = 8 cm.\nZ pomeru a : b = 4 : 3: b = 3 · a / 4 = 3 · 8 / 4 = 6 cm.\nObvod: o = 2 · (a + b) = 2 · (8 + 6) = 28 cm.\nPozor: výška v_a patrí k strane a, preto z obsahu najprv počítame a, nie b.",
+      "scaffold_for": "U5s"
+    },
+    {
+      "id": "U5s",
+      "skill": "obsah_vyska",
+      "level": "understand",
+      "prompt": "Rovnobežník má obsah 30 cm² a stranu a = 6 cm. Akú dĺžku má výška v_a na túto stranu?",
+      "answer": "v_a = 5 cm",
+      "check": {
+        "type": "number",
+        "value": 5
+      },
+      "solution": "S = a · v_a, preto v_a = S : a = 30 : 6 = 5 cm.\nSkúška: 6 · 5 = 30 cm²."
+    },
+    {
+      "id": "U6",
+      "skill": "obsah_uhlopriecky",
+      "level": "apply",
+      "prompt": "a) Uhlopriečky rovnobežníka merajú u₁ = 14 cm a u₂ = 9 cm a zvierajú uhol φ = 40°. Vypočítaj obsah rovnobežníka. Počítaj so sin 40° ≈ 0,643.\nb) Uhlopriečky kosoštvorca merajú 40 mm a 42 mm. Vypočítaj obsah kosoštvorca a dĺžku jeho strany.",
+      "answer": "S ≈ 40,5 cm²; kosoštvorec: S = 840 mm², a = 29 mm",
+      "check": {
+        "type": "all",
+        "values": [
+          40.5,
+          840,
+          29
+        ],
+        "tolerance": 0.1
+      },
+      "solution": "a) Ak poznáme uhlopriečky a uhol, ktorý zvierajú, platí S = (u₁ · u₂ / 2) · sin φ.\nS = (14 · 9 / 2) · 0,643 = 63 · 0,643 ≈ 40,5 cm².\nb) Uhlopriečky kosoštvorca sú na seba kolmé (sin 90° = 1), preto S = u₁ · u₂ / 2 = 40 · 42 / 2 = 840 mm².\nUhlopriečky sa navyše rozpoľujú: polovice 20 mm a 21 mm sú odvesny pravouhlého trojuholníka, ktorého preponou je strana kosoštvorca.\na = √(20² + 21²) = √(400 + 441) = √841 = 29 mm.\nPozor: vzťah u₁ · u₂ / 2 bez sínusu platí len pre kosoštvorec. V časti a) uhlopriečky nie sú kolmé, preto treba sínus.",
+      "scaffold_for": "U6s",
+      "harder_variant": "U6h"
+    },
+    {
+      "id": "U6s",
+      "skill": "obsah_uhlopriecky",
+      "level": "understand",
+      "prompt": "Kosoštvorec má uhlopriečky 10 cm a 6 cm. Okolo neho nakreslíme obdĺžnik, ktorého strany sú rovnobežné s uhlopriečkami a prechádzajú vrcholmi kosoštvorca.\nAký obsah má tento obdĺžnik a aký kosoštvorec?",
+      "answer": "obdĺžnik 60 cm²; kosoštvorec 30 cm²",
+      "check": {
+        "type": "all",
+        "values": [
+          60,
+          30
+        ]
+      },
+      "solution": "Obdĺžnik má strany rovnako dlhé ako uhlopriečky: S = 10 · 6 = 60 cm².\nUhlopriečky kosoštvorca sú na seba kolmé a delia obdĺžnik na 8 rovnakých pravouhlých trojuholníkov; kosoštvorec tvoria 4 z nich, teda polovica.\nS = 10 · 6 / 2 = 30 cm²."
+    },
+    {
+      "id": "U6h",
+      "skill": "obsah_uhlopriecky",
+      "level": "analyse",
+      "prompt": "Vypočítaj obvod kosoštvorca, ktorého obsah je 288 cm² a jedna uhlopriečka meria 12,4 cm. Výsledky zaokrúhli na dve desatinné miesta.",
+      "answer": "u₂ ≈ 46,45 cm; a ≈ 24,04 cm; o ≈ 96,16 cm",
+      "check": {
+        "type": "all",
+        "values": [
+          46.45,
+          24.04,
+          96.16
+        ],
+        "tolerance": 0.15
+      },
+      "solution": "Druhá uhlopriečka: S = u₁ · u₂ / 2, teda 288 = 12,4 · u₂ / 2 a u₂ = 576 : 12,4 ≈ 46,45 cm.\nUhlopriečky kosoštvorca sa rozpoľujú a sú na seba kolmé. Strana je prepona pravouhlého trojuholníka s odvesnami 6,2 cm a 23,23 cm.\na = √(6,2² + 23,23²) ≈ √577,9 ≈ 24,04 cm.\no = 4 · a ≈ 96,16 cm."
+    },
+    {
+      "id": "U7",
+      "skill": "zmena_rozmerov",
+      "level": "analyse",
+      "prompt": "O koľko percent sa zväčší obsah rovnobežníka, ak stranu b zväčšíme o 14 % a výšku v_b na túto stranu o 21 %?",
+      "answer": "zväčší sa o 37,94 % (1,14 · 1,21 = 1,3794)",
+      "check": {
+        "type": "number",
+        "value": 37.94,
+        "tolerance": 0.1
+      },
+      "solution": "Nová strana: b' = 1,14 · b. Nová výška: v_b' = 1,21 · v_b.\nNový obsah: S' = b' · v_b' = 1,14 · 1,21 · b · v_b = 1,3794 · S.\nObsah sa zväčší o 0,3794, teda o 37,94 % (asi o 38 %). Percentá sa nesčítavajú: nie je to 14 % + 21 % = 35 %.",
+      "scaffold_for": "U7s"
+    },
+    {
+      "id": "U7s",
+      "skill": "zmena_rozmerov",
+      "level": "understand",
+      "prompt": "Stranu a rovnobežníka zväčšíme o 20 % a výšku v_a na ňu tiež o 20 %. Koľkokrát sa zväčší obsah? O koľko percent je to?",
+      "answer": "1,44-krát; o 44 %",
+      "check": {
+        "type": "all",
+        "values": [
+          1.44,
+          44
+        ]
+      },
+      "solution": "Zväčšiť o 20 % znamená vynásobiť číslom 1,2.\nS' = (1,2 · a) · (1,2 · v_a) = 1,44 · a · v_a = 1,44 · S.\nObsah sa zväčší 1,44-krát, teda o 44 % (nie o 40 %)."
+    },
+    {
+      "id": "U8",
+      "skill": "vlastnosti",
+      "level": "evaluate",
+      "prompt": "Dvaja žiaci počítali obsah kosoštvorca so stranou 10 cm a ostrým uhlom 30° (sin 30° = 0,5).\nJano: S = 10 · 10 = 100 cm², lebo kosoštvorec má všetky strany rovnaké ako štvorec.\nFero: S = 10 · 10 · sin 30° = 50 cm².\nKto má pravdu? Zdôvodni a výsledok over aj inak – cez výšku kosoštvorca.",
+      "answer": "pravdu má Fero: v_a = 5 cm, S = 50 cm²",
+      "check": {
+        "type": "all",
+        "values": [
+          5,
+          50
+        ]
+      },
+      "solution": "Pravdu má Fero. Kosoštvorec je rovnobežník so štyrmi rovnakými stranami, ale jeho uhly nemusia byť pravé.\nOverenie cez výšku: v_a = a · sin α = 10 · 0,5 = 5 cm, S = a · v_a = 10 · 5 = 50 cm².\nJano počíta, akoby to bol štvorec. Súčin 10 · 10 = 100 cm² by platil len pri uhle 90°, keď sin 90° = 1 a výška sa rovná strane.",
+      "harder_variant": "U8h"
+    },
+    {
+      "id": "U8h",
+      "skill": "obsah_uhlopriecky",
+      "level": "analyse",
+      "prompt": "Vypočítaj obsah kosoštvorca, ktorého obvod je 600 m a uhlopriečky sú v pomere u₁ : u₂ = 4 : 3.",
+      "answer": "S = 21 600 m²",
+      "check": {
+        "type": "number",
+        "value": 21600
+      },
+      "solution": "Strana: a = 600 : 4 = 150 m.\nPolovice uhlopriečok označme 4k a 3k. Uhlopriečky kosoštvorca sú kolmé a rozpoľujú sa, takže strana je prepona pravouhlého trojuholníka: (4k)² + (3k)² = 150², 25k² = 22 500, k = 30.\nu₁ = 2 · 4k = 240 m, u₂ = 2 · 3k = 180 m.\nS = u₁ · u₂ / 2 = 240 · 180 / 2 = 21 600 m²."
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+==========================================================================
+MATEMATIKA · M1 Obvod a obsah rovnobežníka a kosoštvorca
+T3 · TEST PO HODINE · na konci tej istej hodiny
+==========================================================================
+Forma:      M1-T3
+Predmet:    matematika
+Téma:       M1 · Obvod a obsah rovnobežníka a kosoštvorca
+Test:       T3 · test hneď po hodine
+Dvojča:     M1-T1
+Dotazník:   D3 (2 otázky pred testom)
+Rozsah:     12 úloh · 28 bodov · s dotazníkom 14 otázok · asi 23 minút
+
+Kód žiaka (z obálky): ____________________      Dátum: ______________
+
+POKYNY
+• Test nie je na známku. Skús každú úlohu; aj čiastočná úvaha sa počíta.
+• Nepoužívaj mobil, internet, poznámky ani asistenta. Kalkulačku môžeš
+  použiť (jednoduchú, nie v mobile).
+• Ak úlohe nerozumieš alebo ju nevieš, napíš „neviem“ alebo ju nechaj
+  prázdnu a pokračuj ďalej.
+
+DOHODY PLATNÉ V CELOM TESTE
+• Dĺžky sú v centimetroch, ak nie je uvedené inak.
+• Výška rovnobežníka na stranu a (v_a) je vzdialenosť tejto strany od
+  strany s ňou rovnobežnej.
+• Ak treba hodnotu sínusu, je uvedená pri úlohe.
+• Výsledky zaokrúhľuj na jedno desatinné miesto.
+
+
+ČASŤ C — Otvorené úlohy (každá úloha 3 body)
+--------------------------------------------------------------------------
+Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup
+a zdôvodnenie, nielen výsledok.
+
+C1  Strany rovnobežníka merajú 9 cm a 6 cm a zvierajú uhol 50°
+    (sin 50° ≈ 0,766). Vypočítaj jeho obvod, výšku na dlhšiu stranu
+    a obsah.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C2  Kosoštvorec má stranu 8 cm a výšku 6 cm. Žiačka tvrdí, že jeho obsah
+    je 64 cm², lebo kosoštvorec má všetky strany rovnaké ako štvorec.
+    Vysvetli, v čom sa mýli, vypočítaj správny obsah a povedz, kedy by
+    jej výpočet platil.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C4  Dva záhony v tvare rovnobežníka majú strany 9 m a 6 m, teda rovnaký
+    obvod. Výška na dlhšiu stranu je pri záhone X 5 m a pri záhone Y 3 m.
+    Sused tvrdí: „Majú rovnaký obvod, takže aj rovnakú plochu. Na oba
+    kúpim rovnako veľa semien.“ Posúď jeho tvrdenie výpočtom.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C6  Navrhni kosoštvorec s obsahom 24 cm². Zapíš dĺžky jeho uhlopriečok,
+    dĺžku jeho strany a obvod. Potom navrhni druhý, iný kosoštvorec
+    s rovnakým obsahom a vysvetli, prečo majú oba rovnaký obsah.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+
+ČASŤ A — Uzavreté úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Pri každej úlohe zakrúžkuj VŠETKY správne odpovede. Pri niektorých úlohách
+je správna jedna odpoveď, pri niektorých viac. Každá úloha má aspoň jednu
+správnu odpoveď.
+Hodnotenie: 2 body, ak označíš presne všetky správne odpovede; 1 bod pri
+jednej chybe (jedna správna chýba alebo jedna nesprávna je navyše);
+inak 0 bodov. Prázdna úloha má 0 bodov.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+A1  Ktorý vzťah vyjadruje obvod kosoštvorca so stranou a?
+      a) a · a
+      b) 2a
+      c) 4a
+      d) a · v_a
+      e) 2 · (a + v_a)
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A3  Rovnobežník a obdĺžnik majú rovnako dlhú stranu a a rovnakú výšku na
+    túto stranu. Čo platí pre ich obsahy?
+      a) Obsahy sú rovnaké.
+      b) Rovnobežník má väčší obsah, lebo jeho bočné strany sú dlhšie.
+      c) Obdĺžnik má väčší obsah, lebo má pravé uhly.
+      d) Závisí to od uhla rovnobežníka.
+      e) Obsahy sa nedajú porovnať bez dĺžok bočných strán.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A4  Ktoré tvrdenia platia pre každý kosoštvorec?
+      a) Uhlopriečky sú rovnako dlhé.
+      b) Uhlopriečky sú na seba kolmé.
+      c) Všetky vnútorné uhly sú rovnaké.
+      d) Všetky štyri strany sú rovnako dlhé.
+      e) Obsah sa rovná druhej mocnine strany.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A5  Rovnobežník má strany a = 14 cm, b = 6 cm a uhol α = 30° medzi nimi
+    (sin 30° = 0,5). Aký má obsah?
+      a) 84 cm²
+      b) 42 cm²
+      c) 40 cm²
+      d) 21 cm²
+      e) 3 cm²
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A6  Rovnobežník má strany a = 15 cm, b = 8 cm a výšku na stranu a
+    v_a = 6 cm. Ktoré údaje sú správne?
+      a) S = 90 cm²
+      b) S = 120 cm²
+      c) v_b = 11,25 cm
+      d) o = 23 cm
+      e) o = 29 cm
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A8  Stranu a rovnobežníka zväčšíme o 20 % a výšku v_a na túto stranu
+    zmenšíme o 20 %. Čo sa stane s obsahom?
+      a) Nezmení sa.
+      b) Zväčší sa o 4 %.
+      c) Zmenší sa o 40 %.
+      d) Zväčší sa o 40 %.
+      e) Zmenší sa o 4 %.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A9  Kosoštvorec má uhlopriečky 10 cm a 24 cm. Ktoré tvrdenia sú pravdivé?
+      a) Jeho obsah je 120 cm².
+      b) Jeho strana meria 13 cm.
+      c) Jeho obsah je 240 cm².
+      d) Jeho obvod je 68 cm.
+      e) Jeho strana meria 17 cm.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A10  Rovnobežník, ktorý nie je kosoštvorec, má uhlopriečky 10 cm a 6 cm.
+     Zvierajú uhol 30° (sin 30° = 0,5). Žiak vypočítal jeho obsah takto:
+     S = 10 · 6 / 2 = 30 cm². Ktoré posúdenie jeho riešenia je správne?
+      a) Riešenie je správne, vzťah u₁ · u₂ / 2 platí pre každý
+         rovnobežník.
+      b) Chyba: má byť S = 10 · 6 = 60 cm².
+      c) Chyba: obsah sa z uhlopriečok vypočítať nedá.
+      d) Chyba: uhlopriečky nie sú kolmé, preto S = (10 · 6 / 2) · 0,5
+         = 15 cm².
+      e) Chyba: má byť S = 10 · 6 · 0,5 = 30 cm², výsledok je teda
+         správny len náhodou.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+                                 KONIEC TESTU
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV (odtiaľto odstrihnúť)
+##########################################################################
+
+ZRUČNOSTI
+  S1  vlastnosti rovnobežníka a kosoštvorca: strany, uhly, uhlopriečky,
+      výška
+  S2  obvod rovnobežníka o = 2 · (a + b) a kosoštvorca o = 4a
+  S3  obsah zo strany a výšky na ňu: S = a · v_a = b · v_b
+  S4  obsah zo strán a uhla medzi nimi: v_a = b · sin α, S = a · b · sin α
+  S5  obsah z uhlopriečok: S = (u₁ · u₂ / 2) · sin φ, kosoštvorec
+      S = u₁ · u₂ / 2
+  S6  zmena obsahu pri zmene rozmerov: koeficienty, percentá a pomery
+
+ČO T3 MERIA
+  Okamžité osvojenie na konci hodiny. Šesť položiek má dvojča v T1 (rovnaká
+  úroveň, zručnosť a formát, iné zadanie), šesť kotiev (A1, A3, A4, A5, A6,
+  A9) sa znak po znaku opakuje v odloženom teste T4.
+  Rovnobežník: C1, C4, A3, A5, A6, A8, A10; kosoštvorec: C2, C6, A1, A4, A9.
+
+KĽÚČ, ÚROVNE A ČO PREZRÁDZA NESPRÁVNA VOĽBA
+
+C1  Rubrika (3 b.)
+    Úroveň: aplikácia · Zručnosť: S4, S2
+    K1  o = 2 · (9 + 6) = 30 cm
+    K2  v_a = b · sin α = 6 · 0,766 ≈ 4,6 cm (výška na stranu 9 cm)
+    K3  S = a · v_a = 9 · 4,596 ≈ 41,4 cm² (alebo a · b · sin α), s jednotkou
+        cm²
+    Typická chyba: S = 9 · 6 = 54 cm² (zabudne na sínus).
+
+C2  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S3, S1 · Dvojča: M1-T1 C2
+    K1  chyba: obsah kosoštvorca je strana krát výška, nie strana krát
+        strana; rovnaké strany ešte neznamenajú pravé uhly
+    K2  S = a · v_a = 8 · 6 = 48 cm²
+    K3  64 cm² by platilo len pre štvorec (pravé uhly), keď sa výška
+        rovná strane
+    Ukážka 0 b.: „Má pravdu, kosoštvorec je štvorec.“
+
+C4  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S2, S3 · Dvojča: M1-T1 C4
+    K1  obvod oboch je 2 · (9 + 6) = 30 m, v tom má sused pravdu
+    K2  plocha X = 9 · 5 = 45 m², plocha Y = 9 · 3 = 27 m²
+    K3  záver: plochy sú rôzne, rovnaký obvod neznamená rovnakú plochu;
+        na záhon X treba asi o dve tretiny viac semien (45 : 27 ≈ 1,67)
+    Ukážka 0 b.: „Áno, strany sú rovnaké.“
+
+C6  Rubrika (3 b.)
+    Úroveň: tvorenie · Zručnosť: S5, S1, S2
+    K1  uhlopriečky so súčinom 48 a vzťah S = u₁ · u₂ / 2 (napríklad 6 cm
+        a 8 cm)
+    K2  strana z Pytagorovej vety z polovíc uhlopriečok (pri 6 a 8:
+        √(3² + 4²) = 5 cm) a obvod 4a (20 cm)
+    K3  druhý kosoštvorec s iným párom uhlopriečok so súčinom 48 (napríklad
+        4 cm a 12 cm, strana √(2² + 6²) ≈ 6,3 cm) a zdôvodnenie: súčin
+        uhlopriečok je rovnaký, preto aj polovica súčinu
+    Ukážka 0 b.: „Štvorec so stranou 24.“
+
+A1  Kľúč: c
+    Úroveň: zapamätanie · Zručnosť: S2 · Dvojča: M1-T1 A1 · Kotva: K1
+    a) zamieňa obvod s obsahom štvorca
+    b) započíta len dve strany
+    d) zamieňa obvod s obsahom kosoštvorca
+    e) výšku pokladá za stranu
+
+A3  Kľúč: a
+    Úroveň: porozumenie · Zručnosť: S3 · Kotva: K2
+    b) väčšie bočné strany pokladá za väčší obsah
+    c) myslí si, že pravé uhly zväčšujú obsah
+    d) nevie, že obsah určuje strana a výška na ňu
+    e) myslí si, že k obsahu treba bočné strany
+
+A4  Kľúč: b, d
+    Úroveň: porozumenie · Zručnosť: S1 · Dvojča: M1-T1 A4 · Kotva: K3
+    a) vlastnosť štvorca a obdĺžnika prenesie na kosoštvorec
+    c) vlastnosť štvorca prenesie na kosoštvorec
+    e) obsah kosoštvorca zamieňa s obsahom štvorca
+
+A5  Kľúč: b
+    Úroveň: aplikácia · Zručnosť: S4 · Kotva: K4
+    a) zabudne na sínus (14 · 6)
+    c) počíta obvod namiesto obsahu
+    d) delí ešte dvoma, akoby išlo o trojuholník
+    e) vypočíta len výšku (6 · 0,5) a zabudne ju vynásobiť stranou
+
+A6  Kľúč: a, c
+    Úroveň: aplikácia · Zručnosť: S3, S2 · Dvojča: M1-T1 A6 · Kotva: K5
+    b) obsah počíta ako súčin susedných strán 15 · 8
+    d) sčíta len dve strany (15 + 8)
+    e) sčíta strany a výšku (15 + 8 + 6)
+
+A8  Kľúč: e
+    Úroveň: analýza · Zručnosť: S6, S3
+    a) percentá sčíta: + 20 % − 20 % = 0
+    b) správne vynásobí 1,2 · 0,8 = 0,96, ale pomýli si smer zmeny
+    c) percentá sčíta a ešte zdvojnásobí
+    d) percentá sčíta s nesprávnym znamienkom
+
+A9  Kľúč: a, b
+    Úroveň: analýza · Zručnosť: S5, S1 · Kotva: K6
+    c) zabudne deliť dvoma
+    d) obvod počíta ako 2 · (u₁ + u₂)
+    e) stranu pokladá za priemer uhlopriečok
+
+A10  Kľúč: d
+     Úroveň: hodnotenie · Zručnosť: S5 · Dvojča: M1-T1 A10
+    a) vzťah pre kosoštvorec prenesie na každý rovnobežník
+    b) zamieňa obsah rovnobežníka s obsahom obdĺžnika s rozmermi uhlopriečok
+    c) nevie, že obsah sa dá určiť z uhlopriečok a uhla
+    e) zabudne na polovicu: (u₁ · u₂) · sin φ
+
+SÚHRN
+  Forma podľa špecifikácie verzie 3, téma podľa podkladov SPŠ Fajnorka
+  (28. Obvod a obsah rovnobežníka, 29. Obvod a obsah kosoštvorca).
+  Body: C 4 × 3 = 12, A 8 × 2 = 16, spolu 28.
+  Položky s viacerými správnymi odpoveďami: A4, A6, A9 (žiakovi sa
+  neoznačujú).
+  Kľúče položiek s jednou správnou: c, a, b, e, d.
+  Kotvy pre T4: A1, A3, A4, A5, A6, A9.
+  Dvojčatá v T1: C2, C4, A1, A4, A6, A10.
+  Hodnoty sínusov sú v zadaniach, aby výsledok nezávisel od nastavenia
+  kalkulačky (stupne alebo radiány).

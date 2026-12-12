@@ -1,0 +1,5 @@
+{
+  "_comment": "Ktoré slová znamenajú 'mimo úlohy' a ktoré slová úlohy ten signál prebijú. Jediný zdroj pre všetky tri implementácie PEQI: PromptClassifier.java (classpath), exercise-client/peqi_live.py a mastersLaTeX/analysis/peqi.py. Každú alternatívu drží prípad v cross_impl_corpus.json (pôvod lexicon-offtask, lexicon-domain). Text sa porovnáva bez diakritiky a malými písmenami.",
+  "offtask": "(ahoj|ako sa mas|datum|basen|do konca hodiny|emoji|ucitel|dejepis|\\bhra\\b|vtip|test test|pocasie|nudi ma)",
+  "domain": "(pole|zlozit|algoritm|rekurz|memoiz|fibonacci|sort|triedeni|vyhladav|binarn|linearn|cykl|iterac|log n|o\\(|interval|zluc|krok|index|porovnan|ulohu|uloha|obvod|prud|napat|odpor|rezistor|ziarov|seriov|paraleln|ohm|volt|amper|zapojen|newton|\\bsil(a|y|u|ou)\\b|zrychlen|hmotnost|zotrvac|trenie|trenia|gravitac|rychlost|pohyb|urok|urocen|istin|percent|exponenc|sporen|vklad|mocnin|zdvojnas|postupnost|kvocient|diferenci|aritmetick|geometrick|\\bclen|pravdepodob|nahodn|nezavisl|laplace|kock|minc|\\bjav(y|ov|om|u)?\\b)"
+}

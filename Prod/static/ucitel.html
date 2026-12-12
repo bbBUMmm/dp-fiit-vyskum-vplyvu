@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233f3cbb%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-size=%2213%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3EAI%3C/text%3E%3C/svg%3E">
+<title>Panel učiteľa</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ============================================================ login -->
+<section id="login" class="login" hidden>
+  <div class="card login-card">
+    <div class="brand"><span class="logo" aria-hidden="true">AI</span><span>Panel učiteľa</span></div>
+    <h1>Prihlásenie</h1>
+    <form id="login-form" class="stack" novalidate>
+      <div><label for="l-code">Kód učiteľa</label>
+        <input id="l-code" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="40"></div>
+      <div><label for="l-pass">Heslo</label>
+        <input id="l-pass" type="password" autocomplete="current-password" maxlength="200"></div>
+      <p id="l-error" class="field-error" role="alert"></p>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Prihlásiť sa</button>
+    </form>
+    <p class="fineprint"><a href="/">Späť na prihlásenie žiakov</a></p>
+  </div>
+</section>
+
+<!-- ======================================================== the portal -->
+<div id="app" hidden>
+  <header class="dash-top">
+    <div class="dash-top-inner">
+      <div class="dash-title">
+        <span class="logo" aria-hidden="true">AI</span>
+        <div style="min-width:0">
+          <div class="t">Panel učiteľa</div>
+          <div class="s" id="u-name"></div>
+        </div>
+      </div>
+      <nav class="tabs-row" id="nav" aria-label="Sekcie"></nav>
+      <span class="spacer"></span>
+      <span class="chip chip-soft" id="u-role"></span>
+      <button id="logout" class="btn btn-ghost btn-sm" type="button">Odhlásiť</button>
+    </div>
+  </header>
+  <main id="view" class="portal" aria-live="polite"></main>
+</div>
+
+<!-- a dialog for previews, codes, texts -->
+<div id="sheet-layer" class="sheet-layer" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <span class="chip chip-soft" id="sheet-chip"></span>
+      <h2 id="sheet-title"></h2>
+      <button id="sheet-close" class="btn btn-ghost btn-sm" type="button">Zavrieť</button>
+    </div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+</div>
+
+<!-- what window.print() prints: the code cards -->
+<div id="print-area" class="print-area"></div>
+
+<script src="widgets.js"></script>
+<script src="ucitel.js"></script>
+</body>
+</html>

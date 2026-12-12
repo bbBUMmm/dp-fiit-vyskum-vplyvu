@@ -1,0 +1,627 @@
+==========================================================================
+INFORMATIKA · I1 Prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka
+T4 · ODLOŽENÝ TEST · tri týždne po hodine, bez ohlásenia termínu
+==========================================================================
+Forma:      I1-T4
+Predmet:    informatika
+Téma:       I1 · Prvé programy v Pythone: premenné, typy, vstup, výstup a podmienka
+Test:       T4 · odložený test po troch týždňoch
+Kotvy:      I1-T3 (A1, A3, A4, A5, A6, A9 sú znak po znaku rovnaké)
+Dotazník:   D4 (pred testom časť Q, po teste časť Z)
+Rozsah:     32 úloh · 72 bodov · približne 65 minút (dve vyučovacie hodiny
+            s prestávkou po časti B) + dotazník 4 minúty
+
+Kód žiaka (z obálky): ____________________      Dátum: ______________
+
+POKYNY
+• Test nie je na známku. Skús každú úlohu; aj čiastočná úvaha sa počíta.
+• Test má dve polovice: časti P, A, B a po prestávke časti C, D.
+• Nepoužívaj mobil, internet, poznámky ani asistenta. Program si nespúšťaj
+  na počítači – uvažuj o ňom.
+• Ak úlohu nevieš, napíš „neviem“ alebo ju nechaj prázdnu a pokračuj ďalej.
+
+DOHODY PLATNÉ V CELOM TESTE
+• Programy sú v jazyku Python 3. Riadky sa vykonávajú zhora nadol.
+• Keď program čaká na vstup, používateľ napíše uvedený text a stlačí Enter.
+• Výstup programu píš presne tak, ako by sa objavil na obrazovke.
+
+
+ČASŤ P — Skôr než začneš (nezapočítava sa do bodov)
+--------------------------------------------------------------------------
+Pri každom riadku zakrúžkuj číslo od 0 do 100: 0 = určite to nedokážem,
+50 = možno to dokážem, 100 = určite to dokážem. Neexistujú správne
+odpovede; zaujíma nás, ako to vidíš teraz.
+
+P1  Nakoľko si teraz istý/á, že dokážeš napísať program v Pythone, ktorý
+    načíta číslo od používateľa a niečo s ním vypočíta?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P2  Nakoľko si teraz istý/á, že dokážeš napísať program, ktorý sa podľa
+    zadanej hodnoty rozhodne, čo vypíše?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P3  Nakoľko si teraz istý/á, že dokážeš určiť, akého typu je hodnota
+    v Pythone (int, float, str, bool)?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P4  Nakoľko si teraz istý/á, že dokážeš nájsť chybu v krátkom programe
+    s podmienkou if a else?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+P5  Nakoľko si teraz istý/á, že dokážeš vysvetliť, prečo treba vstup od
+    používateľa previesť na číslo?
+    určite nie  0   10   20   30   40   50   60   70   80   90   100  určite áno
+
+
+ČASŤ A — Uzavreté úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Pri každej úlohe zakrúžkuj VŠETKY správne odpovede. Pri niektorých úlohách
+je správna jedna odpoveď, pri niektorých viac. Každá úloha má aspoň jednu
+správnu odpoveď.
+Hodnotenie: 2 body, ak označíš presne všetky správne odpovede; 1 bod pri
+jednej chybe (jedna správna chýba alebo jedna nesprávna je navyše);
+inak 0 bodov. Prázdna úloha má 0 bodov.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+A1  Akého typu je v Pythone hodnota "25" (s úvodzovkami)?
+      a) int
+      b) float
+      c) bool
+      d) str
+      e) char
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A2  Ktoré z týchto hodnôt sú typu str?
+      a) "3.14"
+      b) 3.14
+      c) "True"
+      d) True
+      e) '0'
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A3  Čo vráti funkcia input(), keď používateľ napíše 42 a stlačí Enter?
+      a) celé číslo 42 typu int
+      b) text "42" typu str
+      c) desatinné číslo 42.0 typu float
+      d) logickú hodnotu True
+      e) nič, funkcia input() len vypíše výzvu
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A4  Program vykoná tieto tri riadky:
+        a = 4
+        b = a + 1
+        a = b * 2
+    Aké hodnoty majú potom premenné a a b?
+      a) a je 10, b je 5
+      b) a je 10, b je 10
+      c) a je 4, b je 5
+      d) a je 8, b je 5
+      e) a je 10, b je 11
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A5  Čo vypíše príkaz print(7 / 2 + 1)?
+      a) 4
+      b) 4.0
+      c) 2.3333333333333335
+      d) 3.5
+      e) 4.5
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A6  Ktoré príkazy vypíšu na obrazovku presne 20?
+      a) print(4 * 5)
+      b) print("4" * 5)
+      c) print(40 / 2)
+      d) print(10 + 10)
+      e) print("2" + "0")
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A7  Premenné majú hodnoty meno = "Eva" a body = 8. Ktoré príkazy vypíšu
+    presne Eva má 8 bodov
+      a) print(meno, "má", body, "bodov")
+      b) print(meno + " má " + body + " bodov")
+      c) print(meno + " má " + str(body) + " bodov")
+      d) print("meno má body bodov")
+      e) print(meno, "má", "body", "bodov")
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A8  Čo vypíše tento program?
+        x = 2
+        x = x * x
+        x = x + x
+        print(x)
+      a) 4
+      b) 6
+      c) 8
+      d) 2
+      e) 16
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A9  Používateľ na výzvu x = input("x: ") napíše 2.5. Ktoré tvrdenia sú
+    pravdivé?
+      a) Premenná x obsahuje text "2.5".
+      b) Výraz float(x) * 2 má hodnotu 5.0.
+      c) Výraz int(x) má hodnotu 2.
+      d) Výraz x * 2 má hodnotu 5.0.
+      e) Funkcia type(x) vráti <class 'float'>.
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A10  Pre ktoré vstupy vypíše tento program áno?
+        n = int(input("Číslo: "))
+        if n >= 10:
+            print("áno")
+        else:
+            print("nie")
+      a) 9
+      b) 10
+      c) 10.5
+      d) 100
+      e) -10
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A11  Program má z dvoch celých známok vypočítať a vypísať ich priemer
+    (napríklad pre 2 a 3 vypíše 2.5). Ktorý program to robí správne?
+      a) z1 = input(); z2 = input(); print(z1 + z2 / 2)
+      b) z1 = int(input()); z2 = int(input()); print((z1 + z2) / 2)
+      c) z1 = int(input()); z2 = int(input()); print(z1 + z2 / 2)
+      d) z1 = input(); z2 = input(); print((z1 + z2) / 2)
+      e) z1 = int(input()); z2 = int(input()); print(int((z1 + z2) / 2))
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+A12  Program má vypísať správne heslo, ak používateľ zadá heslo python,
+    inak zlé heslo:
+        heslo = input("Heslo: ")
+        ??????
+            print("správne heslo")
+        else:
+            print("zlé heslo")
+    Ktorý riadok treba napísať namiesto otáznikov?
+      a) if heslo = "python":
+      b) if heslo == python:
+      c) if "heslo" == "python":
+      d) if heslo == "python"
+      e) if heslo == "python":
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+ČASŤ B — Polootvorené úlohy (každá úloha 2 body)
+--------------------------------------------------------------------------
+Doplň krátku odpoveď: číslo alebo slovo do políčka. Postup nemusíš písať.
+Pri úlohách s viacerými políčkami dostaneš 1 bod, ak je chybné len jedno
+políčko.
+Pri každej úlohe zakrúžkuj aj to, nakoľko si si istý/á svojou odpoveďou.
+
+B1  Aký typ (int, float, str alebo bool) majú hodnoty výrazov (1) 5 / 5
+    a (2) 5 * 5?
+    Odpoveď:   (1) ____________     (2) ____________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B2  Čo vypíšu príkazy (1) print("5" + "5") a (2) print(5 + 5)?
+    Odpoveď:   (1) ____________     (2) ____________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B3  Program vykoná riadky:
+        x = 4
+        y = x * 3
+        x = y - x
+    Aké hodnoty majú potom premenné x a y?
+    Odpoveď:   x = ________     y = ________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B4  Program:
+        a = int(input())
+        b = input()
+        print(a * 2, b * 2)
+    Používateľ zadá 3 a potom 4. Program vypíše dve hodnoty oddelené
+    medzerou. Ktoré?
+    Odpoveď:   (1) ____________     (2) ____________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B5  Program:
+        t = int(input("Teplota: "))
+        if t > 25:
+            print("leto")
+        else:
+            print("nie leto")
+    (1) Aká je najmenšia celá teplota, pre ktorú program vypíše leto?
+    (2) Čo program vypíše, keď používateľ zadá 25?
+    Odpoveď:   (1) ________     (2) ____________________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B6  Program:
+        cena = input("Cena: ")
+        print(cena * 2)
+    Používateľ zadá 1.5. (1) Čo program vypíše? (2) Ktorú funkciu treba
+    napísať okolo input(), aby program vypísal 3.0?
+    Odpoveď:   (1) ____________     (2) ____________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B7  Program:
+        body = int(input("Body: "))
+        znamka = 5
+        if body >= 50:
+            znamka = 3
+        print(znamka)
+    Čo program vypíše, keď používateľ zadá (1) 72 a (2) 31?
+    Odpoveď:   (1) ________     (2) ________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+B8  Program:
+        n = int(input())
+        print(n, "*", n, "=", n * n)
+    Používateľ zadá 4. Napíš presne, čo program vypíše.
+    Odpoveď:   ______________________________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+
+ČASŤ C — Otvorené úlohy (každá úloha 3 body)
+--------------------------------------------------------------------------
+Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup
+a zdôvodnenie, nielen výsledok.
+
+C1  Napíš program, ktorý načíta cenu tovaru v eurách (môže byť desatinná)
+    a zľavu v percentách (celé číslo) a vypíše cenu po zľave. Napríklad pre
+    cenu 40 a zľavu 25 vypíše 30.0.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C2  Spolužiak tvrdí: „V Pythone je jedno, či napíšem 5 alebo "5", obe sú
+    päťka.“ Vysvetli, v čom sa tieto dve hodnoty líšia, a ukáž to aspoň na
+    dvoch príkazoch, ktoré s nimi dajú rôzny výsledok.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C3  Program:
+        a = int(input("a: "))
+        b = int(input("b: "))
+        if a > b:
+            vacsie = a
+        else:
+            vacsie = b
+        print("Väčšie je", vacsie)
+    Čo program vypíše pre a = 3, b = 8 a čo pre a = 5, b = 5? Vysvetli, čo
+    program robí a prečo dáva zmysluplný výsledok aj pre dve rovnaké čísla.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C4  Žiak napísal program, ktorý má zistiť, či je zadaný rok v budúcnosti
+    (teraz je rok 2026):
+        rok = input("Rok: ")
+        if rok > 2026:
+            print("budúcnosť")
+        else:
+            print("minulosť")
+    Posúď program: čo sa stane, keď ho spustíš a zadáš 2030? Je výpis
+    správny aj pre rok 2026? Navrhni opravený program.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C5  Premenná o má hodnotu 12. Dvaja žiaci vypisujú obvod:
+        Žiak A:  print("Obvod je " + str(o) + " cm")
+        Žiak B:  print("Obvod je", o, "cm")
+    Vypíšu oba príkazy to isté? Čo by sa stalo, keby žiak A vynechal str()?
+    Porovnaj oba spôsoby a posúď, kedy je ktorý vhodnejší.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+C6  Napíš program, ktorý načíta dve celé čísla a vypíše ich súčet, rozdiel
+    a podiel, každý na samostatnom riadku s popisom (napríklad Súčet je 7).
+    Ak je druhé číslo 0, program namiesto podielu vypíše Nulou deliť nemožno.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+
+ČASŤ D — Práca s textom (spolu 14 bodov)
+--------------------------------------------------------------------------
+Prečítaj si text. Úlohy D1 – D6 sa ho týkajú; k textu sa môžeš kedykoľvek
+vrátiť. Pri D1 a D2 označ všetky správne odpovede (ako v časti A), pri D3
+a D4 doplň krátku odpoveď, pri D5 a D6 odpovedaj vlastnými slovami.
+
+TEXT: Program pre školský bufet
+| V školskom bufete sa platí kartou s kreditom. Žiaci z krúžku
+| programovania napísali pre pokladníčku jednoduchý program v Pythone:
+|
+|     cena = float(input("Cena tovaru: "))
+|     kusy = int(input("Počet kusov: "))
+|     kredit = float(input("Kredit na karte: "))
+|     spolu = cena * kusy
+|     if spolu <= kredit:
+|         kredit = kredit - spolu
+|         print("Zaplatené. Zostáva", kredit, "€")
+|     else:
+|         print("Nedostatok kreditu. Chýba", spolu - kredit, "€")
+|
+| Pokladníčka zadáva čísla s desatinnou bodkou, napríklad 1.20. Ak omylom
+| napíše čiarku (1,20), program sa skončí chybou ValueError, lebo funkcia
+| float() čiarku ako desatinné znamienko nepozná. Program nezaokrúhľuje:
+| pri niektorých cenách vypíše aj čísla ako 0.6000000000000001, lebo
+| počítač ukladá desatinné čísla s veľmi malou nepresnosťou. Na vstupe
+| „Počet kusov“ program prijme len celé číslo.
+|
+| Cenník bufetu:
+|
+|   rožok        0.20 €        kakao        0.60 €
+|   bageta       1.80 €        voda         0.50 €
+|   croissant    0.90 €        jablko       0.30 €
+
+D1  Kedy podľa textu program vypíše Zaplatené?
+      a) keď je cena jedného kusu menšia ako kredit
+      b) keď je cena všetkých kusov spolu menšia alebo rovná kreditu
+      c) keď je kredit na karte väčší ako nula
+      d) vždy, keď pokladníčka zadá čísla s desatinnou bodkou
+      e) keď je počet kusov menší ako kredit
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+D2  Pri ktorých vstupoch sa program skončí chybou?
+      a) cena 1,20
+      b) cena 1.20
+      c) počet kusov 2.5
+      d) kredit 5
+      e) počet kusov 3
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+D3  (1) Žiak kupuje 3 rožky a má kredit 2 €. Koľko eur mu podľa programu
+    zostane? (2) Iný žiak kupuje 2 bagety a má kredit 3 €. Koľko eur mu
+    podľa programu chýba?
+    Odpoveď:   (1) zostáva __________ €     (2) chýba __________ €
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+D4  Pokladníčka zadá cenu 0.50, počet kusov 4 a kredit 2.
+    (1) Ktorá vetva podmienky sa vykoná? Napíš if alebo else.
+    (2) Akú hodnotu bude mať potom premenná kredit?
+    Odpoveď:   (1) ________     (2) ________
+    Istota:   0 %    25 %    50 %    75 %    100 %
+
+D5  Pokladníčka sa sťažuje na dve veci: program „padá“, keď píše ceny
+    s čiarkou, a niekedy vypisuje čudné čísla ako 0.6000000000000001. Posúď
+    obe sťažnosti podľa textu: čo je ich príčinou a je to chyba programu,
+    alebo zadávania? Navrhni, ako by sa dali riešiť.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+D6  Bufet zavádza novinku: kto nakúpi spolu za viac ako 5 €, dostane zľavu
+    10 %. Uprav program z textu tak, aby zľavu započítal ešte pred kontrolou
+    kreditu. Napíš celý upravený program.
+    ......................................................................
+    ......................................................................
+    ......................................................................
+
+                                 KONIEC TESTU
+
+
+##########################################################################
+ČASŤ PRE HODNOTITEĽA — NETLAČIŤ PRE ŽIAKOV (odtiaľto odstrihnúť)
+##########################################################################
+
+ZRUČNOSTI
+  S1  program a premenné: poradie príkazov, priradenie a zmena hodnoty
+  S2  dátové typy int, float, str, bool a funkcia type()
+  S3  aritmetické operátory a spájanie reťazcov
+  S4  výstup údajov funkciou print()
+  S5  vstup input() a prevod int(), float()
+  S6  podmienka if, else: porovnávacie operátory a odsadenie
+
+ČO T4 MERIA
+  Trvalé osvojenie po troch týždňoch (kotvy A1, A3, A4, A5, A6, A9 sú
+  totožné s T3 a spájajú obe formy na spoločnú škálu) a prenos do nových
+  situácií (ostatné položky, časť D: cudzí program v súvislom texte, ktorý
+  treba prečítať, pochopiť a upraviť).
+
+KĽÚČ, ÚROVNE A ČO PREZRÁDZA NESPRÁVNA VOĽBA
+
+A1  Kľúč: d
+    Úroveň: zapamätanie · Zručnosť: S2 · Dvojča: I1-T3 A1 · Kotva: K1
+    a) posudzuje podľa číslic, prehliada úvodzovky
+    b) zamieňa číslo s textom; nepozná typy čísel
+    c) nevie, čo je bool
+    e) typ char Python nemá (pozná ho z iných jazykov alebo háda)
+
+A2  Kľúč: a, c, e
+    Úroveň: porozumenie · Zručnosť: S2
+    b) 3.14 bez úvodzoviek je float
+    d) True bez úvodzoviek je bool
+
+A3  Kľúč: b
+    Úroveň: porozumenie · Zručnosť: S5 · Dvojča: I1-T3 A3 · Kotva: K2
+    a) vstup je hneď číslo – najčastejšia začiatočnícka predstava
+    c) zamieňa typy čísel
+    d) zamieňa vstup s podmienkou
+    e) nevie, že input() vracia napísaný text
+
+A4  Kľúč: a
+    Úroveň: porozumenie · Zručnosť: S1 · Dvojča: I1-T3 A4 · Kotva: K3
+    b) premenná ako „odkaz“: b sa mení spolu s a
+    c) ignoruje posledný riadok
+    d) pri a = b * 2 použije starú hodnotu a (4 · 2)
+    e) b chápe ako vzorec, ktorý sa po zmene a prepočíta
+
+A5  Kľúč: e
+    Úroveň: aplikácia · Zručnosť: S3, S2 · Dvojča: I1-T3 A5 · Kotva: K4
+    a) delenie chápe ako celočíselné (7 / 2 = 3)
+    b) celočíselné delenie s výsledkom typu float
+    c) nepozná prednosť operácií: 7 / (2 + 1)
+    d) zabudne pripočítať 1
+
+A6  Kľúč: a, d, e
+    Úroveň: aplikácia · Zručnosť: S3, S4 · Dvojča: I1-T3 A6 · Kotva: K5
+    b) text krát číslo chápe ako násobenie čísel (vypíše 44444)
+    c) nevie, že delenie dáva float (vypíše 20.0)
+
+A7  Kľúč: a, c
+    Úroveň: aplikácia · Zručnosť: S4, S3
+    b) text a číslo sa operátorom + spojiť nedajú (TypeError)
+    d) názvy premenných v úvodzovkách sú obyčajný text
+    e) "body" v úvodzovkách je text, nie hodnota premennej
+
+A8  Kľúč: c
+    Úroveň: analýza · Zručnosť: S1
+    a) zastaví sa po druhom riadku (2 · 2)
+    b) mieša starú a novú hodnotu: 4 + 2
+    d) myslí si, že sa premenná nemení
+    e) zamieňa + za *: 4 · 4
+
+A9  Kľúč: a, b
+    Úroveň: analýza · Zručnosť: S5, S2 · Dvojča: I1-T3 A9 · Kotva: K6
+    c) int("2.5") skončí chybou ValueError, nezaokrúhli
+    d) x je text: x * 2 je "2.52.5"
+    e) input() vždy vracia str
+
+A10  Kľúč: b, d
+    Úroveň: analýza · Zručnosť: S6, S5
+    a) zamieňa >= a <=, alebo prehliada hranicu
+    c) int("10.5") skončí chybou ValueError, program nevypíše nič
+    e) porovnáva bez znamienka (ako vzdialenosť od nuly)
+
+A11  Kľúč: b
+    Úroveň: hodnotenie · Zručnosť: S5, S3
+    a) bez prevodu: text / 2 skončí chybou
+    c) nepozná prednosť operácií: delí len druhú známku
+    d) texty sa spoja ("23") a delenie textu skončí chybou
+    e) int() odreže desatinnú časť: pre 2 a 3 vypíše 2
+
+A12  Kľúč: e
+    Úroveň: hodnotenie · Zručnosť: S6, S2
+    a) = je priradenie, nie porovnanie (chyba zápisu)
+    b) bez úvodzoviek je python názov premennej, ktorá neexistuje
+    c) porovnáva dva pevné texty, podmienka nikdy neplatí
+    d) chýba dvojbodka za podmienkou
+
+B1  Kľúč: (1) = "float"; (2) = "int"
+    Úroveň: porozumenie · Zručnosť: S2
+    Uznať aj: (1) = "<class float>" | "trieda float"; (2) = "<class int>" | "trieda int"
+    Typická chyba: (1) int (5 / 5 je 1.0, delenie dáva vždy float).
+
+B2  Kľúč: (1) = 55; (2) = 10
+    Úroveň: aplikácia · Zručnosť: S3, S4
+    Typická chyba: (1) 10 (+ chápe ako sčítanie aj pri textoch).
+
+B3  Kľúč: x = 8; y = 12
+    Úroveň: aplikácia · Zručnosť: S1
+    Výpočet: y = 4 · 3 = 12, potom x = 12 − 4 = 8.
+    Typická chyba: y = 24 (prepočíta y s novým x).
+
+B4  Kľúč: (1) = 6; (2) = 44
+    Úroveň: aplikácia · Zručnosť: S5, S3
+    Výpočet: a je číslo 3, a * 2 = 6; b je text "4", b * 2 = "44".
+
+B5  Kľúč: (1) = 26; (2) = "nie leto"
+    Úroveň: analýza · Zručnosť: S6
+    Typická chyba: (1) 25 (nerozlišuje > a >=).
+
+B6  Kľúč: (1) = "1.51.5"; (2) = "float" | "float()"
+    Úroveň: analýza · Zručnosť: S5, S2
+    Typické chyby: (1) 3.0 (vstup považuje za číslo); (2) int (int("1.5")
+    skončí chybou).
+
+B7  Kľúč: (1) = 3; (2) = 5
+    Úroveň: analýza · Zručnosť: S6, S1
+    Pri 31 bodoch sa blok pod if preskočí a znamka zostane 5.
+
+B8  Kľúč: "4 * 4 = 16" | "4*4=16" | "4 * 4 =16" | "4 *4 = 16"
+    Úroveň: aplikácia · Zručnosť: S4, S5
+    Typická chyba: n * n = 16 alebo 16 (nerozlišuje text a hodnotu).
+
+C1  Rubrika (3 b.)
+    Úroveň: aplikácia · Zručnosť: S5, S3, S4
+    K1  cena = float(input(...)) a zlava = int(input(...))
+    K2  správny výpočet, napr. cena - cena * zlava / 100 alebo
+        cena * (100 - zlava) / 100
+    K3  vypíše výsledok (pre 40 a 25: 30.0)
+
+C2  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S2, S3
+    K1  5 je celé číslo (int), "5" je text (str)
+    K2  príklad s rôznym výsledkom, napr. 5 + 5 = 10, ale "5" + "5" = "55";
+        5 * 3 = 15, ale "5" * 3 = "555"
+    K3  druhý príklad alebo príklad chyby: "5" + 5 skončí chybou (TypeError);
+        prípadne type(5) a type("5")
+
+C3  Rubrika (3 b.)
+    Úroveň: analýza · Zručnosť: S6, S1
+    K1  pre 3 a 8 vypíše Väčšie je 8
+    K2  pre 5 a 5 neplatí 5 > 5, vykoná sa else a vypíše Väčšie je 5
+    K3  program nájde väčšie z dvoch čísel; pri rovnosti je jedno, ktoré
+        vyberie, a premenná vacsie vznikne v oboch vetvách
+
+C4  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S5, S6
+    K1  program skončí chybou (TypeError): porovnáva text s číslom, chýba
+        int(input(...))
+    K2  logická chyba: pre 2026 vypíše minulosť, hoci je to prítomnosť
+        (else zahŕňa aj rovnosť)
+    K3  opravený program s int() a zmysluplnými textami, napr. if rok > 2026:
+        budúcnosť, else: nie je to budúcnosť (uzná sa aj vnorená podmienka)
+
+C5  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S4, S3
+    K1  oba vypíšu Obvod je 12 cm
+    K2  bez str() by A skončil chybou (TypeError: text + číslo); B pridáva
+        medzery medzi hodnoty sám
+    K3  posúdenie: B je jednoduchší; A sa hodí, keď nechcem medzeru (napr.
+        bodka hneď za číslom alebo 12cm)
+
+C6  Rubrika (3 b.)
+    Úroveň: tvorenie · Zručnosť: S6, S5, S4
+    K1  načíta dve čísla s int(input(...)) a vypíše súčet a rozdiel
+        s popisom
+    K2  podmienka if b == 0 (alebo b != 0) s dvoma vetvami a správnym
+        odsadením
+    K3  podiel a / b sa počíta len vo vetve, kde b nie je 0; inak vypíše
+        Nulou deliť nemožno
+
+D1  Kľúč: b
+    Úroveň: porozumenie · Zručnosť: S6
+    a) prehliada, že sa porovnáva súčin cena * kusy
+    c) vymyslená podmienka, v programe nie je
+    d) zamieňa formát vstupu s podmienkou
+    e) porovnáva nesprávne premenné
+
+D2  Kľúč: a, c
+    Úroveň: analýza · Zručnosť: S5, S2
+    b) 1.20 je správny zápis pre float()
+    d) float("5") je 5.0, chyba nenastane
+    e) int("3") je 3, chyba nenastane
+
+D3  Kľúč: zostáva = 1,4 € ± 0,01; chýba = 0,6 € ± 0,01
+    Úroveň: aplikácia · Zručnosť: S3, S1
+    Výpočet: 3 · 0.20 = 0.6; 2 − 0.6 = 1.4. Bagety: 2 · 1.80 = 3.6;
+    3.6 − 3 = 0.6 (program vypíše 0.6000000000000001; uzná sa).
+
+D4  Kľúč: (1) = "if" | "vetva if"; (2) = 0 ± 0,01
+    Úroveň: analýza · Zručnosť: S6, S1
+    Výpočet: spolu = 0.5 · 4 = 2.0; 2.0 <= 2.0 platí, kredit = 2 − 2 = 0.
+    Typická chyba: (1) else (zamieňa <= a <).
+
+D5  Rubrika (3 b.)
+    Úroveň: hodnotenie · Zručnosť: S5, S4
+    K1  čiarka: float() pozná len bodku, preto ValueError; príčina je vo
+        vstupe, ktorý program nekontroluje
+    K2  čudné čísla: počítač ukladá desatinné čísla s malou nepresnosťou;
+        výpočet nie je zlý, len výpis nie je zaokrúhlený
+    K3  realistické riešenia: písať bodku (alebo nahradiť čiarku bodkou),
+        zaokrúhľovať výpis (round(x, 2)) alebo počítať v centoch; uzná sa
+        každé zdôvodnené riešenie
+
+D6  Rubrika (3 b.)
+    Úroveň: tvorenie · Zručnosť: S6, S5, S4
+    K1  za spolu = cena * kusy pridá podmienku if spolu > 5: spolu = spolu * 0.9
+        (alebo spolu - spolu * 0.1) so správnym odsadením
+    K2  zachová kontrolu kreditu if/else za výpočtom zľavy
+    K3  celý program je zapísaný správne (prevody vstupov, dvojbodky,
+        odsadenie, zmysluplné výpisy)
+
+SÚHRN
+  Forma podľa špecifikácie verzie 3, téma podľa podkladov SPŠ Fajnorka
+  (tematické okruhy Python 1–8).
+  Body: A 12 × 2 = 24, B 8 × 2 = 16, C 6 × 3 = 18, D 2 + 2 + 2 + 2 + 3 + 3
+  = 14, spolu 72. Čas: približne 65 minút, dve hodiny s prestávkou po B.
+  Položky s viacerými správnymi odpoveďami: A2, A6, A7, A9, A10 a D2.
+  Kotvy (totožné s T3): A1, A3, A4, A5, A6, A9.
+  Testlet D sa v analýze berie ako jedna polytómna položka (0–14 b.), aby
+  lokálna závislosť položiek k jednému textu nenafúkla spoľahlivosť.

@@ -1,0 +1,417 @@
+==========================================================================
+MATEMATIKA · TEXT VÝKLADU PRE UČITEĽA
+  M1  Obvod a obsah rovnobežníka a kosoštvorca (dvojhodinovka, 90 minút)
+==========================================================================
+Verzia:  návrh 1, 11. 12. 2026. Pred pilotom overiť s učiteľom matematiky.
+Zdroj:   podklady SPŠ Fajnorka – „28. Obvod a obsah rovnobežníka“
+         a „29. Obvod a obsah kosoštvorca“. Riešené príklady z podkladov
+         sú vo výklade, cvičenia z podkladov sú úlohami U3, U5, U6h, U7
+         a U8h v aplikácii; ich riešenia (začiatok listu 29) žiakom počas
+         hodiny neukazujte.
+
+[POKYN] V podkladoch je niekoľko chýb vo výpočtoch. Ak budete list
+        premietať alebo rozdávať, opravte tieto miesta:
+        • List 28, Príklad 1 (a = 7 cm, b = 4 cm, α = 64°): sin 64° ≈ 0,899,
+          nie 0,844. Obsah je S = 28 · 0,899 ≈ 25,17 cm², nie 23,63 cm².
+          V riešení je „∆ APT“; ide o trojuholník APD.
+        • Cvičenie, Príklad 1 (a = 25,3 cm, b = 13,8 cm, α = 86°): súčin
+          25,3 · 13,8 = 349,14, nie 324,3, a sin 86° ≈ 0,998. Obsah je asi
+          348,3 cm², nie 323,51 cm². Obvod 78,2 cm je správne.
+        • Cvičenie, Príklad 2: na liste 28 sa pýta obsah, hoci je zadaný;
+          riešenie na liste 29 počíta obvod. Taký rovnobežník však
+          neexistuje: z čísel vychádza a ≈ 3,57 cm a b ≈ 2,68 cm, ale výška
+          na stranu a nemôže byť dlhšia ako strana b (4,7 cm > 2,68 cm).
+          V aplikácii je preto v úlohe U5 výška v_a = 2,1 cm; potom
+          a = 8 cm, b = 6 cm a o = 28 cm.
+        • Cvičenie, Príklad 3: správne je S' = 1,14 b · 1,21 v_b
+          = 1,3794 · b · v_b (v riešení je „12,1“ a „0,38“). Záver „obsah sa
+          zväčší asi o 38 %“ platí, presne o 37,94 %.
+        • List 29, kosoštvorec, Príklad 1 (a = 12 cm, α = 27°): obsah je
+          144 · 0,454 ≈ 65,38 cm². Posledný riadok „S = 23,63“ je preklep
+          z príkladu o rovnobežníku.
+        • List 29, Príklad 2: „uhlopriečky rovnobežníka sa rozpoľujú a sú
+          na seba kolmé“. Kolmé sú len uhlopriečky kosoštvorca, nie každého
+          rovnobežníka.
+        • List 29, Poznámka na konci: „Ak je rovnobežník daný dĺžkami jeho
+          uhlopriečok, môžeme použiť vzorec S = u₁ · u₂ / 2.“ To platí len
+          pre kosoštvorec (kolmé uhlopriečky). Pre iný rovnobežník je
+          S = (u₁ · u₂ / 2) · sin φ. Je to častá chyba žiakov, preto túto
+          vetu neukazujte neopravenú.
+        • Definície „rovnobežník (kosoštvorec) je štvoruholník, ktorého
+          vnútorné uhly nie sú pravé“ opisujú kosodĺžnik (kosoštvorec bez
+          štvorca). Vo výklade hovoríme, že rovnobežník má protiľahlé strany
+          rovnobežné a rovnako dlhé a kosoštvorec je rovnobežník so štyrmi
+          rovnakými stranami; všetky vzorce platia aj pre obdĺžnik a štvorec.
+
+[POKYN] Hodnoty sínusov dostanú žiaci v úlohách aj v testoch priamo
+        v zadaní (zaokrúhlené na tri desatinné miesta), takže nezáleží na
+        tom, či má kalkulačka nastavené stupne. Vo výklade počítajte
+        s hodnotami, ktoré sú v tomto texte.
+
+
+AKO S TÝMTO TEXTOM PRACOVAŤ
+--------------------------------------------------------------------------
+Text je napísaný tak, aby sa dal predniesť doslova. Môžete ho povedať aj
+vlastnými slovami, ale všetky body, príklady a čísla musia zostať, lebo
+výklad a zhrnutie sú v podmienkach K, G aj A rovnaké. Tri záverečné vety
+zhrnutia povedzte doslova.
+
+Označenia v texte:
+
+  << teraz ukážte žiakom animáciu: NÁZOV >>
+  << teraz ukážte žiakom aktivitu: NÁZOV >>
+      V paneli učiteľa nájdite v časti Aktivity kartu s týmto názvom
+      a stlačte Spustiť. Aktivita sa naraz zobrazí všetkým žiakom. Keď
+      žiaci skončia, stlačte Zverejniť výsledky triede, ak je toto
+      tlačidlo k dispozícii, a potom Ukončiť aktivitu.
+
+  [TABUĽA]  napíšte alebo nakreslite na tabuľu
+  [POKYN]   poznámka pre vás, nečíta sa nahlas
+
+Všetko ostatné je text, ktorý hovoríte žiakom.
+
+
+PRAVIDLÁ HODINY (prílohy A a D diplomovej práce)
+--------------------------------------------------------------------------
+• Nepridávajte príklady, ktoré v texte nie sú.
+• Neriešte žiakom úlohy zo sady. V zhrnutí prejdite len tie, ktoré sú v
+  texte.
+• Nehovorte, ktorá podmienka je podľa vás lepšia, a nekomentujte
+  asistenta.
+• Výklad má trvať 22 ± 4 minúty a zhrnutie 10 ± 3 minúty. V dvojhodinovke
+  je výklad na hornej hranici (24 minút) a zhrnutie na dolnej (7 minút),
+  lebo v tom istom bloku sú aj testy T1 a T3. Minúty pri nadpisoch sú
+  orientačné a treba ich overiť v pilote.
+• Ak meškáte, skráťte komentár po aktivite. Aktivity nevynechávajte a
+  každú odchýlku zapíšte do kontrolného listu vernosti.
+• Testy pred hodinou neotvárajte a žiakom ich neukazujte.
+
+
+ČASOVÝ RÁMEC DVOJHODINOVKY (90 minút)
+--------------------------------------------------------------------------
+  minúty    blok                  čo sa deje
+  0–15      pripojenie a test T1  žiaci sa prihlásia, vstupný test a D1
+  15–17     úvod                  oznámenie témy
+  17–41     výklad                rovnobežník, jeho obvod a obsah,
+                                  kosoštvorec
+  41–60     samostatná práca      úlohy U1 až U8, tu sa podmienky líšia
+  60–67     zhrnutie              text v tomto súbore
+  67–90     test T3               záverečný test a dotazník D3
+
+
+PRECHOD NA SAMOSTATNÚ PRÁCU (znenie z prílohy D)
+--------------------------------------------------------------------------
+Na konci výkladu v paneli prepnite fázu na „Samostatná práca“ a podľa
+podmienky hodiny urobte toto:
+
+  K  Panel asistenta je skrytý. Žiaci pracujú samostatne alebo vo dvojiciach
+     podľa zvyku triedy. Na otázky odpovedáte ako bežne, ale nedávate
+     úplné riešenie.
+
+  G  Prečítajte doslova: „Počas riešenia máš k dispozícii asistenta. Môžeš
+     ho používať tak, ako uznáš za vhodné. Na konci hodiny píšete krátky
+     test, v ktorom asistenta k dispozícii mať nebudete.“
+     Odpovedáte len na organizačné otázky. Na otázky k obsahu odpovedajte:
+     „Skús sa spýtať asistenta.“
+
+  A  Prečítajte to isté ako v podmienke G a pridajte vetu: „Asistent ti
+     nedá hotové riešenie, ale pomôže ti k nemu dôjsť.“
+
+
+##########################################################################
+M1 · OBVOD A OBSAH ROVNOBEŽNÍKA A KOSOŠTVORCA (dvojhodinovka)
+##########################################################################
+Cieľ hodiny: žiak opíše vlastnosti rovnobežníka a kosoštvorca, rozlíši
+stranu a výšku na ňu, vypočíta obvod a obsah rovnobežníka zo strany
+a výšky, zo strán a uhla medzi nimi a z uhlopriečok a uhla medzi nimi,
+vypočíta obvod a obsah kosoštvorca a určí, ako sa zmení obsah, keď sa
+zmenia rozmery útvaru.
+
+Čo si pripraviť: projektor s panelom učiteľa, tabuľu, pravítko alebo
+trojuholník na kreslenie kolmice. Žiaci potrebujú kalkulačku (stačí
+jednoduchá; hodnoty sínusov sú v zadaniach).
+
+Aktivity tejto hodiny v poradí, v akom sa spúšťajú:
+
+  fáza      názov karty v paneli                      typ             min
+  výklad    Ktorá úsečka je výška?                    rýchla otázka   1
+  výklad    Z rovnobežníka obdĺžnik                   animácia        2
+  výklad    Obsah s výškou                            predpoveď       1
+  výklad    Rovnaký základ, rovnaká výška             animácia        1,5
+  výklad    Obsah zo strán a uhla                     predpoveď       1
+  výklad    Kosoštvorec je polovica obdĺžnika         animácia        1,5
+  výklad    Kosoštvorec z uhlopriečok                 predpoveď       1
+  výklad    Odhad vlastného výkonu                    predpoveď       0,5
+  zhrnutie  Postup riešenia                           zoraďovanie     1,5
+  zhrnutie  Výstupný lístok                           reflexia        1,5
+
+V knižnici sú aj karty Kosoštvorec a štvorec a Väčšia strana, menšia
+výška. Na hodine v štúdii ich nespúšťajte (výklad by sa predĺžil a prvá
+by vopred vyriešila úlohu U8); sú na precvičenie mimo výskumu.
+
+
+PRIPOJENIE A VSTUPNÝ TEST (minúty 0–15)
+--------------------------------------------------------------------------
+[POKYN] V paneli učiteľa otvorte hodinu a premietnite QR kód a kód
+        hodiny.
+
+Dobrý deň. Otvorte v prehliadači adresu z tabule alebo naskenujte QR kód a
+zadajte svoj kód z obálky. Aplikácia sa vás spýta, či súhlasíte so
+zaznamenaním. Rozhodnutie je vaše a na dnešnej práci nič nemení.
+
+Najprv vyplníte krátky test. Nie je na známku. Téma sa ešte len bude
+preberať, takže je úplne v poriadku, ak veľa vecí neviete.
+
+[POKYN] Keď sú žiaci prihlásení, spustite časť T1. Keď ju väčšina žiakov
+        odovzdá, najneskôr v 15. minúte, spustite hodinu.
+
+
+ÚVOD (minúty 15–17)
+--------------------------------------------------------------------------
+[POKYN] Zapnite fázu „Úvod“.
+
+Dnešná téma je obvod a obsah rovnobežníka a kosoštvorca. Obsah obdĺžnika
+poznáte: strana krát strana. Dnes zistíme, prečo to pri rovnobežníku
+neplatí a čo platí namiesto toho. Najprv budem vysvetľovať a popri tom si
+budete veci skúšať vo svojom zariadení. Potom budete samostatne riešiť
+úlohy a na konci si vybrané úlohy prejdeme spolu.
+
+
+VÝKLAD (minúty 17–41)
+--------------------------------------------------------------------------
+[POKYN] Prepnite fázu na „Výklad“.
+
+1. Rovnobežník (minúty 17–19)
+
+Rovnobežník je štvoruholník, ktorého protiľahlé strany sú rovnobežné
+a rovnako dlhé. Strany označujeme a a b: AB a CD majú dĺžku a, BC a DA
+dĺžku b. Protiľahlé uhly sú rovnaké a dva susedné uhly majú spolu 180°.
+Uhlopriečky AC a BD sa pretínajú v bode S a navzájom sa rozpoľujú: bod S
+je stredom oboch. Obdĺžnik aj štvorec sú tiež rovnobežníky, len majú
+pravé uhly.
+
+[TABUĽA]  nakreslite šikmý rovnobežník ABCD (AB dole, CD hore),
+          označte a, b, uhol α pri vrchole A a uhlopriečky s bodom S
+
+2. Výška a obvod (minúty 19–22)
+
+Výška rovnobežníka na stranu a je vzdialenosť priamok AB a CD. Je to
+kolmica, napríklad z bodu D na priamku AB; jej pätu označíme P a jej
+dĺžku v s indexom a. Podobne v s indexom b je výška na stranu b.
+
+<< teraz ukážte žiakom aktivitu: Ktorá úsečka je výška? >>
+
+[POKYN] Asi minúta, potom Zverejniť výsledky triede a Ukončiť aktivitu.
+        Správne je kolmica z bodu D na priamku AB.
+
+Strana AD je šikmá, preto je dlhšia ako výška. Výška sa rovná bočnej
+strane len vtedy, keď sú uhly pravé – pri obdĺžniku.
+
+Obvod je súčet dĺžok všetkých strán. Rovnobežník má dve strany a a dve
+strany b.
+
+[TABUĽA]  o = 2a + 2b = 2 · (a + b)
+          výška na stranu a:  v_a   (kolmá na a)
+
+3. Obsah zo strany a výšky (minúty 22–28)
+
+Obsah rovnobežníka zistíme tak, že ho premeníme na obdĺžnik.
+
+<< teraz ukážte žiakom animáciu: Z rovnobežníka obdĺžnik >>
+
+[POKYN] Žiaci prejdú štyri snímky vlastným tempom, asi 2 minúty. Potom
+        stlačte Ukončiť aktivitu.
+
+Trojuholníky APD a BQC sú zhodné, preto má rovnobežník ABCD rovnaký obsah
+ako obdĺžnik PQCD. Obdĺžnik má strany a a v_a. Obsah rovnobežníka je teda
+súčin strany a výšky, ktorá k nej patrí. To isté platí pre stranu b a jej
+výšku.
+
+[TABUĽA]  S = a · v_a = b · v_b
+          pozor: S nie je a · b (to platí len pre obdĺžnik)
+
+<< teraz ukážte žiakom aktivitu: Obsah s výškou >>
+
+[POKYN] Asi minúta, zverejnite výsledky a ukončite aktivitu. Správne je
+        36 cm²; ak časť triedy odpovedala 45 cm², povedzte, že šikmá
+        strana 5 cm do obsahu nepatrí.
+
+Z toho vyplýva niečo prekvapivé: ak rovnobežník nakláňame a strana aj
+výška zostávajú rovnaké, obsah sa nemení.
+
+<< teraz ukážte žiakom animáciu: Rovnaký základ, rovnaká výška >>
+
+[POKYN] Asi 1,5 minúty. Potom ukončite aktivitu.
+
+4. Ako sa mení obsah, keď meníme rozmery (minúty 28–30)
+
+Príklad z vášho listu, ešte s obdĺžnikom: o koľko percent sa zmení obsah
+obdĺžnika, ak stranu a zväčšíme o 10 % a stranu b zmenšíme o 20 %?
+Zväčšiť o 10 % znamená vynásobiť číslom 1,1. Zmenšiť o 20 % znamená
+vynásobiť číslom 0,8.
+
+[TABUĽA]  a' = 1,1 · a        b' = 0,8 · b
+          S' = a' · b' = 1,1 · 0,8 · a · b = 0,88 · S
+          obsah sa zmenší o 12 %
+
+Percentá sa nesčítavajú, koeficienty sa násobia. Plus desať a mínus
+dvadsať percent nie je mínus desať percent, ale mínus dvanásť. Rovnako
+to platí pre rovnobežník so stranou a výškou.
+
+5. Obsah zo strán a uhla (minúty 30–34)
+
+Často nepoznáme výšku, ale poznáme obe strany a uhol medzi nimi. Výšku
+vtedy dopočítame. Trojuholník APD je pravouhlý, jeho prepona je strana b
+a odvesna oproti uhlu α je výška v_a.
+
+[TABUĽA]  sin α = v_a / b    →    v_a = b · sin α
+          S = a · v_a = a · b · sin α
+
+Príklad z listu: strany rovnobežníka sú a = 7 cm, b = 4 cm a zvierajú
+uhol 64°. Obvod je 2 · (7 + 4) = 22 cm. Sínus 64° je približne 0,899.
+Obsah je 7 · 4 · 0,899, teda 28 · 0,899, čo je približne 25,17 cm².
+
+[TABUĽA]  o = 2 · (7 + 4) = 22 cm
+          S = 7 · 4 · sin 64° = 28 · 0,899 ≈ 25,17 cm²
+
+[POKYN] V liste je tu chyba (sin 64° ≈ 0,844 a S = 23,63 cm²); hovorte
+        hodnoty z tohto textu.
+
+Všimnite si: obsah 25,17 cm² je menší ako 7 · 4 = 28 cm². Keď uhol nie je
+pravý, sínus je menší ako 1 a obsah je menší ako súčin strán.
+
+<< teraz ukážte žiakom aktivitu: Obsah zo strán a uhla >>
+
+[POKYN] Asi minúta, zverejnite výsledky a ukončite aktivitu. Správne je
+        51 cm²: výška je 6 · 0,5 = 3 cm a obsah 17 · 3 cm².
+
+6. Obsah z uhlopriečok (minúty 34–36)
+
+Rovnobežník môžeme zadať aj uhlopriečkami u₁, u₂ a uhlom φ, ktorý
+zvierajú. Na liste je ukázané, že rovnobežník ABCD sa dá preskladať na
+iný rovnobežník so stranami u₁ a polovicou u₂, ktorý má rovnaký obsah.
+Z neho dostaneme vzťah:
+
+[TABUĽA]  S = (u₁ · u₂ / 2) · sin φ
+
+Príklad z listu: uhlopriečky merajú 10 cm a 7 cm a zvierajú uhol 72°.
+Sínus 72° je približne 0,951. Obsah je 10 · 7 / 2, teda 35, krát 0,951,
+čo je približne 33,29 cm².
+
+[TABUĽA]  S = (10 · 7 / 2) · sin 72° = 35 · 0,951 ≈ 33,29 cm²
+
+7. Kosoštvorec (minúty 36–40)
+
+Kosoštvorec je rovnobežník, ktorý má všetky štyri strany rovnako dlhé.
+Preto platí všetko, čo sme si povedali o rovnobežníku, a obvod je štyri
+krát strana. Obsah je strana krát výška, alebo strana krát strana krát
+sínus uhla.
+
+[TABUĽA]  o = 4a          S = a · v_a = a · a · sin α
+
+Príklad z listu: kosoštvorec má stranu 12 cm a uhol 27°. Obvod je
+4 · 12 = 48 cm. Sínus 27° je približne 0,454, takže obsah je
+12 · 12 · 0,454, teda 144 · 0,454, čo je približne 65,38 cm².
+
+[TABUĽA]  o = 4 · 12 = 48 cm
+          S = 12 · 12 · sin 27° = 144 · 0,454 ≈ 65,38 cm²
+
+Uhlopriečky kosoštvorca majú ešte jednu vlastnosť navyše: sú na seba
+kolmé. Pozrite sa, čo z toho vyplýva pre obsah.
+
+<< teraz ukážte žiakom animáciu: Kosoštvorec je polovica obdĺžnika >>
+
+[POKYN] Žiaci prejdú štyri snímky, asi 1,5 minúty. Potom ukončite
+        aktivitu.
+
+Keďže uhol medzi uhlopriečkami je 90° a sínus 90° je 1, zo vzťahu pre
+rovnobežník zostane súčin uhlopriečok delený dvoma. Príklad z listu:
+uhlopriečky 16 cm a 7 cm, obsah je 16 · 7 / 2 = 56 cm². Pozor: bez
+sínusu to platí len pre kosoštvorec, lebo len jeho uhlopriečky sú kolmé.
+Pri inom rovnobežníku treba sínus uhla medzi uhlopriečkami.
+
+Z uhlopriečok vieme vypočítať aj stranu kosoštvorca. Uhlopriečky sa
+rozpoľujú a sú kolmé, preto ich polovice sú odvesny pravouhlého
+trojuholníka a strana kosoštvorca je jeho prepona. Napríklad pri
+uhlopriečkach 24 cm a 18 cm sú polovice 12 cm a 9 cm a strana je
+odmocnina z 144 + 81, teda z 225, čo je 15 cm.
+
+[TABUĽA]  kosoštvorec:  S = u₁ · u₂ / 2       (len pri kolmých uhlopriečkach)
+          S = 16 · 7 / 2 = 56 cm²
+          a² = (u₁ / 2)² + (u₂ / 2)²
+          a = √(12² + 9²) = √225 = 15 cm
+
+<< teraz ukážte žiakom aktivitu: Kosoštvorec z uhlopriečok >>
+
+[POKYN] Asi minúta, zverejnite výsledky a ukončite aktivitu. Správne je
+        66 cm².
+
+8. Na záver výkladu (minúty 40–41)
+
+Takže: obsah rovnobežníka je vždy strana krát výška na túto stranu. Keď
+výšku nepoznáme, dopočítame ju zo sínusu, alebo použijeme uhlopriečky.
+Na záver výkladu si odhadnite, ako vám pôjdu úlohy.
+
+<< teraz ukážte žiakom aktivitu: Odhad vlastného výkonu >>
+
+[POKYN] Asi 30 sekúnd. Výsledky nezverejňujte, ukončite aktivitu a
+        prejdite na samostatnú prácu podľa pokynov na začiatku súboru.
+
+
+SAMOSTATNÁ PRÁCA (minúty 41–60)
+--------------------------------------------------------------------------
+[POKYN] Žiaci riešia v aplikácii úlohy U1 až U8. Ťažšie cvičenia z listu
+        (U6h, U8h) dostanú v podmienke A len tí, ktorým ide dobre. V tomto
+        čase sa nevykladá.
+
+
+ZHRNUTIE (minúty 60–67)
+--------------------------------------------------------------------------
+[POKYN] Prepnite fázu na „Zhrnutie“.
+
+Prejdime si dve úlohy.
+
+Úloha U5. Poznali sme pomer strán 4 : 3, výšku na stranu a a obsah. Ako
+ste začali?
+
+[POKYN] Nechajte odpovedať žiaka a potom doplňte:
+
+Výška v_a patrí k strane a, preto zo vzťahu S = a · v_a vypočítame najprv
+a: 16,8 delené 2,1 je 8 cm. Z pomeru 4 : 3 je b = 6 cm a obvod je
+2 · (8 + 6) = 28 cm.
+
+Úloha U8. Jano a Fero počítali obsah kosoštvorca. Kto mal pravdu a ako
+ste to overili?
+
+[POKYN] Zozbierajte dve až tri odlišné zdôvodnenia (napríklad cez sínus,
+        cez výšku, cez porovnanie so štvorcom) a nechajte žiakov, nech ich
+        porovnajú. Žiadne nevyhlasujte za jediné správne.
+
+Teraz si overíme, či viete poradie krokov pri výpočte obsahu zo strán
+a uhla.
+
+<< teraz ukážte žiakom aktivitu: Postup riešenia >>
+
+[POKYN] Asi 1,5 minúty. Správne poradie: náčrt, výška a pravouhlý
+        trojuholník, výška zo sínusu, obsah, kontrola. Zverejnite výsledky
+        a ukončite aktivitu.
+
+[POKYN] Nasledujúce tri vety povedzte doslova.
+
+Obsah rovnobežníka je súčin strany a výšky, ktorá k nej patrí; výška je
+kolmá vzdialenosť protiľahlých strán, nie šikmá strana.
+Keď poznáme strany a uhol medzi nimi, výška je b · sin α a obsah je
+a · b · sin α; z uhlopriečok je obsah polovica ich súčinu krát sínus uhla
+medzi nimi.
+Kosoštvorec má štyri rovnaké strany a kolmé uhlopriečky, preto je jeho
+obvod 4a a obsah u₁ · u₂ / 2.
+
+<< teraz ukážte žiakom aktivitu: Výstupný lístok >>
+
+[POKYN] Asi 1,5 minúty. Ukončite aktivitu a spustite časť T3.
+
+
+ZÁVEREČNÝ TEST (minúty 67–90)
+--------------------------------------------------------------------------
+[POKYN] Žiaci píšu test T3 a dotazník D3. Asistent je počas testu vypnutý
+        vo všetkých podmienkach.

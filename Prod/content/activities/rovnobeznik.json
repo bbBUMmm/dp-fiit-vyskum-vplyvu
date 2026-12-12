@@ -1,0 +1,217 @@
+{
+  "pack": "rovnobeznik",
+  "title": "Matematika — obvod a obsah rovnobežníka a kosoštvorca",
+  "subject": "matematika",
+  "note": "Podľa podkladov SPŠ Fajnorka (28. Obvod a obsah rovnobežníka, 29. Obvod a obsah kosoštvorca). Príklady z podkladov, ktoré sú úlohami samostatnej práce, tu zámerne nie sú; čísla v aktivitách sú iné ako v úlohách a testoch.",
+  "activities": [
+    {
+      "id": "RB-POLL-VYSKA",
+      "type": "poll",
+      "phase": "vyklad",
+      "title": "Ktorá úsečka je výška?",
+      "question": "Ktorá úsečka je výška rovnobežníka ABCD na stranu AB?",
+      "options": [
+        "strana AD",
+        "kolmica z bodu D na priamku AB",
+        "uhlopriečka BD",
+        "spojnica stredov strán AB a CD"
+      ],
+      "key": 1,
+      "confidence": true,
+      "explain": "Výška na stranu AB je kolmá vzdialenosť priamok AB a CD, napríklad kolmica z bodu D na priamku AB. Strana AD je šikmá, preto je dlhšia ako výška."
+    },
+    {
+      "id": "RB-ANIM-PRESUN",
+      "type": "animation",
+      "phase": "vyklad",
+      "title": "Z rovnobežníka obdĺžnik",
+      "intro": "Prejdi snímky. Sleduj, čo sa stane s odstrihnutým trojuholníkom a či sa zmení obsah.",
+      "widget": "frames",
+      "params": {
+        "interval": 3600,
+        "frames": [
+          {
+            "title": "Rovnobežník a výška na stranu a",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><polygon points='40,170 220,170 280,60 100,60' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linejoin='round'/><line x1='100' y1='60' x2='100' y2='170' stroke='#15803d' stroke-width='2' stroke-dasharray='6 5'/><polyline points='110,170 110,160 100,160' fill='none' stroke='#15803d' stroke-width='1.5'/><text x='130' y='190' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>a</text><text x='62' y='112' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>b</text><text x='114' y='122' font-size='13' font-weight='700' fill='#15803d' text-anchor='middle'>v<tspan font-size='9' dy='3'>a</tspan></text><text x='32' y='188' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>A</text><text x='222' y='188' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>B</text><text x='288' y='54' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>C</text><text x='96' y='54' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>D</text><text x='100' y='188' font-size='12' font-weight='700' fill='#15803d' text-anchor='middle'>P</text></svg>",
+            "text": "Z vrcholu D spustíme kolmicu na stranu AB. Jej päta je P a jej dĺžka je výška v_a."
+          },
+          {
+            "title": "Odstrihneme trojuholník APD",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><polygon points='100,170 220,170 280,60 100,60' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linejoin='round'/><polygon points='40,170 100,170 100,60' fill='#a15c07' fill-opacity='0.35' stroke='#a15c07' stroke-width='2.5' stroke-linejoin='round'/><text x='130' y='190' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>a</text><text x='114' y='122' font-size='13' font-weight='700' fill='#15803d' text-anchor='middle'>v<tspan font-size='9' dy='3'>a</tspan></text><text x='32' y='188' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>A</text><text x='222' y='188' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>B</text><text x='288' y='54' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>C</text><text x='96' y='54' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>D</text><text x='100' y='188' font-size='12' font-weight='700' fill='#15803d' text-anchor='middle'>P</text></svg>",
+            "text": "Rovnobežník rozstrihneme pozdĺž výšky DP."
+          },
+          {
+            "title": "Presunieme ho na druhú stranu",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><polygon points='40,170 100,170 100,60' fill='none' stroke='currentColor' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='4 5'/><polygon points='100,170 280,170 280,60 100,60' fill='none' stroke='#0e7490' stroke-width='3' stroke-linejoin='round'/><polygon points='220,170 280,170 280,60' fill='#a15c07' fill-opacity='0.35' stroke='#a15c07' stroke-width='2.5' stroke-linejoin='round'/><text x='190' y='190' font-size='13' font-weight='700' fill='#0e7490' text-anchor='middle'>a</text><text x='268' y='122' font-size='13' font-weight='700' fill='#15803d' text-anchor='middle'>v<tspan font-size='9' dy='3'>a</tspan></text><text x='32' y='188' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>A</text><text x='222' y='188' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>B</text><text x='288' y='54' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>C</text><text x='96' y='54' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>D</text><text x='100' y='188' font-size='12' font-weight='700' fill='#15803d' text-anchor='middle'>P</text><text x='282' y='188' font-size='12' font-weight='700' fill='#0e7490' text-anchor='middle'>Q</text></svg>",
+            "text": "Trojuholník APD priložíme k strane BC. Zapadne presne, lebo trojuholníky APD a BQC sú zhodné."
+          },
+          {
+            "title": "Vznikol obdĺžnik PQCD",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><polygon points='100,170 280,170 280,60 100,60' fill='#0e7490' fill-opacity='0.12' stroke='#0e7490' stroke-width='3' stroke-linejoin='round'/><text x='190' y='190' font-size='13' font-weight='700' fill='#0e7490' text-anchor='middle'>a</text><text x='298' y='122' font-size='13' font-weight='700' fill='#15803d' text-anchor='middle'>v<tspan font-size='9' dy='3'>a</tspan></text><text x='190' y='120' font-size='18' font-weight='700' fill='currentColor' text-anchor='middle'>S = a · v<tspan font-size='9' dy='3'>a</tspan></text><text x='100' y='54' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>D</text><text x='288' y='54' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>C</text><text x='100' y='188' font-size='12' font-weight='700' fill='currentColor' text-anchor='middle'>P</text><text x='282' y='188' font-size='12' font-weight='700' fill='currentColor' text-anchor='middle'>Q</text></svg>",
+            "text": "Nič sme nepridali ani neubrali, obsah sa nezmenil. Obdĺžnik má strany a a v_a, preto S = a · v_a."
+          }
+        ]
+      }
+    },
+    {
+      "id": "RB-PRED-OBSAH",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Obsah s výškou",
+      "question": "Rovnobežník má strany 9 cm a 5 cm. Výška na dlhšiu stranu meria 4 cm. Aký je jeho obsah?",
+      "input": {
+        "kind": "number",
+        "tolerance": 0.01,
+        "unit": "cm²"
+      },
+      "answer": 36,
+      "confidence": true,
+      "explain": "S = a · v_a = 9 · 4 = 36 cm². Strana 5 cm je šikmá, do obsahu sa priamo nedostane."
+    },
+    {
+      "id": "RB-ANIM-ROVNAKA",
+      "type": "animation",
+      "phase": "vyklad",
+      "title": "Rovnaký základ, rovnaká výška",
+      "intro": "Prejdi snímky. Všetky útvary majú rovnakú stranu a a ležia medzi tými istými dvoma rovnobežkami.",
+      "widget": "frames",
+      "params": {
+        "interval": 3200,
+        "frames": [
+          {
+            "title": "Obdĺžnik",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><line x1='10' y1='70' x2='310' y2='70' stroke='currentColor' stroke-width='1' stroke-dasharray='3 6'/><line x1='10' y1='170' x2='310' y2='170' stroke='currentColor' stroke-width='1' stroke-dasharray='3 6'/><polygon points='70,170 170,170 170,70 70,70' fill='#0e7490' fill-opacity='0.15' stroke='#0e7490' stroke-width='2.5' stroke-linejoin='round'/><text x='120' y='190' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>a</text><text x='84' y='125' font-size='13' font-weight='700' fill='#15803d' text-anchor='middle'>v<tspan font-size='9' dy='3'>a</tspan></text><text x='160' y='28' font-size='13' fill='currentColor' text-anchor='middle'>výška = bočná strana</text></svg>",
+            "text": "Pri obdĺžniku je bočná strana zároveň výškou."
+          },
+          {
+            "title": "Naklonený rovnobežník",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><line x1='10' y1='70' x2='310' y2='70' stroke='currentColor' stroke-width='1' stroke-dasharray='3 6'/><line x1='10' y1='170' x2='310' y2='170' stroke='currentColor' stroke-width='1' stroke-dasharray='3 6'/><polygon points='70,170 170,170 230,70 130,70' fill='#0e7490' fill-opacity='0.15' stroke='#0e7490' stroke-width='2.5' stroke-linejoin='round'/><line x1='130' y1='70' x2='130' y2='170' stroke='#15803d' stroke-width='2' stroke-dasharray='6 5'/><text x='120' y='190' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>a</text><text x='144' y='125' font-size='13' font-weight='700' fill='#15803d' text-anchor='middle'>v<tspan font-size='9' dy='3'>a</tspan></text><text x='160' y='28' font-size='13' fill='currentColor' text-anchor='middle'>bočná strana je dlhšia ako výška</text></svg>",
+            "text": "Hornú stranu posunieme. Bočná strana sa predĺži, výška zostáva rovnaká."
+          },
+          {
+            "title": "Ešte viac naklonený",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><line x1='10' y1='70' x2='310' y2='70' stroke='currentColor' stroke-width='1' stroke-dasharray='3 6'/><line x1='10' y1='170' x2='310' y2='170' stroke='currentColor' stroke-width='1' stroke-dasharray='3 6'/><polygon points='70,170 170,170 290,70 190,70' fill='#0e7490' fill-opacity='0.15' stroke='#0e7490' stroke-width='2.5' stroke-linejoin='round'/><line x1='190' y1='70' x2='190' y2='170' stroke='#15803d' stroke-width='2' stroke-dasharray='6 5'/><text x='120' y='190' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>a</text><text x='204' y='125' font-size='13' font-weight='700' fill='#15803d' text-anchor='middle'>v<tspan font-size='9' dy='3'>a</tspan></text><text x='160' y='28' font-size='13' fill='currentColor' text-anchor='middle'>bočná strana je ešte dlhšia</text></svg>",
+            "text": "Bočná strana je ešte dlhšia, výška sa stále nezmenila."
+          },
+          {
+            "title": "Obsah je vo všetkých prípadoch rovnaký",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><line x1='10' y1='70' x2='310' y2='70' stroke='currentColor' stroke-width='1' stroke-dasharray='3 6'/><line x1='10' y1='170' x2='310' y2='170' stroke='currentColor' stroke-width='1' stroke-dasharray='3 6'/><polygon points='70,170 170,170 120,70 20,70' fill='#0e7490' fill-opacity='0.15' stroke='#0e7490' stroke-width='2.5' stroke-linejoin='round'/><line x1='20' y1='70' x2='20' y2='170' stroke='#15803d' stroke-width='2' stroke-dasharray='6 5'/><text x='120' y='190' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>a</text><text x='6' y='125' font-size='13' font-weight='700' fill='#15803d' text-anchor='middle'>v<tspan font-size='9' dy='3'>a</tspan></text><text x='160' y='28' font-size='13' fill='currentColor' text-anchor='middle'>S = a · v<tspan font-size='9' dy='3'>a</tspan></text></svg>",
+            "text": "Rovnaká strana a a rovnaká výška na ňu znamenajú rovnaký obsah, nech je rovnobežník naklonený akokoľvek."
+          }
+        ]
+      }
+    },
+    {
+      "id": "RB-PRED-SINUS",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Obsah zo strán a uhla",
+      "question": "Rovnobežník má strany a = 17 cm, b = 6 cm a uhol medzi nimi α = 30° (sin 30° = 0,5). Aký má obsah?",
+      "input": {
+        "kind": "number",
+        "tolerance": 0.01,
+        "unit": "cm²"
+      },
+      "answer": 51,
+      "confidence": true,
+      "explain": "Výška: v_a = b · sin α = 6 · 0,5 = 3 cm. Obsah: S = a · v_a = 17 · 3 = 51 cm², teda S = a · b · sin α."
+    },
+    {
+      "id": "RB-ANIM-KOSOSTVOREC",
+      "type": "animation",
+      "phase": "vyklad",
+      "title": "Kosoštvorec je polovica obdĺžnika",
+      "intro": "Prejdi snímky. Sleduj trojuholníky vo vnútri kosoštvorca a mimo neho.",
+      "widget": "frames",
+      "params": {
+        "interval": 3600,
+        "frames": [
+          {
+            "title": "Uhlopriečky kosoštvorca",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><polygon points='160,30 270,105 160,180 50,105' fill='none' stroke='#b42318' stroke-width='2.5' stroke-linejoin='round'/><line x1='50' y1='105' x2='270' y2='105' stroke='currentColor' stroke-width='1.5'/><line x1='160' y1='30' x2='160' y2='180' stroke='currentColor' stroke-width='1.5'/><polyline points='169,105 169,96 160,96' fill='none' stroke='currentColor' stroke-width='1.5'/><text x='222' y='99' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>u<tspan font-size='9' dy='3'>1</tspan></text><text x='172' y='62' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>u<tspan font-size='9' dy='3'>2</tspan></text><text x='150' y='120' font-size='12' font-weight='700' fill='currentColor' text-anchor='middle'>S</text></svg>",
+            "text": "Uhlopriečky kosoštvorca sa rozpoľujú a sú na seba kolmé."
+          },
+          {
+            "title": "Obdĺžnik okolo kosoštvorca",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><polygon points='50,30 270,30 270,180 50,180' fill='none' stroke='#0e7490' stroke-width='2' stroke-linejoin='round' stroke-dasharray='6 5'/><polygon points='160,30 270,105 160,180 50,105' fill='none' stroke='#b42318' stroke-width='2.5' stroke-linejoin='round'/><line x1='50' y1='105' x2='270' y2='105' stroke='currentColor' stroke-width='1.5'/><line x1='160' y1='30' x2='160' y2='180' stroke='currentColor' stroke-width='1.5'/><polyline points='169,105 169,96 160,96' fill='none' stroke='currentColor' stroke-width='1.5'/><text x='222' y='99' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>u<tspan font-size='9' dy='3'>1</tspan></text><text x='172' y='62' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>u<tspan font-size='9' dy='3'>2</tspan></text><text x='160' y='198' font-size='12' font-weight='700' fill='#0e7490' text-anchor='middle'>obdĺžnik u<tspan font-size='9' dy='3'>1</tspan> × u<tspan font-size='9' dy='3'>2</tspan></text></svg>",
+            "text": "Vrcholmi kosoštvorca vedieme rovnobežky s uhlopriečkami. Vznikne obdĺžnik so stranami u₁ a u₂."
+          },
+          {
+            "title": "Ku každému trojuholníku jeho dvojča",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><polygon points='50,30 160,30 50,105' fill='#a15c07' fill-opacity='0.35' stroke='#a15c07' stroke-width='1' stroke-linejoin='round'/><polygon points='160,30 270,30 270,105' fill='#a15c07' fill-opacity='0.35' stroke='#a15c07' stroke-width='1' stroke-linejoin='round'/><polygon points='270,105 270,180 160,180' fill='#a15c07' fill-opacity='0.35' stroke='#a15c07' stroke-width='1' stroke-linejoin='round'/><polygon points='50,105 160,180 50,180' fill='#a15c07' fill-opacity='0.35' stroke='#a15c07' stroke-width='1' stroke-linejoin='round'/><polygon points='160,30 160,105 50,105' fill='#b42318' fill-opacity='0.25' stroke='#b42318' stroke-width='1' stroke-linejoin='round'/><polygon points='160,30 270,105 160,105' fill='#b42318' fill-opacity='0.25' stroke='#b42318' stroke-width='1' stroke-linejoin='round'/><polygon points='160,105 270,105 160,180' fill='#b42318' fill-opacity='0.25' stroke='#b42318' stroke-width='1' stroke-linejoin='round'/><polygon points='50,105 160,105 160,180' fill='#b42318' fill-opacity='0.25' stroke='#b42318' stroke-width='1' stroke-linejoin='round'/><polygon points='50,30 270,30 270,180 50,180' fill='none' stroke='#0e7490' stroke-width='2' stroke-linejoin='round'/><polygon points='160,30 270,105 160,180 50,105' fill='none' stroke='#b42318' stroke-width='2.5' stroke-linejoin='round'/></svg>",
+            "text": "Obdĺžnik sa rozpadne na osem zhodných pravouhlých trojuholníkov. Štyri sú v kosoštvorci, štyri mimo neho."
+          },
+          {
+            "title": "Kosoštvorec je polovica obdĺžnika",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'><polygon points='50,30 270,30 270,180 50,180' fill='none' stroke='#0e7490' stroke-width='1.5' stroke-linejoin='round' stroke-dasharray='6 5'/><polygon points='160,30 270,105 160,180 50,105' fill='none' stroke='#b42318' stroke-width='2.5' stroke-linejoin='round'/><line x1='50' y1='105' x2='270' y2='105' stroke='currentColor' stroke-width='1.5'/><line x1='160' y1='30' x2='160' y2='180' stroke='currentColor' stroke-width='1.5'/><polyline points='169,105 169,96 160,96' fill='none' stroke='currentColor' stroke-width='1.5'/><text x='222' y='99' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>u<tspan font-size='9' dy='3'>1</tspan></text><text x='172' y='62' font-size='13' font-weight='700' fill='currentColor' text-anchor='middle'>u<tspan font-size='9' dy='3'>2</tspan></text><text x='160' y='202' font-size='16' font-weight='700' fill='currentColor' text-anchor='middle'>S = u<tspan font-size='9' dy='3'>1</tspan> · u<tspan font-size='9' dy='3'>2</tspan> / 2</text></svg>",
+            "text": "Obsah kosoštvorca je polovica obsahu obdĺžnika: S = u₁ · u₂ / 2."
+          }
+        ]
+      }
+    },
+    {
+      "id": "RB-POLL-KOSOSTVOREC",
+      "type": "poll",
+      "phase": "vyklad",
+      "title": "Kosoštvorec a štvorec",
+      "question": "Kosoštvorec má stranu a. Kedy sa jeho obsah rovná a · a?",
+      "options": [
+        "vždy, lebo má všetky strany rovnako dlhé",
+        "len keď je to štvorec, teda keď má pravé uhly",
+        "len keď má ostrý uhol 45°",
+        "nikdy"
+      ],
+      "key": 1,
+      "confidence": true,
+      "explain": "Obsah kosoštvorca je a · v_a a výška je kratšia ako strana, ak uhly nie sú pravé. Len pri štvorci sa výška rovná strane."
+    },
+    {
+      "id": "RB-PRED-KOSOSTVOREC",
+      "type": "predict",
+      "phase": "vyklad",
+      "title": "Kosoštvorec z uhlopriečok",
+      "question": "Kosoštvorec má uhlopriečky 22 cm a 6 cm. Aký má obsah?",
+      "input": {
+        "kind": "number",
+        "tolerance": 0.01,
+        "unit": "cm²"
+      },
+      "answer": 66,
+      "confidence": true,
+      "explain": "Uhlopriečky kosoštvorca sú na seba kolmé, preto S = u₁ · u₂ / 2 = 22 · 6 / 2 = 66 cm²."
+    },
+    {
+      "id": "RB-ORDER-POSTUP",
+      "type": "order",
+      "phase": "zhrnutie",
+      "title": "Postup riešenia",
+      "question": "Rovnobežník má strany 11 cm a 5 cm, ktoré zvierajú uhol 40° (sin 40° ≈ 0,643). Hľadáme jeho obsah. Zoraď kroky riešenia.",
+      "items": [
+        "načrtnem rovnobežník a vyznačím dané strany a uhol",
+        "spustím výšku na dlhšiu stranu a vyznačím pravouhlý trojuholník",
+        "výšku vypočítam zo sínusu: 5 · 0,643 = 3,215 cm",
+        "obsah je strana krát výška: 11 · 3,215 ≈ 35,4 cm²",
+        "skontrolujem jednotku cm² a či je obsah menší ako 11 · 5"
+      ]
+    },
+    {
+      "id": "RB-PRED-ZMENA",
+      "type": "predict",
+      "phase": "zhrnutie",
+      "title": "Väčšia strana, menšia výška",
+      "question": "Stranu a rovnobežníka zväčšíme o 25 % a výšku v_a na ňu zmenšíme o 20 %. Ako sa zmení obsah?",
+      "input": {
+        "kind": "choice",
+        "options": [
+          "zväčší sa o 5 %",
+          "zmenší sa o 5 %",
+          "nezmení sa",
+          "zväčší sa o 45 %"
+        ]
+      },
+      "answer": 2,
+      "confidence": true,
+      "explain": "Nový obsah je 1,25 · 0,8 = 1-násobok pôvodného, teda sa nezmení. Percentá sa nesčítavajú, násobia sa koeficienty."
+    }
+  ]
+}

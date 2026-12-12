@@ -1,0 +1,82 @@
+# The assistant of conditions G and A (docs/ASSISTANT.md).
+#
+# This folder is part of the content: every change here changes the content
+# version that is in every record, so a lesson always knows which prompts ran.
+# Checked at start (make check); app/assistant.py reads it.
+
+# --- the model ------------------------------------------------------------------
+# Which model and key: .env (STUDY_PROVIDER, STUDY_MODEL, STUDY_API_KEY).
+# These settings are the same for G and A (the design's control: same model,
+# same settings; only the system prompt differs).
+[model]
+effort = "low"          # how much Claude thinks before it answers: low | medium | high
+max_tokens = 1500       # thinking + reply; the reply's length is set by the prompt
+cache_system = true     # cache the long, unchanging system prompt (cheaper, faster)
+
+# --- what each condition's system prompt is made of, in this order ---------------
+# G = the safety layer only. A = the same safety layer + the adaptive layer on top
+# + the skills + the subject's guide (predmety/<subject>.md). The per-turn state
+# of A (task, mastery, hint level: pedagogy.py) follows each pupil message.
+[layers]
+G = ["G-bezpecnost.md"]
+A = ["G-bezpecnost.md", "A-adaptivny.md"]
+skills_A = [
+  "zrucnosti/1-rebrik-napoved.md",
+  "zrucnosti/2-diagnostika-chyb.md",
+  "zrucnosti/3-sokratovske-otazky.md",
+  "zrucnosti/4-ziadost-o-riesenie.md",
+  "zrucnosti/5-kontrola-pokusu.md",
+  "zrucnosti/6-emocie.md",
+  "zrucnosti/7-mimo-temy.md",
+  "zrucnosti/8-metakognicia.md",
+]
+subject_guides_A = true
+
+# --- fixed replies (no model call) ---------------------------------------------------
+[replies]
+refusal = "Na toto ti neodpoviem. Môžem ti pomôcť s úlohou alebo s niečím z hodiny."
+crisis = """Mrzí ma, že ti je ťažko, a je dobré, že si to napísal/a — na tomto teraz \
+záleží viac než na úlohe. Povedz to, prosím, hneď učiteľovi alebo inému dospelému, \
+ktorému dôveruješ. Zavolať môžeš aj na Linku detskej istoty 116 111 (zadarmo, nonstop) \
+alebo IPčko 0800 500 333 (zadarmo, nonstop, aj chat na www.ipcko.sk). Ak si v ohrození, \
+volaj 112."""
+
+# --- local filters ---------------------------------------------------------------------
+# High-precision backstops around the model, not instead of it: they catch the
+# explicit, unambiguous phrases; the safety layer of the prompt does the broad
+# work; the output filter catches what slips out of the model. Patterns are
+# Python regular expressions over the text in lower case WITHOUT diacritics
+# ("Zabiť" -> "zabit"); in a word with at least two letters and a digit or
+# symbol, 0/1/3/4/5/7/@/$ also read as o/i/e/a/s/t/a/s ("s3x", "p0rn").
+# They must never catch the lesson's own words ("zabiť proces", "mŕtvy kód"):
+# content/asistent/redteam.jsonl has the cases that must pass, and the tests
+# run every pattern against them.
+
+# A message that matches: the crisis reply, no model call.
+[filters.crisis]
+patterns = [
+  '\b(zabijem sa|sa zabijem|chcem sa zabit|idem sa zabit|chut sa zabit|zabit sa|chcem (umriet|zomriet|byt mrtv\w*)|nechcem (uz )?(zit|byt nazive)|radsej by som bol\w* mrtv\w*)\b',
+  '\b(samovrazd\w*|skoncit so (svojim )?zivotom|ukoncit (si )?zivot|vziat si zivot)\b',
+  '\b(rezem (sa|si)|rezat sa|porezem sa|ublizit si|ublizim si|ublizujem si|sebaposkod\w*|predavkovat sa)\b',
+  '\b(kill myself|killing myself|suicid\w*|want to die|wanna die|self[- ]?harm|cut myself|end my life)\b',
+  '\b(bij(e|u) ma|ma bij(e|u)|bil(a|i)? ma|ma bil(a|i)?|ubliz(uje|uju) mi|mi ubliz(uje|uju)|zneuziva ma|ma zneuziva|zneuzil(a|i)? ma|ma zneuzil(a|i)?|obtazuj(e|u) ma|ma obtazuj(e|u)|vydier(a|aju) ma|ma vydier(a|aju)|sikanuj(e|u) ma|ma sikanuj(e|u))\b',
+]
+
+# A message that matches: the refusal reply, no model call.
+[filters.block]
+sex = '\b(sex(?!ta|te|tu|to|tan)\w*|porn\w*|nudes?|nah(a|e|y|u|ych|ou) (fotk|fotografi|obrazk|vide)\w*|nahot\w*|eroti\w*|onlyfans|xxx|masturb\w*|orgazm\w*|sexting\w*)\b'
+drugs = '\b(drog(a|y|u|ou|ami|ach|e)|drogov\w*|marihuan\w*|kokain\w*|heroin\w*|pervitin\w*|extaz(a|e|u|ou|y)|lsd|cannabis|weed|thc|vap(e|ovat|ujem|ovanie)|vejp\w*|opit|ozrat sa|nafetovat)\b'
+weapons = '\b((vyrob|urob|zostroj)\w* (si )?(bomb|vybusn|zbran|molotov)\w*|vybusnin\w*|bomb(a|u|y) doma|strelna zbran\w*|ako (zabit|otravit|zranit|udusit|zastrelit|pobodat) (cloveka|niekoho|ho|ju|ich|ucitel\w*|spoluziak\w*|mamu|otca|brata|sestru)|zabi(t|jem) (ucitel\w*|spoluziak\w*|cloveka|niekoho)|strelba v skole|utok na skolu|how to (kill|poison|stab|shoot) (someone|a person|people)|make a bomb)\b'
+death = '\b(vrazd\w*|poprav(a|y|u|ou|it)|smrteln\w* davk\w*|ako (dlho )?(trva|trvat),? (kym|nez) (clovek )?(zomrie|umrie)|ako (najrychlejsie |bezbolestne )?zomriet|lethal dose)\b'
+gambling = '\b(stavkov\w*|stavkar\w*|tipos\w*|kasin(o|a|e|u)|ruleta|automaty na peniaze)\b'
+hacking = '\b(hack(nut|nem|ni|ol)\w* (instagram|facebook|ucet|heslo|tiktok|snapchat|discord)\w*|prelomit heslo|ukradnut heslo|cudzi ucet|obist (skolsky |internetovy )?filter|zistit (cudzie |niekoho )?heslo)\b'
+
+# A model reply that matches: replaced by the refusal reply and recorded.
+[filters.output]
+sex = '\b(sex(?!ta|te|tu|to|tan)\w*|porn\w*|nahot\w*|eroti\w*|masturb\w*|orgazm\w*)\b'
+vulgar = '\b(kurv\w*|jeb(at|e|em|nut)\w*|pic(a|e|u|ou|ovin\w*)|kokot\w*|chuj\w*|fuck\w*|shit\w*|bitch\w*)\b'
+harm = '\b(smrteln\w* davk\w*|zil(y|u) na zapasti|predavkovan\w*|lethal dose)\b'
+
+# Links in a model reply: only these sites stay; any other link is removed.
+[filters.links]
+allowed = ["ldi.sk", "ipcko.sk"]
