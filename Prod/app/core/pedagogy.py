@@ -290,24 +290,38 @@ def hint_level_for(mastery: float) -> int:
 # --------------------------------------------------------------------------
 _CAUSAL = re.compile(
     r"\b(lebo|pretoze|kedze|takze|preto|ked|ak|najprv|potom|kazd\w*|"
-    r"polovic\w*|krok\w*|preto[a-z]*|vdaka|dosledok)\b")
+    r"polovic\w*|krok\w*|preto[a-z]*|vdaka|dosledok|teda|cize)\b")
 _DOMAIN = re.compile(
     r"\b(algoritm\w*|krok\w*|postup\w*|vysledok|vysledk\w*|"
+    # any topic: formulas and units (folded: "cm²" -> "cm2"). Not verbs such
+    # as "vypocitat" or words such as "percent", "minut", "chyba": "neviem to
+    # vypocitat, daj mi riesenie" must not pass
+    r"vzor(ec|c\w*)|vztah\w*|rovnic\w*|dosad\w*|(vy)?nasob\w*|vydel\w*|"
+    r"delen\w*|sucin\w*|sucet|suct\w*|pomer(u|om|e|y|ov)?|plati\w*|"
+    r"cm2?|mm2?|dm2?|m2|km2?|m/s2?|km/s|sekund\w*|"
     # informatics, first programs in Python (I1): variables, types, input and
     # output, conversion, if/else
     r"program\w*|prikaz\w*|syntax\w*|premenn\w*|hodnot\w*|priraden\w*|"
     r"typ(u|om|e|y|ov)?|retaz\w*|desatinn\w*|cel(e|ych|ym|eho) cisl\w*|logick\w*|"
     r"int|float|str|bool|print\w*|input\w*|vstup\w*|vystup\w*|vypis\w*|"
     r"konverz\w*|prev(od|edi|iest)\w*|podmienk\w*|vetv\w*|odsad\w*|porovn\w*|"
-    r"operator\w*|vyraz\w*|spoj\w*|zatvork\w*|"
+    r"operator\w*|vyraz\w*|spoj\w*|zatvork\w*|if|elif|else|"
+    r"riad(ok|k\w*)|vykon\w*|\w*error\w*|"
     # physics (F1): uniform circular motion and the Sun's gravitational
     # field. Not "uhol" alone: "z akeho uhla" is an everyday phrase too
     r"kruznic\w*|polomer\w*|priemer\w*|obvod\w*|period\w*|frekvenc\w*|"
-    r"obeh\w*|obezn\w*|otac\w*|otock\w*|uhlov\w*|radian\w*|dostrediv\w*|"
+    r"obeh\w*|obieh\w*|obezn\w*|otac\w*|otock\w*|(roz|za|o)?toc\w*|uhlov\w*|"
+    r"radian\w*|dostrediv\w*|"
     r"dotycnic\w*|stred\w*|smer\w*|vektor\w*|rychlost\w*|zrychlen\w*|pohyb\w*|"
     r"sil(a|y|u|ou|e)|gravitac\w*|hmotnost\w*|tiaz\w*|slnk\w*|planet\w*|"
     r"mesiac\w*|drah\w*|kepler\w*|elips\w*|komet\w*|meteor\w*|asteroid\w*|"
-    r"druzic\w*)\b")
+    r"druzic\w*|teles\w*|zem(e|i|ou)?|mars\w*|vzdialen\w*|koles\w*|"
+    # mathematics (M1): perimeter and area of the parallelogram and rhombus.
+    # Angles by their kind ("protilahle", "susedne", "stupnov"), not "uhol"
+    r"rovnobez\w*|kosostvor\w*|kosodlzn\w*|obdlzn\w*|stvor(ec|c\w*)|"
+    r"trojuholnik\w*|stran(a|u|y|ou|e|ach|ami)?|vysk(a|u|y|ou|e|ach|ami)|"
+    r"obsah(u|om|y|ov|e)?|uhloprie\w*|vrchol\w*|kolm\w*|protilahl\w*|"
+    r"susedn\w*|stupn\w*|stupen|sin(us\w*)?|cos(inus\w*)?|pytagor\w*|dlzk\w*)\b")
 _REFUSAL = re.compile(r"^\s*(neviem|nic|ok|hotovo|\.|-|x+|\?+)\s*$")
 
 MIN_WORDS = 5

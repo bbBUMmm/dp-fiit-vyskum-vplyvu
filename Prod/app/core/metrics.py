@@ -143,7 +143,7 @@ def pupil_metrics(evs: list[dict]) -> dict:
         m[f"n_{lv}"] = idx["counts"][lv]
     m["prompt_chars_median"] = _median([e.get("promptChars") for e in pr])
 
-    # --- the assistant's side (features only; the text is never stored)
+    # --- the assistant's side (its features; the text, `replyText`, is for reading only)
     rep = get(ev.ASSISTANT_REPLY)
     feats = [e.get("replyFeatures") or {} for e in rep]
     m["n_replies"] = len(rep)

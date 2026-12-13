@@ -44,7 +44,7 @@ from pathlib import Path
 HEX16 = re.compile(r"^[0-9a-f]{16}$")
 RAW_CODE = re.compile(r"\b[A-Z0-9]{2}-[A-Z0-9]{5}-[A-Z0-9]\b")
 LESSON_KINDS = {
-    "task_shown", "first_keystroke", "attempt", "prompt", "assistant_reply",
+    "task_shown", "first_keystroke", "attempt", "prompt", "prompt_unanswered", "assistant_reply",
     "guard_violation", "self_explanation", "solution_unlocked", "adaptive_decision",
     "task_completed", "provider_error", "login", "logout", "task_skipped", "first_idea",
     "copy", "paste", "interaction", "solution_requested", "phase", "activity_defined",
@@ -215,7 +215,9 @@ def check_lesson(path: Path, rep: Report) -> dict:
                             "fungoval asistent?")
     rep.notes.append(f"{path.name}: podmienka {cond}; žiaci: {len(pupils)}; "
                      f"vyriešené úlohy: {kinds['task_completed']}; otázky asistentovi: "
-                     f"{kinds['prompt']}; odpovede v aktivitách: {kinds['activity_response']}")
+                     f"{kinds['prompt']}; otázky, ktoré asistent nedostal: "
+                     f"{kinds['prompt_unanswered']}; odpovede v aktivitách: "
+                     f"{kinds['activity_response']}")
     return dict(pupils=pupils, condition=cond)
 
 

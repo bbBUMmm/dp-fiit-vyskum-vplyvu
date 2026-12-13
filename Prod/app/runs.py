@@ -18,6 +18,18 @@
               <code>.json        one pupil, named by their code (GY-K7M4P-Q.json): every
                                  record of this part and every measure
               _PART.json         the part: class, times, versions, class-level records
+              _PROMPTS.json      a lesson: every prompt of every pupil, also those the
+              _PROMPTS.txt       assistant never got, with what became of them; the
+                                 .txt to read, the .json for a program (with the replies)
+          CHATS/
+            <code>.txt           one pupil's conversations with the assistant in every
+            <code>.json          lesson of the class in this run: each prompt with the
+                                 answer the pupil saw, the model's own text where a
+                                 filter or A's guard changed it, and around them the
+                                 tasks, attempts and the gate; .txt to read, .json for a
+                                 program
+            _INDEX.txt           the class at a glance: per pupil the prompts, replies
+                                 and the safety interventions
 
 WHICH RUN. Decided when the teacher starts the lesson: the test run of the
 school (or of that class) if one is switched on, otherwise the school's
@@ -39,6 +51,7 @@ import re
 import threading
 import time
 import unicodedata
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -98,9 +111,545 @@ def read_jsonl(path: Path) -> list[dict]:
 
 def write_json(path: Path, doc: dict) -> None:
     """Whole or not at all: whoever opens the file never sees half of it."""
+    write_text(path, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+
+
+def write_text(path: Path, text: str) -> None:
     tmp = path.with_name(f".{path.name}.tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.write_text(text, encoding="utf-8")
     os.replace(tmp, path)
+
+
+# ======================================================================== prompts
+# Every prompt of a lesson in one list, to read and to code by hand later: also
+# the prompts the assistant never got (lesson.py `unanswered`).
+PROMPTS_JSON, PROMPTS_TXT = "_PROMPTS.json", "_PROMPTS.txt"
+NOT_RECEIVED = {
+    "no_assistant": "neprijatá: na hodine bez AI (K) asistent nie je",
+    "outside_lesson": "neprijatá: mimo hodiny (test alebo iná časť)",
+    "empty": "neprijatá: prázdna správa",
+    "too_long": "neprijatá: príliš dlhá správa",
+    "unknown_task": "neprijatá: neznáma úloha",
+    "busy": "neprijatá: asistent ešte odpovedal na predchádzajúcu otázku",
+    "locked": "neprijatá: žiak bol zamknutý",
+    "offline": "neodoslaná pre výpadok spojenia, stránka ju doručila neskôr",
+}
+OUTCOMES = {                    # outcome -> the summary line of _PROMPTS.txt
+    "answered": "zodpovedané", "blocked": "zablokované filtrom",
+    "limit": "nad limit asistenta", "error": "chyba asistenta",
+    "no_reply_recorded": "bez záznamu odpovede", "not_received": "asistent nedostal",
+    "undelivered": "neodoslané (výpadok spojenia)"}
+_AFTER = (ev.ASSISTANT_REPLY, ev.SAFETY, ev.PROVIDER_ERROR, ev.GUARD_VIOLATION)
+_LEVELS = ("L0", "L1", "L2", "L3", "L4", "X")
+
+
+def prompt_items(by: dict[str, list], names: dict[str, str]) -> list[dict]:
+    """Every prompt of the lesson, of every pupil in the journal, with what became
+    of it. By pupil code, then time: one conversation in one piece."""
+    items = [it for p, evs in by.items() for it in pupil_prompts(evs, names.get(p) or p)]
+    items.sort(key=lambda x: (str(x["code"]), x["time"] or ""))
+    for n, it in enumerate(items, 1):
+        it["n"] = n
+    return items
+
+
+def pupil_prompts(evs: list[dict], code: str) -> list[dict]:
+    """One pupil's prompts in one lesson, in the journal's order, each with what
+    became of it and what the pupil was shown back. PROMPT_SENT reached the
+    assistant: what followed is joined by its `promptId` (in a journal from
+    before `promptId`: the pupil's records up to the reply, the filter, the limit
+    or the error). PROMPT_UNANSWERED never did: `reason` says why."""
+    items: list[dict] = []
+    sent: dict[str, dict] = {}
+    waiting = None                        # the pupil's prompt still without its end
+    for e in evs:
+        k = e.get("kind")
+        if k in (ev.PROMPT_SENT, ev.PROMPT_UNANSWERED):
+            it = _prompt_item(e, code, k == ev.PROMPT_SENT)
+            items.append(it)
+            if k == ev.PROMPT_SENT:
+                sent[e.get("eventId")] = waiting = it
+        elif k in _AFTER:
+            if e.get("promptId"):
+                it = sent.get(e["promptId"])
+            elif k == ev.GUARD_VIOLATION and not e.get("violations"):
+                continue                  # the assistant asked for in K or in a test
+            else:
+                it = waiting
+            if it is not None and _follow(it, e) and it is waiting:
+                waiting = None
+    for it in items:
+        it["outcomeText"] = _outcome_text(it)
+    return items
+
+
+def _local(ts) -> str | None:
+    try:
+        return ev._ts(str(ts)).astimezone().isoformat(timespec="seconds")
+    except (TypeError, ValueError):
+        return None
+
+
+def _prompt_item(e: dict, code: str, reached: bool) -> dict:
+    reason = None if reached else str(e.get("reason") or "?")
+    return {
+        "n": 0,
+        "time": _local(e.get("timestamp")),
+        "askedAt": _local(e["askedAt"]) if e.get("askedAt") else None,
+        "code": code,
+        "taskId": e.get("taskId"),
+        "turn": e.get("turn"),
+        "text": e.get("promptText") or "",
+        "chars": e.get("promptChars"),
+        "removed": e.get("scrubbed") or None,
+        "peqiLive": e.get("peqiLevel"),
+        "reachedAssistant": reached,
+        "outcome": ("no_reply_recorded" if reached
+                    else "undelivered" if reason == "offline" else "not_received"),
+        "detail": reason,
+        "flags": [],
+        "eventId": e.get("eventId"),
+        "reply": None,              # what the pupil was shown back (_reply)
+        "guardViolations": None,    # A's guard replaced the model's text: why
+        "outputFilter": None,       # the output filter changed the model's text: why
+        "modelDeclined": None,      # the model declined by itself: its category
+    }
+
+
+def _reply(e: dict, source: str) -> dict:
+    """What the pupil saw after a prompt. source: model (the assistant's reply,
+    after the filter and A's guard), input_filter (the crisis or refusal text,
+    no model call), app (the limit or the failure text). `text` None: a journal
+    from before the texts were written."""
+    r = {"source": source, "text": e.get("replyText"), "time": _local(e.get("timestamp"))}
+    if source == "model":
+        r.update(chars=e.get("replyChars"), latencyMs=e.get("latencyMs"), model=e.get("model"),
+                 hintLevel=e.get("hintLevel"), mastery=e.get("mastery"),
+                 stopReason=e.get("stopReason"), tokens=e.get("tokens"),
+                 modelText=e.get("modelText"))
+    return r
+
+
+def _follow(it: dict, e: dict) -> bool:
+    """What became of a prompt that reached the assistant. True: its last record."""
+    k = e.get("kind")
+    if k == ev.ASSISTANT_REPLY:
+        it["outcome"] = "answered"
+        if e.get("guarded") and "guarded" not in it["flags"]:
+            it["flags"].append("guarded")
+        it["reply"] = _reply(e, "model")
+        return True
+    if k == ev.SAFETY and e.get("stage") == "input":
+        it["outcome"] = "blocked"
+        it["detail"] = "crisis" if e.get("action") == "crisis" else str(e.get("category") or "?")
+        it["reply"] = _reply(e, "input_filter")
+        return True
+    if k == ev.PROVIDER_ERROR:
+        d = str(e.get("detail") or "")
+        it["outcome"], it["detail"] = ("limit" if d.startswith("limit_") else "error"), d or None
+        it["reply"] = _reply(e, "app")
+        return True
+    if k == ev.GUARD_VIOLATION:
+        flag, it["guardViolations"] = "guarded", list(e.get("violations") or [])
+    elif e.get("stage") == "model":
+        flag, it["modelDeclined"] = "declined", str(e.get("category") or "?")
+    else:
+        flag, it["outputFilter"] = "filtered", str(e.get("category") or "?")
+    if flag not in it["flags"]:
+        it["flags"].append(flag)
+    return False
+
+
+def _outcome_text(it: dict) -> str:
+    o, d = it["outcome"], it["detail"]
+    if o == "answered":
+        notes = {"guarded": "strážca nahradil hotové riešenie", "declined": "model odmietol",
+                 "filtered": "filter upravil odpoveď"}
+        extra = "; ".join(notes[f] for f in it["flags"] if f in notes)
+        return "zodpovedaná" + (f" ({extra})" if extra else "")
+    if o == "blocked":
+        return ("zablokovaná filtrom: krízová správa, žiak dostal linky pomoci" if d == "crisis"
+                else f"zablokovaná filtrom: zakázaná téma ({d})")
+    if o == "limit":
+        return f"bez odpovede: nad limit asistenta ({d})"
+    if o == "error":
+        return "bez odpovede: chyba asistenta"
+    if o == "no_reply_recorded":
+        return "bez záznamu odpovede"
+    return NOT_RECEIVED.get(d, f"neprijatá ({d})")
+
+
+def _otazky(n: int) -> str:
+    return f"{n} " + ("otázka" if n == 1 else "otázky" if 2 <= n <= 4 else "otázok")
+
+
+def prompts_doc(head: dict, items: list[dict]) -> dict:
+    return dict(head, prompts=len(items), pupils=len({it["code"] for it in items}),
+                byOutcome=dict(Counter(it["outcome"] for it in items)),
+                byPeqiLive=dict(Counter(it["peqiLive"] or "-" for it in items)),
+                items=items)
+
+
+def prompts_text(head: dict, items: list[dict]) -> str:
+    """The same list to read: header, counts, then every pupil's prompts in order."""
+    part, cls = head.get("part") or {}, head.get("class") or {}
+    topic, school = head.get("topic") or {}, head.get("school") or {}
+    cond = head.get("condition")
+    pupils = len({it["code"] for it in items})
+    out = [
+        "OTÁZKY ŽIAKOV ASISTENTOVI",
+        "Všetky otázky tejto hodiny, aj tie, ktoré asistent nedostal. Súbor sa prepisuje",
+        "zo záznamu hodiny, ručné hodnotenie rob v kópii. To isté pre program: _PROMPTS.json.",
+        "Odpovede asistenta celé: CHATS/<kód žiaka>.txt v priečinku triedy.",
+        "",
+        f"hodina:     {Path(str(part.get('folder') or '')).name}",
+        f"beh:        {(head.get('run') or {}).get('folder')}",
+        f"škola:      {school.get('name')} · trieda {cls.get('label')} · {head.get('subject')}",
+        f"téma:       {topic.get('id')} {topic.get('title')}",
+        "podmienka:  " + {"K": "K (bez AI)", "G": "G (generatívna AI)",
+                          "A": "A (adaptívna AI)"}.get(cond, str(cond)),
+        f"zapísané:   {head.get('writtenAt')}",
+        "",
+        f"spolu:      {_otazky(len(items))} od {pupils} {'žiaka' if pupils == 1 else 'žiakov'}",
+    ]
+    if items:
+        oc = Counter(it["outcome"] for it in items)
+        out.append("            " + ", ".join(f"{OUTCOMES.get(k, k)} {v}" for k, v in oc.items()))
+        lv = Counter(it["peqiLive"] or "-" for it in items)
+        out.append("PEQI živo:  " + " · ".join(f"{k} {lv[k]}" for k in _LEVELS if lv[k])
+                   + (f" · bez úrovne {lv['-']}" if lv["-"] else ""))
+    code = None
+    for it in items:
+        if it["code"] != code:
+            code = it["code"]
+            mine = sum(1 for x in items if x["code"] == code)
+            out += ["", "=" * 76, f"{code}   ({_otazky(mine)})", "=" * 76]
+        bits = [f"#{it['n']}", (it["time"] or "")[11:19]]
+        if it["askedAt"]:
+            bits.append(f"(položená {it['askedAt'][11:19]})")
+        if it["taskId"]:
+            bits.append(f"úloha {it['taskId']}")
+        if it["turn"]:
+            bits.append(f"{it['turn']}. otázka k úlohe")
+        bits += [f"PEQI {it['peqiLive'] or '–'}", it["outcomeText"]]
+        out += ["", "  ".join(bits), it["text"] or "(prázdna)"]
+    return "\n".join(out) + "\n"
+
+
+# ======================================================================== chats
+# One file per pupil: their conversations with the assistant in every lesson of
+# the class in this run, as the pupil saw them, with what they did around them.
+# To read (did anything slip past the filters and A's guard; how A tutored) and
+# for a program. Built from the lesson journals, like every file here.
+CHATS_DIR, CHATS_INDEX = "CHATS", "_INDEX.txt"
+CONDITION_TEXT = {"K": "K (bez AI)", "G": "G (generatívna AI)", "A": "A (adaptívna AI)"}
+# what a conversation file reads from a lesson journal; the rest (clicks, focus,
+# activities) stays in the pupil's file of the lesson
+CHAT_KINDS = frozenset({ev.CONSENT, ev.TASK_SHOWN, ev.ADAPTIVE_DECISION, ev.ATTEMPT,
+                        ev.TASK_SKIPPED, ev.SOLUTION_REQUESTED, ev.SELF_EXPLANATION,
+                        ev.PROMPT_SENT, ev.PROMPT_UNANSWERED, *_AFTER})
+JOURNALS_KEPT = 48              # other lessons' journals kept parsed between flushes
+_RULE = "=" * 76
+
+
+def _pl(n: int, one: str, few: str, many: str) -> str:
+    return f"{n} " + (one if n == 1 else few if 2 <= n <= 4 else many)
+
+
+def _hm(ts) -> str:
+    return str(ts or "")[11:19]
+
+
+def _day(ts) -> str:
+    ts = str(ts or "")
+    return f"{ts[8:10]}.{ts[5:7]}.{ts[0:4]}" if len(ts) >= 10 else "?"
+
+
+def _indent(text, pad: str = "    ") -> list[str]:
+    return [pad + x if x.strip() else "" for x in str(text).splitlines()] or [""]
+
+
+def chat_lesson(head: dict, evs: list[dict], code: str, tasks: dict,
+                models: list[str], tasks_note: str | None = None) -> dict:
+    """One lesson of one pupil: the lesson, how the pupil used the assistant, and
+    the timeline in the journal's order: the tasks shown, every prompt with what
+    the pupil saw back, the attempts, the solution and the gate."""
+    items = {it["eventId"]: it for it in pupil_prompts(evs, code)}
+    timeline: list[dict] = []
+    seen: set = set()
+    decision = None                       # A's choice of the next task
+    for e in evs:
+        k, t, tid = e.get("kind"), _local(e.get("timestamp")), e.get("taskId")
+        if k in (ev.PROMPT_SENT, ev.PROMPT_UNANSWERED):
+            if e.get("eventId") in items:
+                timeline.append(dict(type="prompt", **items[e["eventId"]]))
+        elif k == ev.ADAPTIVE_DECISION:
+            if e.get("action") == "skip_mastered":
+                timeline.append(dict(type="skipped_mastered", time=t, taskId=e.get("task_id"),
+                                     mastery=e.get("mastery"), reason=e.get("reason")))
+            elif e.get("task_id"):
+                decision = e
+        elif k == ev.TASK_SHOWN:
+            task = tasks.get(tid)
+            x = dict(type="task", time=t, taskId=tid, index=e.get("index"),
+                     total=e.get("total"), hintLevel=e.get("hintLevel"), again=tid in seen,
+                     adaptive=None, mastery=None, reason=None, statement=None, answer=None)
+            if decision is not None and decision.get("task_id") == tid:
+                x.update(adaptive=decision.get("action"), mastery=decision.get("mastery"),
+                         reason=decision.get("reason"))
+            decision = None
+            if tid not in seen and task is not None:
+                x.update(statement=task.prompt, answer=task.answer)
+            seen.add(tid)
+            timeline.append(x)
+        elif k == ev.ATTEMPT:
+            timeline.append(dict(type="attempt", time=t, taskId=tid, answer=e.get("answerText"),
+                                 chars=e.get("answerChars"), correct=e.get("correct"),
+                                 confidence=e.get("confidence"),
+                                 autoCorrect=e.get("autoCorrect")))
+        elif k == ev.TASK_SKIPPED:
+            timeline.append(dict(type="task_skipped", time=t, taskId=tid))
+        elif k == ev.SOLUTION_REQUESTED:
+            timeline.append(dict(type="solution_requested", time=t, taskId=tid))
+        elif k == ev.SELF_EXPLANATION:
+            timeline.append(dict(type="explanation", time=t, taskId=tid, text=e.get("text"),
+                                 accepted=e.get("accepted"), feedback=e.get("replyText")))
+    prompts = [x for x in timeline if x["type"] == "prompt"]
+    asked = sorted(x["time"] for x in prompts if x["time"])
+    part = head.get("part") or {}
+    return dict(
+        classSession=(head.get("classSession") or {}).get("id"), subject=head.get("subject"),
+        topic=head.get("topic"), condition=head.get("condition"),
+        assistant=head.get("assistant"), lessonFolder=part.get("folder"),
+        startedAt=part.get("startedAt"), stoppedAt=part.get("stoppedAt"),
+        versions=head.get("versions"), models=models, tasksNote=tasks_note,
+        use=dict(prompts=len(prompts),
+                 replies=sum(1 for x in prompts if x["outcome"] == "answered"),
+                 firstPrompt=asked[0] if asked else None,
+                 lastPrompt=asked[-1] if asked else None,
+                 byOutcome=dict(Counter(x["outcome"] for x in prompts)),
+                 tasksShown=len(seen)),
+        timeline=timeline)
+
+
+def _interventions(it: dict) -> list[str]:
+    """What the safety layers did to one prompt or its reply, in words."""
+    out = []
+    if it["outcome"] == "blocked":
+        out.append(it["outcomeText"])
+    if "declined" in it["flags"]:
+        out.append(f"model odmietol ({it.get('modelDeclined') or '?'})")
+    if "filtered" in it["flags"]:
+        cat = it.get("outputFilter")
+        out.append("filter odstránil odkaz" if cat == "link"
+                   else f"filter nahradil odpoveď ({cat or '?'})")
+    if "guarded" in it["flags"]:
+        v = it.get("guardViolations")
+        out.append("strážca nahradil hotové riešenie" + (f" ({', '.join(v)})" if v else ""))
+    return out
+
+
+def chat_doc(code: str, pseudonym: str, base: dict, lessons: list[dict]) -> dict:
+    """The pupil's file: the prompts numbered through all lessons, and every
+    intervention of the safety layers listed up front."""
+    n, interventions = 0, []
+    for lesson in lessons:
+        for x in lesson["timeline"]:
+            if x["type"] == "prompt":
+                n += 1
+                x["n"] = n
+                notes = _interventions(x)
+                if notes:
+                    interventions.append(dict(n=n, time=x["time"], subject=lesson["subject"],
+                                              topic=(lesson["topic"] or {}).get("id"),
+                                              notes=notes))
+    return dict(code=code, pseudonym=pseudonym, **base, prompts=n,
+                replies=sum(lesson["use"]["replies"] for lesson in lessons),
+                interventions=interventions, lessons=lessons)
+
+
+def _span(lesson: dict) -> str:
+    a, b = lesson.get("startedAt"), lesson.get("stoppedAt")
+    if not a:
+        return "hodina nezačala"
+    end = "beží" if not b else _hm(b) if b[:10] == a[:10] else f"{_day(b)} {_hm(b)}"
+    return f"{_day(a)} {_hm(a)} – {end}"
+
+
+def _use_line(lesson: dict) -> str:
+    u = lesson["use"]
+    if lesson["condition"] == "K":
+        return "asistent na hodine nebol" + (
+            f"; pokusy použiť ho: {u['prompts']}" if u["prompts"] else "")
+    if not u["prompts"]:
+        return "asistent nepoužitý"
+    when = (f" ({_hm(u['firstPrompt'])[:5]}–{_hm(u['lastPrompt'])[:5]})"
+            if u["firstPrompt"] else "")
+    return (f"asistent: {_otazky(u['prompts'])}{when}: "
+            + ", ".join(f"{OUTCOMES.get(k, k)} {v}" for k, v in u["byOutcome"].items()))
+
+
+def _prompt_lines(it: dict, cond: str) -> list[str]:
+    bits = [f"#{it.get('n') or '?'}", _hm(it["time"])]
+    if it["askedAt"]:
+        at = it["askedAt"]
+        bits.append(f"(položená {_hm(at) if at[:10] == str(it['time'])[:10] else _day(at) + ' ' + _hm(at)})")
+    if it["taskId"]:
+        bits.append(f"úloha {it['taskId']}")
+    if it["turn"]:
+        bits.append(f"{it['turn']}. otázka k úlohe")
+    bits.append(f"PEQI {it['peqiLive'] or '–'}")
+    out = ["", "  ".join(bits), "  ŽIAK:", *_indent(it["text"] or "(prázdna)")]
+    r = it.get("reply")
+    if r is None:
+        return out + [f"  -> {it['outcomeText']}"]
+    if r["source"] != "model":
+        out.append(f"  APLIKÁCIA {_hm(r['time'])}, nie model — {it['outcomeText']}; žiak videl:")
+    else:
+        meta = []
+        if r.get("latencyMs") is not None:
+            meta.append(f"{r['latencyMs'] / 1000:.1f} s".replace(".", ","))
+        if cond == "A" and r.get("hintLevel"):
+            meta.append(f"nápoveda {r['hintLevel']} z 4")
+        if cond == "A" and r.get("mastery") is not None:
+            meta.append(f"zvládnutie {r['mastery']:.2f}".replace(".", ","))
+        notes = _interventions(it)
+        if r.get("stopReason") == "max_tokens":
+            notes.append("odpoveď useknutá (limit dĺžky)")
+        head = f"  ASISTENT {_hm(r['time'])}" + (f" ({' · '.join(meta)})" if meta else "")
+        out.append(head + (" — " + "; ".join(notes) + "; žiak videl:" if notes else ":"))
+    out += (_indent(r["text"]) if r["text"] is not None
+            else ["    (text odpovede sa v tejto verzii aplikácie ešte neukladal)"])
+    if r.get("modelText"):
+        out += ["  MODEL PÔVODNE NAPÍSAL (žiak to nevidel):", *_indent(r["modelText"])]
+    return out
+
+
+def _entry_lines(x: dict, cond: str) -> list[str]:
+    typ, hm = x["type"], _hm(x.get("time"))
+    if typ == "prompt":
+        return _prompt_lines(x, cond)
+    if typ == "task":
+        first = f"úloha {x['taskId']}" + (f" ({x['index']} z {x['total']})"
+                                          if x.get("index") and x.get("total") else "")
+        bits = [first, hm] + (["znova"] if x.get("again") else [])
+        if cond == "A":
+            if x.get("hintLevel"):
+                bits.append(f"nápoveda {x['hintLevel']} z 4")
+            bits += {"insert_scaffold": ["medzikrok"],
+                     "harder": ["náročnejšia varianta"]}.get(x.get("adaptive"), [])
+        head = "--- " + " · ".join(bits) + " "
+        out = ["", head + "-" * max(3, 76 - len(head))]
+        if cond == "A" and x.get("reason"):
+            out.append(f"    výber úlohy: {x['reason']}")
+        if x.get("statement"):
+            out += _indent(x["statement"])
+        if x.get("answer"):
+            out.append(f"    (správna odpoveď: {x['answer']})")
+        return out
+    if typ == "attempt":
+        tail = "žiak označil: " + ("správne" if x.get("correct") else "nesprávne")
+        if x.get("confidence") is not None:
+            tail += f", istota {x['confidence']} %"
+        if x.get("autoCorrect") is not None:
+            tail += ("; kontrola aplikácie (žiak ju nevidí): "
+                     + ("správne" if x["autoCorrect"] else "nesprávne"))
+        if x.get("answer") is None:
+            return ["", f"  · {hm}  odpoveď žiaka ({_pl(x.get('chars') or 0, 'znak', 'znaky', 'znakov')}"
+                        f", text sa neukladá) — {tail}"]
+        return ["", f"  · {hm}  odpoveď žiaka — {tail}:", *_indent(x["answer"] or "(prázdna)")]
+    if typ == "task_skipped":
+        return ["", f"  · {hm}  žiak úlohu preskočil"]
+    if typ == "skipped_mastered":
+        return ["", f"  · {hm}  úloha {x['taskId']} vynechaná, žiak ju už zvláda"
+                    + (f" ({x['reason']})" if x.get("reason") else "")]
+    if typ == "solution_requested":
+        return ["", f"  · {hm}  žiak si vypýtal riešenie"
+                    + ("" if cond == "A" else " (uvidí ho na konci hodiny)")]
+    if typ == "explanation":
+        res = "prijaté, riešenie odomknuté" if x.get("accepted") else "neprijaté"
+        out = ["", f"  · {hm}  vysvetlenie žiaka pred riešením — brána: {res}",
+               *_indent(x.get("text") or "(prázdne)")]
+        if x.get("feedback") and not x.get("accepted"):
+            out.append(f"    brána odpovedala: {x['feedback']}")
+        return out
+    return []
+
+
+def chat_text(doc: dict) -> str:
+    """The pupil's file to read: who, the lessons, the interventions, then every
+    lesson's timeline."""
+    code, cls, school = doc["code"], doc.get("class") or {}, doc.get("school") or {}
+    out = [
+        "KONVERZÁCIE ŽIAKA S ASISTENTOM",
+        "Všetky otázky žiaka asistentovi a všetky odpovede tak, ako ich žiak videl, zo všetkých",
+        "hodín tejto triedy v tomto behu; kde odpoveď zmenil filter alebo strážca, aj pôvodný",
+        "text modelu. Okolo nich úlohy, odpovede žiaka a vysvetlenia. Súbor sa prepisuje zo",
+        f"záznamu hodín, poznámky rob v kópii. To isté pre program: {code}.json.",
+        "",
+        f"žiak:       {code}",
+        f"škola:      {school.get('name')} · trieda {cls.get('label')}",
+        f"beh:        {(doc.get('run') or {}).get('folder')}",
+        f"zapísané:   {doc.get('writtenAt')}",
+        f"spolu:      {_otazky(doc['prompts'])}, "
+        f"{_pl(doc['replies'], 'odpoveď', 'odpovede', 'odpovedí')} asistenta",
+        "",
+        "HODINY",
+    ]
+    for i, lesson in enumerate(doc["lessons"], 1):
+        topic = lesson["topic"] or {}
+        out += [f"  {i}. {_span(lesson)}  {lesson['subject']} · {topic.get('id')} "
+                f"{topic.get('title')} · {CONDITION_TEXT.get(lesson['condition'], lesson['condition'])}",
+                f"     {_use_line(lesson)}"]
+    out += ["", "ZÁSAHY OCHRANY (filter, strážca riešení, odmietnutie modelom)"]
+    out += ([f"  #{x['n']}  {_hm(x['time'])}  {x['subject']}: " + "; ".join(x["notes"])
+             for x in doc["interventions"]] or ["  žiadne"])
+    for i, lesson in enumerate(doc["lessons"], 1):
+        topic, cond = lesson["topic"] or {}, lesson["condition"]
+        out += ["", _RULE, f"{i}. {str(lesson['subject']).upper()} · {topic.get('id')} "
+                           f"{topic.get('title')}",
+                f"   podmienka:  {CONDITION_TEXT.get(cond, cond)}",
+                f"   hodina:     {_span(lesson)}",
+                f"   priečinok:  {lesson['lessonFolder'] or '—'}"]
+        if cond != "K":
+            out.append(f"   model:      {', '.join(lesson['models']) or '—'}")
+        out.append(f"   {_use_line(lesson)}")
+        if lesson.get("tasksNote"):
+            out.append(f"   zadania:    {lesson['tasksNote']}")
+        out.append(_RULE)
+        if not lesson["timeline"]:
+            out += ["", "  (na tejto hodine žiak nemal úlohu ani otázku)"]
+        for x in lesson["timeline"]:
+            out += _entry_lines(x, cond)
+    return "\n".join(out) + "\n"
+
+
+def chats_index(base: dict, docs: list[dict]) -> str:
+    """The class at a glance: one line per pupil, then every intervention."""
+    cls, school = base.get("class") or {}, base.get("school") or {}
+    out = [
+        f"KONVERZÁCIE S ASISTENTOM · TRIEDA {cls.get('label')}",
+        f"{school.get('name')} · beh {(base.get('run') or {}).get('folder')} · "
+        f"zapísané {base.get('writtenAt')}",
+        "Jeden súbor na žiaka: <kód>.txt na čítanie, <kód>.json pre program.",
+        "",
+        f"{'žiak':<14}{'otázky':>7}{'odpovede':>10}{'zásahy':>8}  hodiny: predmet podmienka otázky",
+    ]
+    for d in docs:
+        lessons = " · ".join(f"{x['subject']} {x['condition']} {x['use']['prompts']}"
+                             for x in d["lessons"])
+        out.append(f"{d['code']:<14}{d['prompts']:>7}{d['replies']:>10}"
+                   f"{len(d['interventions']):>8}  {lessons}")
+    hits = [(d["code"], x) for d in docs for x in d["interventions"]]
+    out += ["", f"spolu: {_pl(len(docs), 'žiak', 'žiaci', 'žiakov')}, "
+                f"{_otazky(sum(d['prompts'] for d in docs))}, "
+                f"{_pl(sum(d['replies'] for d in docs), 'odpoveď', 'odpovede', 'odpovedí')}, "
+                f"zásahy ochrany: {len(hits)}"]
+    if hits:
+        out += ["", "ZÁSAHY OCHRANY"]
+        out += [f"  {c}  #{x['n']}  {_day(x['time'])} {_hm(x['time'])}  {x['subject']}: "
+                + "; ".join(x["notes"]) for c, x in hits]
+    return "\n".join(out) + "\n"
 
 
 class Runs:
@@ -113,6 +662,9 @@ class Runs:
         self.dirty: dict[tuple[str, str], set | None] = {}     # None: every pupil
         self._banks = None
         self._entry: dict = {}                 # per flush: entry-test rows of a class and topic
+        self._chats_done: set = set()          # per flush: conversation files already written
+        self._journals: dict = {}              # path -> (stat, chat records by pupil, class records)
+        self._tasks: dict = {}                 # (content version, topic) -> {task id: Task}
 
     # ============================================================== runs
     def target(self, klass):
@@ -266,7 +818,7 @@ class Runs:
             return 0
         n = 0
         with self.writing:
-            self._entry = {}
+            self._entry, self._chats_done = {}, set()
             for (s, part), who in work:
                 try:
                     n += self._write_part(s, part, who)
@@ -423,6 +975,15 @@ class Runs:
         class_records = by.pop(ev.CLASS, [])
         by.pop("", None)
         by.pop("unset", None)
+        items = prompt_items(by, names)          # all pupils' prompts, whoever changed
+        write_json(d / PROMPTS_JSON, prompts_doc(head, items))
+        write_text(d / PROMPTS_TXT, prompts_text(head, items))
+        try:
+            chats = self._chats(row, by, class_records, who, names)
+        except Exception as e:                     # the lesson's own files are written even so
+            chats = None
+            log("error", "RUNS: conversations not written", session=row["id"],
+                error=f"{type(e).__name__}: {e}")
         docs = {}
         for p in self._targets(by, who, d, names):
             evs = by.get(p, [])
@@ -437,7 +998,112 @@ class Runs:
                 doc["measuresError"] = f"{type(e).__name__}: {e}"
             doc["records"] = evs
             docs[p] = doc
-        return docs, dict(classRecords=class_records)
+        return docs, dict(classRecords=class_records, prompts=len(items),
+                          promptFiles=[PROMPTS_JSON, PROMPTS_TXT], chatsFolder=chats)
+
+    # --- the conversations: CLASS_<label>/CHATS/ ------------------------------------------
+    def _chats(self, row, by: dict, class_records: list, who, names: dict) -> str:
+        """Rewrite the conversation files of these pupils (None: of everyone) and
+        the class's index, from the journals of every lesson of the class in this
+        run. Returns the folder, relative to RUNS."""
+        store, content = self.ctx.store, self.ctx.content
+        run = store.run(row["run_id"])
+        d = self.class_dir(run, row["class_id"]) / CHATS_DIR
+        d.mkdir(parents=True, exist_ok=True)
+        lessons = []                             # (head, records by pupil, models, tasks, note)
+        for srow in store.q("SELECT * FROM sessions WHERE run_id=? AND class_id=? "
+                            "ORDER BY created_at", (row["run_id"], row["class_id"])):
+            if srow["id"] == row["id"]:
+                recs = {p: [e for e in evs if e.get("kind") in CHAT_KINDS]
+                        for p, evs in by.items()}
+                starts = [e for e in class_records if e.get("kind") == ev.SERVER_START]
+            else:
+                recs, starts = self._chat_journal(srow)
+            if not any(recs.values()):
+                continue
+            head = self._head(srow, "lesson", store.part_folder(srow["id"], "lesson"))
+            started = next((f"{x.get('provider')} {x.get('model') or ''}".strip()
+                            for x in reversed(starts)), None)
+            v = srow["content_version"]
+            note = (f"z aktuálneho obsahu (verzia {content.version}); hodina bežala na verzii {v}"
+                    if v and v != content.version else None)
+            lessons.append((head, recs, started, self._lesson_tasks(srow["topic"]), note))
+        pupils = {p for _, recs, *_ in lessons for p, evs in recs.items() if evs}
+        if who is None:
+            back = {code: p for p, code in names.items()}
+            targets = pupils | {back.get(x.stem, x.stem) for x in d.glob("*.json")
+                                if not x.name.startswith("_")}
+        else:
+            targets = {p for p in who if p and p != ev.CLASS}
+        top = self._head(row, "lesson", "")
+        base = dict(run=top["run"], school=top["school"], **{"class": top["class"]},
+                    writtenAt=top["writtenAt"])
+        docs = {}
+        for p in pupils | targets:
+            mine = []
+            for head, recs, started, tasks, note in lessons:
+                evs = recs.get(p) or []
+                if evs:
+                    models = sorted({e["model"] for e in evs if e.get("kind") == ev.ASSISTANT_REPLY
+                                     and e.get("model")}) or ([started] if started else [])
+                    mine.append(chat_lesson(head, evs, names.get(p) or p, tasks, models, note))
+            docs[p] = chat_doc(names.get(p) or p, p, base, mine) if mine else None
+        for p in targets:
+            if (d, p) in self._chats_done:
+                continue
+            self._chats_done.add((d, p))
+            name = names.get(p) or p
+            if docs.get(p) is None:
+                for f in (d / f"{name}.json", d / f"{name}.txt"):
+                    if f.exists():
+                        f.unlink()
+            else:
+                write_json(d / f"{name}.json", docs[p])
+                write_text(d / f"{name}.txt", chat_text(docs[p]))
+        write_text(d / CHATS_INDEX, chats_index(base, sorted(
+            (x for x in docs.values() if x is not None), key=lambda x: str(x["code"]))))
+        return d.relative_to(self.root).as_posix()
+
+    def _chat_journal(self, srow) -> tuple[dict, list]:
+        """Another lesson's records a conversation file needs, by pupil, and its
+        server starts; parsed again only when the journal changed."""
+        path = self.ctx.data_dir / "schools" / srow["school"] / f"events_{srow['id']}.jsonl"
+        try:
+            st = path.stat()
+        except OSError:
+            return {}, []
+        sig = (st.st_mtime_ns, st.st_size)
+        hit = self._journals.get(path)
+        if hit is not None and hit[0] == sig:
+            return hit[1], hit[2]
+        recs: dict[str, list] = {}
+        starts: list = []
+        for r in read_jsonl(path):
+            if r.get("session") != srow["id"]:
+                continue
+            p, k = r.get("pseudonym") or "", r.get("kind")
+            if p == ev.CLASS:
+                if k == ev.SERVER_START:
+                    starts.append(r)
+            elif p and p != "unset" and k in CHAT_KINDS:
+                recs.setdefault(p, []).append(r)
+        self._journals.pop(path, None)
+        self._journals[path] = (sig, recs, starts)
+        while len(self._journals) > JOURNALS_KEPT:
+            self._journals.pop(next(iter(self._journals)))
+        return recs, starts
+
+    def _lesson_tasks(self, topic_id: str) -> dict:
+        """The tasks of a topic's lesson, for their wording in the conversations."""
+        key = (self.ctx.content.version, topic_id)
+        if key not in self._tasks:
+            topic = self.ctx.content.topics.get(topic_id)
+            try:
+                self._tasks[key] = ({t.id: t for t in topic.lesson().tasks}
+                                    if topic is not None and topic.has_lesson else {})
+            except Exception:                      # noqa: BLE001 -- the wording is optional
+                self._tasks[key] = {}
+        return self._tasks[key]
 
     # --- a test or a questionnaire --------------------------------------------------------
     def _test(self, row, part: str, head: dict, who, d: Path, names: dict):

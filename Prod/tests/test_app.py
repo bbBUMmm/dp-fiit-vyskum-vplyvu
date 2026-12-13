@@ -1551,7 +1551,8 @@ class TestRuns(Base):
         self.assertGreaterEqual(self.flush(), 1)
         d = self.root() / self.folder(s["id"], "lesson")
         pseud = self.room(s["id"]).pseudonym(c[0])
-        self.assertEqual({x.name for x in d.iterdir()}, {"_PART.json", f"{c[0]}.json"})
+        self.assertEqual({x.name for x in d.iterdir()},
+                         {"_PART.json", "_PROMPTS.json", "_PROMPTS.txt", f"{c[0]}.json"})
         doc = self.doc(s["id"], "lesson", c[0])
         self.assertEqual((doc["code"], doc["pseudonym"]), (c[0], pseud))
         self.assertEqual((doc["condition"], doc["assistant"]), ("A", "adaptive"))

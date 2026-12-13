@@ -51,7 +51,7 @@ _LESSON = {
              "inteligencie. Rozhodni sa, či môžeme zaznamenávať, ako pracuješ."),
     "recordedTitle": "Čo sa zaznamenáva",
     "recorded": [
-        "čo napíšeš asistentovi (ak ho na hodine máš)",
+        "čo napíšeš asistentovi a čo ti odpovie (ak ho na hodine máš)",
         "tvoje pokusy, vysvetlenia a odpovede v interaktívnych úlohách",
         None,                                    # answer text: filled in by text()
         "časy a počty: kedy si čo otvoril/a, koľko si klikal/a a písal/a, "
@@ -60,7 +60,6 @@ _LESSON = {
     ],
     "notRecordedTitle": "Čo sa nezaznamenáva",
     "notRecorded": _COMMON_NOT + [
-        "plné znenie odpovedí asistenta",
         "nič mimo tejto stránky a nič po skončení hodiny",
     ],
     "rightsTitle": "Dôležité",
@@ -113,7 +112,7 @@ _SESSION = {
              "na hodine a v jej testoch."),
     "recordedTitle": "Čo sa zaznamenáva",
     "recorded": [
-        "čo napíšeš asistentovi (ak ho na hodine máš)",
+        "čo napíšeš asistentovi a čo ti odpovie (ak ho na hodine máš)",
         "tvoje pokusy, vysvetlenia a odpovede v interaktívnych úlohách",
         None,                                    # answer text: filled in by text()
         "odpovede v testoch a dotazníkoch a to, nakoľko si si nimi istý/á",
@@ -124,7 +123,6 @@ _SESSION = {
     ],
     "notRecordedTitle": "Čo sa nezaznamenáva",
     "notRecorded": _COMMON_NOT + [
-        "plné znenie odpovedí asistenta",
         "nič mimo tejto stránky a nič po skončení hodiny",
     ],
     "rightsTitle": "Dôležité",

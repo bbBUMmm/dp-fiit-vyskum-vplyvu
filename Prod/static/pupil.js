@@ -24,6 +24,7 @@
     set(k, v) { try { sessionStorage.setItem(k, v); } catch (_) {} },
     del(k) { try { sessionStorage.removeItem(k); } catch (_) {} },
   };
+  const OUTBOX = "p.outbox";             // prompts the lesson page could not send
 
   function deviceId() {
     try {
@@ -130,7 +131,42 @@
     if (r.status === 403 && data.seb && window.Lockdown) window.Lockdown.seb(data);
     if (r.status === 409 && "part" in data && !opts.noFollow) { await P.follow(); throw new ApiError(data.error || "Učiteľ spustil inú časť.", 409, data); }
     if (!r.ok) throw new ApiError(data.error || `Chyba servera (${r.status})`, r.status, data);
+    if (!opts.noOutbox && ss.get(OUTBOX)) P.deliverUnsent();
     return data;
+  };
+
+  // Prompts the lesson page could not send (the network failed under them,
+  // app.js): kept for this tab and this pupil, and delivered from whichever pupil
+  // page is open once the server answers again -- only to be written (lesson.py
+  // `late`), never answered. `keepalive`: a delivery survives the page moving on;
+  // the server writes each prompt once, by its id.
+  const owner = () => `${P.join}|${P.code}`;
+  P.newId = function () {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (_) {}
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+  };
+  P.unsent = function () {
+    try { return (JSON.parse(ss.get(OUTBOX) || "[]") || []).filter((x) => x && x.who === owner()); }
+    catch (_) { return []; }
+  };
+  function saveUnsent(list) { if (list.length) ss.set(OUTBOX, JSON.stringify(list)); else ss.del(OUTBOX); }
+  P.keepUnsent = function (item) { saveUnsent(P.unsent().concat([Object.assign({ who: owner() }, item)])); };
+  let delivering = false;
+  P.deliverUnsent = async function () {
+    if (delivering || P.navigating || !P.token) return;
+    delivering = true;
+    try {
+      for (const it of P.unsent()) {
+        try {
+          await P.request("/api/p/lesson/ask", { taskId: it.taskId, prompt: it.prompt, clientId: it.clientId,
+            askedAt: it.askedAt, undelivered: true }, { noFollow: true, noOutbox: true, keepalive: true });
+        } catch (e) {
+          if (e.status === 0 || e.status === -1) break;      // still offline, or the page is leaving
+        }
+        saveUnsent(P.unsent().filter((x) => x.clientId !== it.clientId));
+      }
+      if (!P.unsent().length) ss.del(OUTBOX);               // another pupil's leftovers in this tab
+    } finally { delivering = false; }
   };
 
   P.fetchState = async function () {

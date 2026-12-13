@@ -365,6 +365,7 @@ class ClaudeProvider(Provider):
         usage = getattr(r, "usage", None)
         if getattr(r, "stop_reason", None) == "refusal":
             out = done(self.refusal)
+            out.stop = "refusal"
             details = getattr(r, "stop_details", None)
             out.safety = f"model_refusal:{getattr(details, 'category', None) or '?'}"
             out.usage = _usage(usage)
@@ -375,6 +376,7 @@ class ClaudeProvider(Provider):
             return done(error=f"model returned no text (stop_reason {r.stop_reason})")
         out = done(text)
         out.usage = _usage(usage)
+        out.stop = getattr(r, "stop_reason", None)   # "max_tokens": the pupil saw it cut off
         return out
 
 

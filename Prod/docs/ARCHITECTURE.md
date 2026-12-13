@@ -137,6 +137,17 @@ RUNS/test_run_<School>_<DD-MM-YYYY>_<HH-MM-SS>/    one per test run switched on
                          answers, and every raw record of the pupil in that part
       _PART.json         the part, its pupils, class-level records or item statistics,
                          the data check
+      _PROMPTS.txt       a lesson: every prompt of every pupil (with consent), also
+      _PROMPTS.json      those the assistant never got, with the task, the live PEQI
+                         label and what became of it; for reading and manual coding
+                         (the .json also with what the pupil saw back)
+    CHATS/<code>.txt     one pupil's conversations with the assistant in every lesson
+    CHATS/<code>.json    of the class in this run: when and in which lesson (subject,
+                         topic, condition), every prompt with the answer the pupil saw,
+                         the model's own text where the output filter or A's guard
+                         changed it, the safety interventions up front, and around
+                         them the tasks, attempts, solution requests and the gate
+    CHATS/_INDEX.txt     the class at a glance: prompts, replies and interventions
 ```
 
 Written by a background thread a few seconds after a change, at once when a class
@@ -177,7 +188,17 @@ device is refused while the first is active and may take over after two minutes
 history and the text; A sends the system prompt, knowledge state and history, guards
 the reply and gates the worked solution behind a self-explanation. The scrubbed text
 is what is stored and what is sent to the model; only the PEQI label reads the raw
-text, in memory.
+text, in memory. Every prompt is written: `prompt` when the assistant gets it (the
+records that follow carry its `promptId`), `prompt_unanswered` with a `reason` when
+it does not (K, outside the lesson, empty, too long, unknown task, too soon, locked,
+or `offline`: the page keeps a prompt it could not send and delivers it later, once,
+by its `clientId`). The metrics read only `prompt`. Every answer is written with the
+text the pupil saw (`replyText`): on `assistant_reply` the model's reply after the
+output filter and A's guard, with `modelText` when one of them changed it,
+`stopReason`, and in A the `hintLevel` and `mastery` it was written for; on
+`safety` (input) the crisis or refusal text; on `provider_error` the limit or failure
+text; on `self_explanation` the gate's feedback. The reply is stored as shown, not
+scrubbed: the model only ever got scrubbed text.
 
 **Recovery.** At start the registry loads the open sessions from the database and
 replays their logs: tasks completed, knowledge state, unlocked solutions, consent,

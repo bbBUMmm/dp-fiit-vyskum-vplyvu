@@ -38,7 +38,7 @@ In a Safe Exam Browser session every pupil request also carries `X-Seb-Url` and
 | POST | `/api/p/lesson/next` | → the next task `{taskId, prompt, skillLabel, index, total, kind}` or `{done: true}` |
 | POST | `/api/p/lesson/attempt` | `{taskId, answer, correct, confidence, pastedFromAssistant}` → `{ok, correct, mastery}` |
 | POST | `/api/p/lesson/skip` | `{taskId}` |
-| POST | `/api/p/lesson/ask` | `{taskId, prompt, draft}` → `{text}` or `{text, degraded: true}`, or `{text, safety: "crisis"\|"block"}` when the safety filter answered without the model (docs/ASSISTANT.md); 403 in K and outside the lesson part; 429 too fast |
+| POST | `/api/p/lesson/ask` | `{taskId, prompt, draft, clientId}` → `{text}` or `{text, degraded: true}`, or `{text, safety: "crisis"\|"block"}` when the safety filter answered without the model (docs/ASSISTANT.md); 403 in K and outside the lesson part; 423 locked; 429 too fast; every refused prompt is still written (`prompt_unanswered`). `{taskId, prompt, clientId, askedAt, undelivered: true}`: a prompt the page could not send, only written (once per `clientId`) → `{logged}`, in any part, also when locked |
 | POST | `/api/p/lesson/solution` | `{taskId}` → `{mode: later\|gate\|unlocked, solution?}` |
 | POST | `/api/p/lesson/explain` | `{taskId, text}` → `{accepted, reason, solution?}` (the gate of A) |
 | POST | `/api/p/lesson/event` | `{kind: first_keystroke\|copy\|paste, taskId, ...}` |

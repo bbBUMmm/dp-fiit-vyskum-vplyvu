@@ -263,6 +263,10 @@ TASK_SHOWN = "task_shown"        # -> start of the clock for T_1
 FIRST_KEYSTROKE = "first_keystroke"
 ATTEMPT = "attempt"              # -> the A in ABHR
 PROMPT_SENT = "prompt"           # same shape as the capture layer's record
+# a prompt the assistant never got (K, outside the lesson, empty, too long, unknown
+# task, too soon, locked, or delivered late by the page after a network outage):
+# written with its text and `reason`, for the manual coding; no metric reads it
+PROMPT_UNANSWERED = "prompt_unanswered"
 ASSISTANT_REPLY = "assistant_reply"
 GUARD_VIOLATION = "guard_violation"
 SELF_EXPLANATION = "self_explanation"

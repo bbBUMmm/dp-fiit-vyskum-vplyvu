@@ -73,8 +73,9 @@ A crisis pattern errs on the side of caution: the hyperbole "chcem sa zabiť s t
 
 ## What is recorded
 
-In the lesson log (`events_*.jsonl`), `kind: "safety"`, without the text (the
-prompt itself is in its `prompt` event, scrubbed as always):
+In the lesson log (`events_*.jsonl`), `kind: "safety"`, without the prompt (it is
+in its `prompt` event, scrubbed as always); an input block carries the text the
+pupil got instead of an answer (`replyText`: the crisis or refusal text):
 
 | stage | action | category |
 |---|---|---|
@@ -82,8 +83,13 @@ prompt itself is in its `prompt` event, scrubbed as always):
 | `output` | `replaced` / `link_removed` | `sex`, `vulgar`, `harm` / `link` |
 | `model` | `refusal` | Claude's category (`general_harms`, …) |
 
-`assistant_reply` carries `tokens` with Claude (input, output, cache read/write),
-so the real cost of a lesson can be added up. The pedagogical guard of A keeps
+`assistant_reply` carries the reply as the pupil saw it (`replyText`), the model's
+own text when the output filter or A's guard changed it (`modelText`), why the model
+stopped (`stopReason`; `max_tokens` = the pupil saw it cut off), in A the hint level
+and mastery it was written for, and `tokens` with Claude (input, output, cache
+read/write), so the real cost of a lesson can be added up. Every pupil's
+conversations are in `RUNS/<run>/CLASS_<label>/CHATS/<code>.txt`, the interventions
+listed at the top; `_INDEX.txt` there shows the class at a glance. The pedagogical guard of A keeps
 logging `guard_violation` as before; safety never uses that kind, so the
 guard-failure rate the thesis reports stays clean.
 
@@ -102,7 +108,7 @@ guard-failure rate the thesis reports stays clean.
 ## Limits
 
 - Filters and prompts reduce risk; they don't make it zero. `make redteam` before
-  every school, and read the replies.
+  every school, and read the replies (`CHATS/` in RUNS).
 - The teacher is not alerted when a pupil gets the crisis reply; the pupil is told
   to go to the teacher. An alert on the teacher's screen is an open decision
   (who is named, what the teacher must do).

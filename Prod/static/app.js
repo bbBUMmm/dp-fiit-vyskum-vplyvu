@@ -287,11 +287,14 @@ $("send").addEventListener("click", async () => {
   autosize($("prompt"));
   const pending = bubble("assistant", "");
   pending.appendChild(h("span", { class: "typing", "aria-label": "Asistent píše" }, h("i"), h("i"), h("i")));
+  // every prompt has its own id: one the network lost is kept and written later (pupil.js)
+  const asked = { taskId: S.task.taskId, prompt: text, clientId: P.newId(), askedAt: Date.now() };
   try {
-    const r = await api("/api/ask", { taskId: S.task.taskId, prompt: text, draft: $("answer").value });
+    const r = await api("/api/ask", { taskId: asked.taskId, prompt: text, draft: $("answer").value, clientId: asked.clientId });
     pending.textContent = r.text;
     if (r.degraded) pending.classList.add("warn");
   } catch (e) {
+    if (e.status === 0) P.keepUnsent(asked);
     pending.textContent = e.status === 429 ? "Počkaj chvíľu a skús to znova." : (e.message || "Asistent nie je dostupný.");
     pending.classList.add("warn");
   } finally {

@@ -21,13 +21,23 @@ What is new, and only around the lesson, never inside it:
     `context`);
   * consent is decided once per class session (sessions.py) and this room's
     log asks the session whether a pupil may be written.
+  * every prompt is written with its text, also one the assistant never gets
+    (PROMPT_UNANSWERED: K, outside the lesson, empty, too long, unknown task,
+    too soon, locked, or delivered late by the page after a network outage);
+  * every answer is written with the text the pupil saw (`replyText`: the
+    model's reply, the filter's crisis or refusal text, the limit or failure
+    text, the gate's feedback), and the model's own text when the output
+    filter or A's guard changed it (`modelText`); in A also the hint level and
+    the mastery the reply was written for. RUNS: CHATS/<code>.txt per pupil.
 """
 from __future__ import annotations
 
 import csv
 import io
+import re
 import threading
 import time
+from datetime import datetime, timezone
 
 import activities as act
 import events as ev
@@ -64,8 +74,10 @@ class LessonLog(EventLog):
         return ok
 
 MAX_PROMPT = 4000
+UNAVAILABLE_TEXT = "Asistent je práve nedostupný. Skús pokračovať sám a povedz to učiteľovi."
 ASK_MIN_INTERVAL = 1.0          # seconds between two prompts of one pupil
 CONNECTED_WINDOW = 15.0         # seconds since the last request that count as online
+CLIENT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 def _int(v, lo: int, hi: int, default: int = 0) -> int:
@@ -74,6 +86,25 @@ def _int(v, lo: int, hi: int, default: int = 0) -> int:
     except (TypeError, ValueError):
         return default
     return max(lo, min(hi, x))
+
+
+def _client_id(b: dict) -> str | None:
+    """The page's own id of a prompt: a prompt the page delivers again after a
+    network outage is then written once."""
+    v = str(b.get("clientId") or "")
+    return v if CLIENT_ID.fullmatch(v) else None
+
+
+def _client_time(v) -> str | None:
+    """When the pupil asked, by the clock of their device (milliseconds since
+    1970); None when it is not a plausible time."""
+    try:
+        t = float(v) / 1000.0
+    except (TypeError, ValueError):
+        return None
+    if not 1.5e9 < t < time.time() + 86400:
+        return None
+    return datetime.fromtimestamp(t, timezone.utc).isoformat()
 
 
 class PupilState:
@@ -97,6 +128,7 @@ class PupilState:
         self.asking = False
         self.last_ask = 0.0
         self.asked = 0                    # prompts sent in this session (budget)
+        self.client_ids: set[str] = set()     # the page's ids of the prompts written
         self.login_info: dict | None = None   # held back until consent is yes
         self.lock = threading.RLock()
 
@@ -236,6 +268,8 @@ class LessonRoom:
                 s.devices.add(e["device"])
             elif kind == ev.PROMPT_SENT:
                 s.asked += 1
+            if kind in (ev.PROMPT_SENT, ev.PROMPT_UNANSWERED) and e.get("clientId"):
+                s.client_ids.add(e["clientId"])
         return n, yes, withdrawn
 
     def announce(self, replayed: int, consent_version: str, paper_list: bool) -> None:
@@ -400,57 +434,79 @@ class LessonRoom:
         return {"ok": True}
 
     def ask(self, p: str, b: dict, lesson_running: bool) -> dict:
-        """The assistant. This is where the three conditions actually differ."""
+        """The assistant. This is where the three conditions actually differ.
+
+        Every prompt that gets here is written with its text: PROMPT_SENT when the
+        assistant gets it, PROMPT_UNANSWERED with the reason when it does not. What
+        follows a PROMPT_SENT (reply, filter, limit, error, guard) carries its
+        `promptId`."""
         s = self.touch(p)
+        if b.get("undelivered"):
+            return self.late(p, b)
         if self.condition == "K":
             # not merely hidden in the UI: the endpoint refuses, so a pupil who
             # finds it cannot use it, and the attempt is recorded
             self.log.emit(ev.GUARD_VIOLATION, p, reason="assistant_requested_in_control")
+            self.unanswered(p, b, "no_assistant")
             raise HttpError(403, "Na tejto hodine asistent nie je.")
         if not lesson_running:
             # a test or a pause: the assistant must be unreachable (answer 27)
             self.log.emit(ev.GUARD_VIOLATION, p, reason="assistant_requested_outside_lesson")
+            self.unanswered(p, b, "outside_lesson")
             raise HttpError(403, "Asistent je dostupný len počas hodiny, nie počas testu.")
         user_text = str(b.get("prompt") or "").strip()
         if not user_text:
+            self.unanswered(p, b, "empty")
             raise HttpError(400, "prázdna správa")
         if len(user_text) > MAX_PROMPT:
+            self.unanswered(p, b, "too_long")
             raise HttpError(400, "Správa je príliš dlhá. Skráť ju, prosím.")
         # a prompt without a known task must never fall through to the generic
         # message list: one stale taskId and a pupil in A would be in G
-        t = self._task(b)
+        t = self.by_id.get(str(b.get("taskId") or ""))
+        if t is None:
+            self.unanswered(p, b, "unknown_task")
+            raise HttpError(400, "neznáma úloha")
+        cid = _client_id(b)
 
         with s.lock:
             now = time.time()
             if s.asking or now - s.last_ask < ASK_MIN_INTERVAL:
+                self.unanswered(p, b, "busy")
                 raise HttpError(429, "Počkaj na odpoveď asistenta.")
             self._first_idea(s, t, "prompt", str(b.get("draft") or ""))
             level = peqi_live.classify(user_text)
             # the scrubbed text is what is stored AND what leaves this server; only
             # the PEQI label above reads the raw text, in memory
             stored, removed = self.scrubber.clean(user_text)
-            self.log.emit(ev.PROMPT_SENT, p, taskId=t.id, promptText=stored,
-                          promptChars=len(user_text), turn=len(s.turns) // 2 + 1,
-                          peqiLevel=level, peqiWeight=peqi_live.WEIGHTS.get(level),
-                          **({"scrubbed": removed} if removed else {}))
+            if cid:
+                s.client_ids.add(cid)
+            pid = self.log.emit(ev.PROMPT_SENT, p, taskId=t.id, promptText=stored,
+                                promptChars=len(user_text), turn=len(s.turns) // 2 + 1,
+                                peqiLevel=level, peqiWeight=peqi_live.WEIGHTS.get(level),
+                                **({"clientId": cid} if cid else {}),
+                                **({"scrubbed": removed} if removed else {}))["eventId"]
             hit = self.safety.screen_input(user_text) if self.safety else None
             if hit:
                 # a crisis gets the helplines, a blocked topic the refusal; no model
                 # call, not counted in the limits, not resent as history
                 s.last_ask = now
                 self.log.emit(ev.SAFETY, p, taskId=t.id, stage="input", action=hit.kind,
-                              category=hit.category)
+                              category=hit.category, promptId=pid, replyText=hit.reply)
                 self._count("blocked")
                 return {"text": hit.reply, "safety": hit.kind}
             s.asked += 1
             limit = self.budget.check(s.asked - 1) if self.budget else None
             if limit:
-                self.log.emit(ev.PROVIDER_ERROR, p, taskId=t.id, detail=limit)
+                self.log.emit(ev.PROVIDER_ERROR, p, taskId=t.id, detail=limit, promptId=pid,
+                              replyText=LIMIT_TEXT)
                 self._count("limited")
                 return {"text": LIMIT_TEXT, "degraded": True}
+            adapted = {}                            # what A wrote this reply for
             if self.condition == "A":
                 # the hint level comes from the knowledge state, never from the browser
                 hint = hint_level_for(s.state.mastery(t.skill))
+                adapted = dict(hintLevel=hint, mastery=round(s.state.mastery(t.skill), 4))
                 msgs = build_messages(self.lesson.topic, t, s.state, hint, s.turns, stored,
                                       subject=self.lesson.subject, grade=self.lesson.grade)
             else:
@@ -466,30 +522,31 @@ class LessonRoom:
 
         with s.lock:
             if reply.error:
-                self.log.emit(ev.PROVIDER_ERROR, p, taskId=t.id, detail=reply.error)
+                self.log.emit(ev.PROVIDER_ERROR, p, taskId=t.id, detail=reply.error,
+                              promptId=pid, replyText=UNAVAILABLE_TEXT)
                 self._count("failed")
-                return {"text": "Asistent je práve nedostupný. Skús pokračovať sám "
-                                "a povedz to učiteľovi.", "degraded": True}
+                return {"text": UNAVAILABLE_TEXT, "degraded": True}
             if self.budget:
                 self.budget.count(self.usage_model, self.condition, getattr(reply, "usage", None))
             text, guarded = reply.text, False
             declined = getattr(reply, "safety", None)        # the model's own decline
             if declined:
                 self.log.emit(ev.SAFETY, p, taskId=t.id, stage="model", action="refusal",
-                              category=declined.partition(":")[2] or "?")
+                              category=declined.partition(":")[2] or "?", promptId=pid)
             if self.safety and not declined:
                 text, cut = self.safety.screen_output(text)
                 if cut:
                     self.log.emit(ev.SAFETY, p, taskId=t.id, stage="output",
                                   action="link_removed" if cut == "link" else "replaced",
-                                  category=cut, originalChars=len(reply.text))
+                                  category=cut, originalChars=len(reply.text), promptId=pid)
             if self.condition == "A":
                 g = guard_output(text, t.answer)
                 if not g.passed:
                     # a system prompt is a request, not a constraint; the rate at
                     # which it fails is a number the thesis has to report
                     self.log.emit(ev.GUARD_VIOLATION, p, taskId=t.id,
-                                  violations=g.violations, originalChars=len(text))
+                                  violations=g.violations, originalChars=len(text),
+                                  promptId=pid)
                     guarded = True
                 text = g.text
             s.turns.append({"role": "user", "content": stored})   # resent next turn
@@ -498,11 +555,57 @@ class LessonRoom:
             self.latencies.append(reply.latency_ms)
             del self.latencies[:-500]                     # the dashboard reads the last 50
             usage = getattr(reply, "usage", None)          # tokens: Claude only
+            stop = getattr(reply, "stop", None)            # why the model stopped: Claude only
+            # the text as the pupil saw it, not scrubbed: the model only ever got
+            # scrubbed text; the model's own text too when a filter or the guard
+            # changed it, for the check that nothing slipped past them
             self.log.emit(ev.ASSISTANT_REPLY, p, taskId=t.id, replyChars=len(text),
                           latencyMs=reply.latency_ms, model=reply.model, guarded=guarded,
-                          replyFeatures=reply_features(text, t.answer),
+                          replyFeatures=reply_features(text, t.answer), promptId=pid,
+                          replyText=text, **adapted,
+                          **({"modelText": reply.text} if reply.text != text else {}),
+                          **({"stopReason": stop} if stop else {}),
                           **({"tokens": usage} if usage else {}))
         return {"text": text}
+
+    def unanswered(self, p: str, b: dict, reason: str, **extra) -> None:
+        """A prompt the assistant does not get is still the pupil's prompt: written
+        with its text (scrubbed, as every prompt), why it was not answered, and the
+        live PEQI label, for the manual coding (RUNS: _PROMPTS.json, _PROMPTS.txt).
+        No metric reads PROMPT_UNANSWERED: PEQI and the rest stay as they were.
+
+        reason: no_assistant (K), outside_lesson, empty, too_long, unknown_task,
+        busy (the previous one is still being answered), locked (lockdown.py),
+        offline (the page could not send it then and delivered it later)."""
+        s = self.touch(p)
+        text = str(b.get("prompt") or "").strip()
+        stored, removed = self.scrubber.clean(text) if text else ("", {})
+        level = peqi_live.classify(text) if text else None
+        cid = _client_id(b)
+        with s.lock:
+            if cid:
+                s.client_ids.add(cid)
+            self.log.emit(ev.PROMPT_UNANSWERED, p,
+                          taskId=str(b.get("taskId") or "")[:40] or None,
+                          promptText=stored, promptChars=len(text), reason=reason,
+                          peqiLevel=level, peqiWeight=peqi_live.WEIGHTS.get(level),
+                          **({"clientId": cid} if cid else {}),
+                          **({"scrubbed": removed} if removed else {}), **extra)
+
+    def late(self, p: str, b: dict) -> dict:
+        """A prompt the page could not send when the pupil asked it (no network),
+        delivered later only to be written: never answered, in any part of the
+        session, also from a locked pupil. Written once: a prompt whose page id is
+        already written (it did reach the server before the connection broke) is
+        not written again."""
+        s = self.touch(p)
+        cid = _client_id(b)
+        with s.lock:
+            if cid and cid in s.client_ids:
+                return {"logged": False, "duplicate": True}
+            at = _client_time(b.get("askedAt"))
+            self.unanswered(p, b, "offline", **({"askedAt": at} if at else {}))
+        return {"logged": True}
 
     def _count(self, kind: str) -> None:
         """The admin's counter; it must never break a pupil's question."""
@@ -538,7 +641,7 @@ class LessonRoom:
             stored, removed = self.scrubber.clean(text)
             self.log.emit(ev.SELF_EXPLANATION, p, taskId=t.id, accepted=res.accepted,
                           checks=res.checks, text=stored, chars=len(text),
-                          **({"scrubbed": removed} if removed else {}))
+                          replyText=res.reason, **({"scrubbed": removed} if removed else {}))
             out = {"accepted": res.accepted, "reason": res.reason}
             if res.accepted:
                 s.explained.add(t.id)

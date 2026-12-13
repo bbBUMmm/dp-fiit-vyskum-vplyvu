@@ -113,9 +113,12 @@ def build_router(ctx) -> Router:
         s.seen(p)
         seb_required(req, s)
         if enforce and s.guard.is_locked(p):
-            raise HttpError(423, "Si zamknutý/á. Zavolaj učiteľa, odomkne ťa.",
-                            locked=True, guard=s.guard.view(p))
+            raise locked(s, p)
         return s, p, device
+
+    def locked(s, p) -> HttpError:
+        return HttpError(423, "Si zamknutý/á. Zavolaj učiteľa, odomkne ťa.",
+                         locked=True, guard=s.guard.view(p))
 
     def pupil_or_closed(req, enforce: bool = True):
         """For the pages' polling: a lesson that ended is a state, not an error."""
@@ -232,8 +235,15 @@ def build_router(ctx) -> Router:
 
     @r.post("/api/p/lesson/ask")
     def pl_ask(req):
-        s, p, _ = pupil(req)
-        return lesson_of(s).ask(p, body(req), lesson_running=(s.part == "lesson"))
+        # every prompt is written (lesson.py `ask`), also a locked pupil's, which
+        # is refused only after that; a prompt the page delivers late after a
+        # network outage is written and never answered, locked or not
+        s, p, _ = pupil(req, enforce=False)
+        room, b = lesson_of(s), body(req)
+        if not b.get("undelivered") and s.guard.is_locked(p):
+            room.unanswered(p, b, "locked")
+            raise locked(s, p)
+        return room.ask(p, b, lesson_running=(s.part == "lesson"))
 
     @r.post("/api/p/lesson/telemetry")
     def pl_telemetry(req):
