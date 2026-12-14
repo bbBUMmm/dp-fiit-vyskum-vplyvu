@@ -1,6 +1,7 @@
 /* cakaj.js -- the pupil's waiting page: logged in, nothing running yet (or the
- * teacher paused between parts). Asks for consent once, then follows the
- * teacher every three seconds. */
+ * teacher paused between parts). Follows the teacher every two seconds from
+ * the first moment -- also while the consent question is open, so the page
+ * moves on as soon as the teacher starts a part -- and asks for consent once. */
 "use strict";
 
 (function () {
@@ -18,7 +19,7 @@
     $("w-subject").textContent = SUBJECT[st.subject] || st.subject || "";
     $("w-topic").textContent = st.topic || "Hodina";
     $("w-class").textContent = st.className ? `Trieda ${st.className}` : "";
-    document.title = "Čakáme na učiteľa";
+    $("w-class").hidden = !st.className;
   }
 
   async function tick() {
@@ -42,8 +43,8 @@
       const st = await P.fetchState();
       render(st);
       if (!P.go(st)) return;
-      await P.ensureConsent();
     } catch (_) { /* tick() retries */ }
-    setInterval(tick, 3000);
+    setInterval(tick, 2000);
+    try { await P.ensureConsent(); } catch (_) { /* asked again on the next page */ }
   })();
 })();

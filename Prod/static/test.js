@@ -20,7 +20,9 @@
 //
 // New in the merged application: the pupil does not type a code here -- they
 // logged in to the class session once (pupil.js). The teacher starts the test
-// for the whole class; when the teacher moves on, the page follows.
+// for the whole class; when the teacher moves on, the page follows by itself.
+// Another part on this same page (the questionnaire D0, then the entry test)
+// starts in place, without a reload: the screen stays in full screen.
 "use strict";
 
 const P = window.Pupil;
@@ -29,6 +31,8 @@ let blurStart = null, blurAccum = 0, pastes = 0, revisions = 0;
 let choiceChanges = 0, lastLen = 0, lastDeleteAt = 0, jolTouched = false, scaleTouched = false;
 let busy = false, connIssue = false;
 let formInfo = null, lastPart = null;
+let started = false;            // the server has this pupil's sitting of `part`
+let gen = 0;                    // one number per part shown: older answers are dropped
 
 const el = (id) => document.getElementById(id);
 function h(tag, attrs, ...kids) {
@@ -62,14 +66,18 @@ function banner(msg) {
 }
 
 // One request, with retries while the school Wi-Fi is down. Returns
-// {ok, status, data}; a part change makes pupil.js follow the teacher.
+// {ok, status, data}; a part change makes pupil.js follow the teacher. An
+// answer that comes after the page moved on to another part is `stale`.
 async function call(path, body, retries = 3) {
+  const g = gen;
   for (let attempt = 0; ; attempt++) {
     try {
       const data = await P.request(path, Object.assign({ part }, body || {}));
+      if (g !== gen) return { ok: false, stale: true, data: {} };
       if (connIssue) { banner(""); connIssue = false; }
       return { ok: true, status: 200, data };
     } catch (e) {
+      if (g !== gen) return { ok: false, stale: true, data: {} };
       if (e.status) return { ok: false, status: e.status, data: Object.assign({ error: e.message }, e.data || {}) };
       connIssue = true;
       banner("Spojenie sa prerušilo — skúšam znova… Odpoveď sa nestratí.");
@@ -84,14 +92,17 @@ const TEST_NAME = { T1: "vstupný test", T3: "test na konci hodiny", T4: "záver
 
 async function boot() {
   if (!P.requireLogin()) return;
+  const g = gen;
   let info;
   try { info = await P.request("/api/p/test/info"); }
   catch (e) {
-    if (e.status === 409) return;                // pupil.js went to the right page
+    if (g !== gen || e.status === 409) return;   // pupil.js went to the right page
     el("card").textContent = e.message || "Test nie je dostupný. Zavolaj vyučujúceho.";
     return;
   }
+  if (g !== gen) return;
   part = info.part;
+  P.showing = part;
   if (info.section === "testy" && info.form) {
     formInfo = info.form;
     document.body.classList.add("testy");
@@ -100,21 +111,44 @@ async function boot() {
     el("title").textContent = subj ? `${subj} · ${formInfo.topicTitle}` : (formInfo.titleLines[0] || info.title);
     el("sub").textContent = `${subj ? name + " · " : ""}${info.items} položiek · približne ${Math.round(info.minutes)} minút`;
     el("section").hidden = false;
-    document.querySelector(".logo").textContent = "T";
-    document.title = subj ? `${subj} · ${name}` : "Dotazník";
+    document.title = (subj ? `${subj} · ${name}` : "Dotazník") + " · Class Lab";
   } else {
     el("title").textContent = info.title;
     el("sub").textContent = `${info.items} položiek`;
-    document.title = info.title;
+    document.title = `${info.title} · Class Lab`;
   }
   total = info.items;
+  setProgress(0);
   el("consent-btn").hidden = false;
   if (formInfo && formInfo.instructions) {
-    el("card").replaceChildren(h("div", { class: "pokyny" }, h("div", { class: "eyebrow", text: "Pokyny" }), multiline(formInfo.instructions)));
+    el("card").replaceChildren(h("div", { class: "pokyny" }, h("span", { class: "eyebrow", text: "Pokyny" }), multiline(formInfo.instructions)));
   }
-  await P.ensureConsent();
+  try { await P.ensureConsent(); } catch (_) { /* the next page asks again */ }
+  if (g !== gen) return;
   await start();
 }
+
+// The teacher started another part that is also a test page (the questionnaire,
+// then the entry test): this page shows it in place, from its beginning.
+function switchPart() {
+  gen++;
+  P.showing = null;
+  current = null; total = 0; answered = 0; finished = false; part = null; started = false;
+  formInfo = null; lastPart = null; busy = false;
+  blurStart = document.hidden ? Date.now() : null; blurAccum = 0; pastes = 0; revisions = 0;
+  choiceChanges = 0; lastLen = 0; lastDeleteAt = 0; jolTouched = false; scaleTouched = false;
+  document.body.classList.remove("testy");
+  el("section").hidden = true;
+  banner("");
+  el("title").textContent = "Test";
+  el("sub").textContent = "";
+  el("bar").style.width = "0%";
+  el("progtext").textContent = "";
+  el("card").replaceChildren(h("p", { class: "muted", text: "Učiteľ spustil ďalšiu časť. Načítavam…" }));
+  window.scrollTo(0, 0);
+  boot();
+}
+P.switchTo = switchPart;
 
 el("consent-btn").addEventListener("click", () => P.manageConsent());
 let logoutArmed = false;
@@ -128,13 +162,15 @@ el("logout").addEventListener("click", () => {
 });
 
 async function start() {
-  const { ok, data } = await call("/api/p/test/start", {});
+  const { ok, stale, data } = await call("/api/p/test/start", {});
+  if (stale) return;
   if (!ok) {
     if (data.done) return alreadyDone(data.error);
     el("card").replaceChildren(h("p", { class: "err", text: data.error || "Test sa nepodarilo začať." }),
-      h("button", { class: "btn", type: "button", onclick: start }, "Skúsiť znova"));
+      h("button", { class: "btn btn-primary", type: "button", onclick: start, style: "margin-top:14px" }, "Skúsiť znova"));
     return;
   }
+  started = true;
   total = data.total;
   if (data.resumed) banner(`Pokračuješ tam, kde si skončil/a (${data.answered} z ${data.total} položiek je uložených).`);
   nextItem();
@@ -144,9 +180,10 @@ async function nextItem() {
   blurAccum = 0; pastes = 0; revisions = 0; blurStart = document.hidden ? Date.now() : null;
   choiceChanges = 0; lastLen = 0; lastDeleteAt = 0; jolTouched = false; scaleTouched = false;
   const r = await call("/api/p/test/item", {});
+  if (r.stale) return;
   if (!r.ok) {
     if (r.data.restart) return start();
-    el("card").replaceChildren(h("p", { class: "err", text: r.data.error || "Chyba servera." }), h("button", { class: "btn", type: "button", onclick: nextItem }, "Skúsiť znova"));
+    el("card").replaceChildren(h("p", { class: "err", text: r.data.error || "Chyba servera." }), h("button", { class: "btn btn-primary", type: "button", onclick: nextItem, style: "margin-top:14px" }, "Skúsiť znova"));
     return;
   }
   const data = r.data;
@@ -199,10 +236,10 @@ function stemBlock(text) {
 function partIntro(p, data) {
   setProgress(data.index - 1);
   const knowledge = KNOWLEDGE.includes(current.kind) || p.kind === "text";
-  const go = h("button", { class: "btn btn-block", type: "button" }, "Začať");
+  const go = h("button", { class: "btn btn-primary btn-lg btn-block", type: "button" }, "Začať");
   go.onclick = () => render(data);
   el("card").replaceChildren(...[
-    h("div", { class: "eyebrow", text: knowledge ? "Časť testu" : "Dotazník" }),
+    h("span", { class: "eyebrow", text: knowledge ? "Časť testu" : "Dotazník" }),
     h("h2", { class: "part-title", text: p.title }),
     multiline(p.instructions),
     knowledge && formInfo && formInfo.conventions
@@ -214,7 +251,9 @@ function partIntro(p, data) {
 
 function setProgress(done) {
   el("bar").style.width = `${total ? (100 * done / total) : 0}%`;
-  el("progtext").textContent = `${done} / ${total}`;
+  el("progtext").textContent = total ? `${done} / ${total}` : "";
+  el("prog").setAttribute("aria-valuenow", String(done));
+  el("prog").setAttribute("aria-valuemax", String(total));
 }
 
 // ---------------------------------------------------------------- render
@@ -224,7 +263,7 @@ function render(d) {
   const card = el("card");
   const knowledge = KNOWLEDGE.includes(it.kind);
   const label = it.part ? `${it.part.title.split(" (")[0]} · položka ${d.index} z ${d.total}` : `Položka ${d.index} z ${d.total}`;
-  const parts = [h("div", { class: "eyebrow", text: label })];
+  const parts = [h("div", { class: "eyebrow", style: "margin-bottom:12px", text: label })];
 
   if (it.stimulus && it.stimulus.text) {
     parts.push(h("details", { class: "stim", open: true },
@@ -306,10 +345,10 @@ function render(d) {
     parts.push(h("details", { class: "dohody" }, h("summary", { text: "Dohody platné v celom teste" }), h("div", { class: "conv" }, reflow(formInfo.conventions))));
   }
   parts.push(h("div", { class: "err", id: "aerr", role: "alert" }));
-  const next = h("button", { class: "btn", id: "next", type: "button" }, d.index === d.total ? "Dokončiť" : "Ďalej");
+  const next = h("button", { class: "btn btn-primary", id: "next", type: "button" }, d.index === d.total ? "Dokončiť" : "Ďalej");
   const row = [next];
   if (it.skip) {
-    const skip = h("button", { class: "btn btn-quiet", id: "skip", type: "button" }, knowledge ? "Neviem" : "Nechcem odpovedať");
+    const skip = h("button", { class: "btn btn-secondary", id: "skip", type: "button" }, knowledge ? "Neviem" : "Nechcem odpovedať");
     skip.onclick = () => submit(true);
     row.push(skip);
   }
@@ -372,6 +411,7 @@ async function submit(skip) {
     jol: jr && !skip ? Number(jr.value) : null,
     paste_events: pastes, blur_seconds: blurAccum, revisions,
   });
+  if (r.stale) return;
   busy = false;
   if (!r.ok) {
     if (r.data.restart) return start();
@@ -405,18 +445,22 @@ function alreadyDone(msg) {
     h("p", { class: "note", text: "Počkaj na pokyn učiteľa. Stránka sa prepne sama." })));
 }
 
-// heartbeat: an open test is not "abandoned" while the pupil is on it, so the
-// one-code-one-sitting lock holds; and when the teacher moves the class on,
-// the page follows (faster once the pupil has finished)
+// heartbeat, every two seconds: an open test is not "abandoned" while the
+// pupil is on it, so the one-code-one-sitting lock holds; and when the teacher
+// moves the class on, the page follows at once -- also before the sitting
+// started (the consent question, the instructions) and after the end
+let beating = false;
 async function heartbeat() {
-  if (!P.token || !part) return;
+  if (!P.token || P.navigating || beating) return;
+  beating = true;
   try {
+    if (!started || !part) { P.go(await P.fetchState()); return; }
     const d = await P.request("/api/p/test/ping", { part }, { noFollow: true });
     if (d.closed) P.end();
-    else if (d.changed) P.follow();
+    else if (d.changed) await P.follow();
   } catch (_) { /* the next beat tries again */ }
+  finally { beating = false; }
 }
-setInterval(() => { if (!finished) heartbeat(); }, 10000);
-setInterval(() => { if (finished) heartbeat(); }, 3000);
+setInterval(heartbeat, 2000);
 
 boot();

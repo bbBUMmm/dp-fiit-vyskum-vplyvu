@@ -228,8 +228,6 @@ def build_router(ctx) -> Router:
     lesson_post("event", lambda room, p, b: room.event(p, b))
     lesson_post("attempt", lambda room, p, b: room.attempt(p, b))
     lesson_post("skip", lambda room, p, b: room.skip(p, b))
-    lesson_post("solution", lambda room, p, b: room.solution(p, b))
-    lesson_post("explain", lambda room, p, b: room.explain(p, b))
     lesson_post("activity/respond", lambda room, p, b: room.activity_respond(p, b))
     lesson_post("activity/engage", lambda room, p, b: room.activity_engage(p, b))
 
@@ -250,6 +248,14 @@ def build_router(ctx) -> Router:
         # counters may arrive just after the teacher switched parts (page leave)
         s, p, _ = pupil(req, enforce=False)
         return lesson_of(s).telemetry(p, body(req))
+
+    @r.get("/api/p/lesson/solution")
+    def pl_solution(req):
+        """The worked solution the teacher shows the class right now, if any."""
+        s, p, _ = pupil(req)
+        if s.part != "lesson":
+            return {"solution": None}
+        return lesson_of(s).solution_for(p)
 
     @r.get("/api/p/lesson/activity")
     def pl_activity(req):
@@ -611,6 +617,26 @@ def build_router(ctx) -> Router:
         if not out.get("already"):
             audit(u, "task_released", s.id, req, taskId=tid)
         return out
+
+    @r.post("/api/t/sessions/{sid}/solution/show")
+    def t_solution_show(req):
+        """{taskId}: show the worked solution of a launched mandatory task to the
+        whole class (the same in K, G and A). Only while the lesson runs."""
+        u = staff(req, write=True)
+        s = session_of(req, u, write=True)
+        room = lesson_of(s)
+        if s.part != "lesson":
+            raise HttpError(409, "Riešenie ukážete, keď beží časť Hodina.")
+        tid = str(body(req).get("taskId") or "")
+        out = room.show_solution(tid)
+        if not out.get("already"):
+            audit(u, "solution_shown", s.id, req, taskId=tid)
+        return out
+
+    @r.post("/api/t/sessions/{sid}/solution/hide")
+    def t_solution_hide(req):
+        u = staff(req, write=True)
+        return lesson_of(session_of(req, u, write=True)).hide_solution()
 
     @r.post("/api/t/sessions/{sid}/activity/start")
     def t_act_start(req):

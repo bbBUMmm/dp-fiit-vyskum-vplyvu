@@ -1,6 +1,9 @@
 // ui_more.cjs -- the screen flows ui.cjs does not touch, in a real browser.
 //
-//   * condition A: the self-explanation gate unlocks the worked solution
+//   * the teacher shows the worked solution of a launched task on the pupils'
+//     screens and hides it again; the pupil's page has no button for it
+//   * the teacher switches the questionnaire to the entry test: the pupil's page
+//     follows in place, without a reload
 //   * the teacher pauses: pupils' pages go to the waiting page and come back
 //   * a pupil withdraws consent in the dialog
 //   * a pupil reloads in the middle of a test and continues where they were
@@ -124,7 +127,7 @@ async function closeLesson(t) {
     await t.click("#sheet-close");
     step(`the print view shows the class list and ${cards} cards`);
 
-    // -------------------------------------------------- condition A: the gate
+    // -------------------------------------------------- the teacher shows a solution
     const join = await newLesson(t, "I1", "A");
     await t.click(".part-btn:has-text('Hodina')");
     await t.waitForSelector(".part-btn.running");
@@ -134,16 +137,18 @@ async function closeLesson(t) {
     await p.waitForSelector("#waiting:not([hidden])", { timeout: 10000 });
     await launch(t, "U1");
     await p.waitForSelector("#task-prompt:not(:empty)", { timeout: 10000 });
-    await p.click("#solution");
-    await p.waitForSelector("#gate-explain:not([hidden])");
-    await p.fill("#explanation", "neviem");
-    await p.click("#send-explanation");
-    await p.waitForSelector("#explain-feedback.warn");
-    await p.fill("#explanation", "Najprv sa do a uloží 5 a b dostane tú istú hodnotu 5, lebo priradenie kopíruje hodnotu; potom sa a zväčší na 8, ale b zostane 5.");
-    await p.click("#send-explanation");
-    await p.waitForSelector("#solution-box:not([hidden])");
-    await p.screenshot({ path: `${OUT}/m02-brana.png` });
-    step("condition A: a weak explanation is refused, a real one unlocks the worked solution");
+    if (await p.$("#solution, #gate-explain, #explanation")) throw new Error("the pupil's page still offers the solution");
+    await t.click("#mt-list .mt-row[data-id='U1'] .mt-sol");
+    await t.waitForSelector("#mt-list .mt-row.showing[data-id='U1']", { timeout: 10000 });
+    await p.waitForSelector("#teacher-solution:not([hidden])", { timeout: 10000 });
+    if (!(await p.textContent("#ts-text")).trim()) throw new Error("the shown solution is empty");
+    if (!/Riešenie úlohy 1/.test(await p.textContent("#ts-title"))) throw new Error("the solution box names another task");
+    await p.screenshot({ path: `${OUT}/m02-riesenie.png` });
+    await t.waitForFunction(() => /videlo ho 1\b/.test(document.getElementById("mt-note").textContent), null, { timeout: 10000 });
+    await t.click("#mt-list .mt-row[data-id='U1'] .mt-sol");
+    await p.waitForSelector("#teacher-solution", { state: "hidden", timeout: 10000 });
+    await t.waitForSelector("#mt-list .mt-row[data-id='U1']:not(.showing)", { timeout: 10000 });
+    step("the teacher shows the worked solution of Ú1 on the pupil's screen (seen by 1) and hides it; the pupil has no button for it");
 
     // -------------------------------------------------- pause and come back
     await t.click("#s-pause");
@@ -163,12 +168,28 @@ async function closeLesson(t) {
     await p.click(".cs-card >> text=Zavrieť");
     step("the pupil withdraws consent in the dialog; the app confirms the deletion");
 
-    // -------------------------------------------------- reload in the middle of a test
+    // -------------------------------------------------- questionnaire -> entry test, in place
+    await t.click(".part-btn:has-text('Dotazník D0')");
+    await p.waitForURL("**/test", { timeout: 15000 });
+    await p.waitForSelector("#card button.btn-block", { timeout: 15000 });
+    await gate(p);
+    await p.click("#card button.btn-block");                               // Začať: the questionnaire runs
+    await p.waitForSelector("#card .stem, #card .opt, #card textarea, #card input", { timeout: 15000 });
+    const d0 = (await p.textContent("#title")).trim();
+    await p.evaluate(() => { window.__samePage = true; });
     await t.click(".part-btn:has-text('Vstupný test')");
+    await p.waitForFunction((d0) => document.getElementById("title").textContent.trim() !== d0
+      && document.querySelector("#card button.btn-block"), d0, { timeout: 15000 });
+    if (!(await p.evaluate(() => window.__samePage === true))) throw new Error("the test page reloaded instead of switching in place");
+    await p.screenshot({ path: `${OUT}/m04b-prepnutie.png` });
+    step("the teacher switches from the questionnaire D0 to the entry test: the pupil's page follows in place, without a reload");
+
+    // -------------------------------------------------- reload in the middle of a test
     await p.waitForURL("**/test", { timeout: 15000 });
     const q = await pupil(browser, join, codes[1], "pupil-B");
     await q.waitForURL("**/test");
     await agree(q);
+    await q.waitForSelector("#card button.btn-block", { timeout: 15000 });
     for (let i = 0; i < 6; i++) {
       await q.waitForSelector("#card button");
       await gate(q);

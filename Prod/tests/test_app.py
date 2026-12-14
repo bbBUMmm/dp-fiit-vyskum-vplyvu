@@ -476,6 +476,13 @@ class TestConsent(Base):
         p = self.room(self.s["id"]).pseudonym(p_code)
         return [r for r in lines(self.log) if r.get("pseudonym") == p]
 
+    def test_the_words_of_the_rights(self):
+        p = self.w.pupil(self.s["joinCode"], self.c[0])
+        t = p.post("/api/p/consent", {}).json["text"]
+        self.assertFalse([x for x in t["rights"] if "známku" in x])
+        self.assertEqual(t["rightsNote"],
+                         "Tieto tvoje práva vyplývajú zo základných GDPR pravidiel narábania s údajmi v EÚ.")
+
     def test_nothing_before_yes(self):
         self.part(self.s["id"], "lesson")
         p = self.w.pupil(self.s["joinCode"], self.c[0])
@@ -680,7 +687,7 @@ class TestLesson(Base):
         t = p.post("/api/p/lesson/next").json
         r = p.post("/api/p/lesson/ask", {"taskId": t["taskId"], "prompt": "pomôž mi"})
         self.assertEqual(r.status, 403)
-        self.assertEqual(p.post("/api/p/lesson/solution", {"taskId": t["taskId"]}).json["mode"], "later")
+        self.assertEqual(p.post("/api/p/lesson/solution", {"taskId": t["taskId"]}).status, 405)  # no pupil button
         self.assertFalse(p.get("/api/p/lesson/config").json["assistantEnabled"])
         self.assertIn("assistant_requested_in_control", [x.get("reason") for x in lines(self.log)])
 
@@ -719,17 +726,13 @@ class TestLesson(Base):
         self.assertTrue(reply["guarded"])
         self.assertNotIn("text", reply)                               # replies are never stored
 
-    def test_gate_and_peqi_label(self):
+    def test_no_gate_and_peqi_label(self):
         self.lesson(topic="I1")
         p = self.pupil_yes(self.s["joinCode"], self.c[0])
         p.post("/api/p/lesson/next")
-        self.assertEqual(p.post("/api/p/lesson/solution", {"taskId": "U1"}).json["mode"], "gate")
-        r = p.post("/api/p/lesson/explain", {"taskId": "U1", "text": "neviem"})
-        self.assertFalse(r.json["accepted"])
-        r = p.post("/api/p/lesson/explain", {"taskId": "U1", "text": "Najprv sa do a uloží 5 a b dostane tú istú hodnotu 5, lebo priradenie kopíruje hodnotu; potom sa a zväčší na 8, ale b zostane 5."})
-        self.assertTrue(r.json["accepted"])
-        self.assertTrue(r.json["solution"])
-        self.assertEqual(p.post("/api/p/lesson/solution", {"taskId": "U1"}).json["mode"], "unlocked")
+        # the pupil has no way to the solution: only the teacher shows it
+        self.assertEqual(p.post("/api/p/lesson/explain", {"taskId": "U1", "text": "x"}).status, 404)
+        self.assertIsNone(p.get("/api/p/lesson/solution").json["solution"])
         p.post("/api/p/lesson/ask", {"taskId": "U1", "prompt": "napíš mi celý kód"})
         prompt = [x for x in lines(self.log) if x["kind"] == "prompt"][-1]
         self.assertEqual(prompt["peqiLevel"], "L0")
@@ -947,6 +950,113 @@ class TestLesson(Base):
         school = [x for x in lib2["packs"] if x["pack"] == "skola"]
         self.assertEqual([a["id"] for a in school[0]["activities"]], [aid])
 
+    def test_teacher_shows_the_solution(self):
+        self.c = self.codes()
+        self.s = self.session(topic="F1")                    # K: the same as G and A
+        sid = self.s["id"]
+        self.part(sid, "lesson", release=False)              # nothing launched yet
+        room = self.room(sid).lesson
+        self.log = self.school_dir() / f"events_{sid}.jsonl"
+        p = self.pupil_yes(self.s["joinCode"], self.c[0])
+        self.assertIsNone(p.get("/api/p/lesson/pulse").json["solution"])
+        show = lambda tid: self.t.post(f"/api/t/sessions/{sid}/solution/show", {"taskId": tid})
+        self.assertEqual(show("U1").status, 409)             # not launched yet
+        self.assertEqual(show("X9").status, 400)
+        self.t.post(f"/api/t/sessions/{sid}/task/release", {"taskId": "U1"})
+        self.t.post(f"/api/t/sessions/{sid}/task/release", {"taskId": "U2"})
+        self.assertEqual(self.w.staff("VEDUCI").post(f"/api/t/sessions/{sid}/solution/show",
+                                                      {"taskId": "U1"}).status, 403)
+        self.assertEqual(show("U1").status, 200)
+        self.assertTrue(show("U1").json["already"])
+        self.assertEqual(p.get("/api/p/lesson/pulse").json["solution"], {"taskId": "U1", "version": 1})
+        sol = p.get("/api/p/lesson/solution").json["solution"]
+        self.assertEqual((sol["label"], sol["text"]), ("Ú1", room.by_id["U1"].solution))
+        p.get("/api/p/lesson/solution")
+        dash = self.t.get(f"/api/t/sessions/{sid}").json["lesson"]
+        self.assertEqual(dash["solution"]["seen"], 1)
+        self.assertEqual([m["solutionShown"] for m in dash["mandatory"]][:2], [True, False])
+        self.assertEqual(show("U2").status, 200)              # replaces the first one
+        self.assertEqual(p.get("/api/p/lesson/pulse").json["solution"]["version"], 2)
+        self.assertEqual(self.t.post(f"/api/t/sessions/{sid}/solution/hide").status, 200)
+        self.assertIsNone(p.get("/api/p/lesson/pulse").json["solution"])
+        show("U1")
+        self.part(sid, "F1-T3", confirm=True)                # the lesson stops: it goes too
+        self.assertIsNone(self.t.get(f"/api/t/sessions/{sid}").json["lesson"]["solution"])
+        self.assertEqual(show("U1").status, 409)              # not outside the lesson
+        recs = lines(self.log)
+        views = [x for x in recs if x["kind"] == "solution_view"]
+        self.assertEqual([(x["taskId"], x["version"]) for x in views], [("U1", 1)])
+        hidden = [(x["taskId"], x["reason"], x["seen"]) for x in recs if x["kind"] == "solution_hidden"]
+        self.assertEqual(hidden, [("U1", "replaced", 1), ("U2", "teacher", 0), ("U1", "part", 0)])
+        self.assertEqual([x["taskId"] for x in recs if x["kind"] == "solution_shown"], ["U1", "U2", "U1"])
+        # the pupil's metrics row: one worked solution reached the screen
+        rows = self.t.get(f"/api/t/sessions/{sid}/metrics").json["rows"]
+        self.assertEqual([r["solutions_seen"] for r in rows], [1])
+        self.assertFalse({"solutions_requested", "solutions_unlocked", "self_explanations"} & set(rows[0]))
+
+    def test_an_activity_answer_is_final(self):
+        self.lesson(topic="I1")
+        sid = self.s["id"]
+        p = self.pupil_yes(self.s["joinCode"], self.c[0])
+        respond = lambda aid, v, r: p.post("/api/p/lesson/activity/respond",
+                                           {"activityId": aid, "version": v, "response": r})
+        self.t.post(f"/api/t/sessions/{sid}/activity/start", {"id": "PY-POLL-TYP"})
+        v = p.get("/api/p/lesson/activity").json["version"]
+        self.assertEqual(respond("PY-POLL-TYP", v, {"choice": 0, "confidence": 60}).status, 200)
+        r = respond("PY-POLL-TYP", v, {"choice": 2, "confidence": 90})
+        self.assertEqual(r.status, 400)
+        self.assertIn("nedá sa zmeniť", r.json["error"])
+        self.assertEqual(p.get("/api/p/lesson/activity").json["mine"]["choice"], 0)
+        # a prediction: its "why" once afterwards, with the same prediction
+        self.t.post(f"/api/t/sessions/{sid}/activity/start", {"id": "PY-PRED-PLUS"})
+        v = p.get("/api/p/lesson/activity").json["version"]
+        self.assertEqual(respond("PY-PRED-PLUS", v, {"choice": 1, "confidence": 50}).status, 200)
+        self.assertEqual(respond("PY-PRED-PLUS", v, {"choice": 0, "confidence": 50, "text": "lebo"}).status, 400)
+        r = respond("PY-PRED-PLUS", v, {"choice": 1, "confidence": 50, "text": "lebo sú to texty"})
+        self.assertEqual(r.status, 200, r.text)
+        self.assertTrue(r.json["mine"]["explanation"])
+        self.assertEqual(respond("PY-PRED-PLUS", v, {"choice": 1, "confidence": 50, "text": "iné"}).status, 400)
+        resp = [x for x in lines(self.log) if x["kind"] == "activity_response"
+                and x["activityId"] == "PY-PRED-PLUS"]
+        self.assertEqual([x["revision"] for x in resp], [0, 1])
+
+    def test_reveal_shows_the_class_a_real_result(self):
+        self.lesson(topic="I1")
+        sid = self.s["id"]
+        p = self.pupil_yes(self.s["joinCode"], self.c[0])
+        q = self.pupil_yes(self.s["joinCode"], self.c[1])
+        start = lambda aid: self.t.post(f"/api/t/sessions/{sid}/activity/start", {"id": aid})
+        reveal = lambda: self.t.post(f"/api/t/sessions/{sid}/activity/reveal")
+        # the hands-on task of the complaint: its answer and the class's results
+        start("PY-LAB-IF")
+        view = p.get("/api/p/lesson/activity").json
+        self.assertNotIn("explain", view["activity"])         # not before the reveal
+        p.post("/api/p/lesson/activity/respond", {"activityId": "PY-LAB-IF", "version": view["version"],
+               "response": {"result": {"completed": True, "value": 11}, "text": "Batéria vydrží."}})
+        self.assertTrue(self.t.get(f"/api/t/sessions/{sid}").json["lesson"]["live"]["revealable"])
+        self.assertEqual(reveal().status, 200)
+        view = q.get("/api/p/lesson/activity").json
+        self.assertTrue(view["revealed"])
+        self.assertIn("Batéria vydrží", view["activity"]["explain"])
+        res = view["results"]
+        self.assertEqual((res["n"], res["viewers"], res["completed"], res["n_text"]), (1, 2, 1, 1))
+        self.assertNotIn("texts", res)                       # the class never gets anyone's text
+        # an open question with a model answer, and the class's confidence
+        start("VS-EXIT")
+        v = p.get("/api/p/lesson/activity").json["version"]
+        p.post("/api/p/lesson/activity/respond", {"activityId": "VS-EXIT", "version": v,
+                                                   "response": {"text": "premenné", "confidence": 85}})
+        reveal()
+        res = q.get("/api/p/lesson/activity").json["results"]
+        self.assertEqual((res["confidence_mean"], res["confidence_bins"]), (85.0, [0, 0, 0, 0, 1]))
+        start("PY-REFL-ALGORITMUS")
+        reveal()
+        self.assertIn("postup krokov", q.get("/api/p/lesson/activity").json["activity"]["explain"])
+        # an animation has nothing to publish
+        start("PY-ANIM-PROGRAM")
+        self.assertFalse(self.t.get(f"/api/t/sessions/{sid}").json["lesson"]["live"]["revealable"])
+        self.assertEqual(reveal().status, 400)
+
     def test_phase(self):
         self.lesson()
         r = self.t.post(f"/api/t/sessions/{self.s['id']}/phase", {"phase": "vyklad"})
@@ -1007,6 +1117,34 @@ class TestRecovery(Base):
         r = p2.post("/api/p/test/start", {"part": "I1-T1"})
         self.assertTrue(r.json["resumed"])
         self.assertEqual(r.json["answered"], answered)
+
+    def test_the_shown_solution_survives_a_restart(self):
+        c = self.codes()
+        s = self.session(topic="I1")
+        sid = s["id"]
+        self.part(sid, "lesson", release=False)
+        p = self.pupil_yes(s["joinCode"], c[0])
+        for tid in ("U1", "U2"):
+            self.t.post(f"/api/t/sessions/{sid}/task/release", {"taskId": tid})
+        self.t.post(f"/api/t/sessions/{sid}/solution/show", {"taskId": "U1"})
+        self.t.post(f"/api/t/sessions/{sid}/solution/show", {"taskId": "U2"})   # replaces U1
+        seen = p.get("/api/p/lesson/solution").json["solution"]
+        self.assertEqual((seen["taskId"], seen["version"]), ("U2", 2))
+        self.w.restart()
+        self.t.app = self.w.app
+        room = self.room(sid)
+        self.assertEqual(room.lesson.pulse("X")["solution"], {"taskId": "U2", "version": 2})
+        self.assertEqual(room.lesson.solution_state()["seen"], 1)         # the view is not lost
+        p2 = self.w.pupil(s["joinCode"], c[0])
+        self.assertEqual(p2.get("/api/p/lesson/solution").json["solution"]["taskId"], "U2")
+        views = [e for e in lines(self.school_dir() / f"events_{sid}.jsonl") if e["kind"] == "solution_view"]
+        self.assertEqual(len(views), 1)                                  # not written again
+        self.t.post(f"/api/t/sessions/{sid}/solution/show", {"taskId": "U1"})
+        self.assertEqual(p2.get("/api/p/lesson/solution").json["solution"]["version"], 3)
+        self.t.post(f"/api/t/sessions/{sid}/solution/hide", {})
+        self.w.restart()
+        self.t.app = self.w.app
+        self.assertIsNone(self.room(sid).lesson.pulse("X")["solution"])  # hidden stays hidden
 
 
 # =========================================================================
@@ -2099,8 +2237,9 @@ class TestLockdown(Base):
         self.part(self.sid, "lesson")
         self.assertEqual(p.post("/api/p/lesson/next").status, 200)
         self.beat(p, events=[{"seq": 1, "kind": "blur"}])
-        for path in ("next", "ask", "attempt", "skip", "solution", "explain", "activity/respond"):
+        for path in ("next", "ask", "attempt", "skip", "activity/respond"):
             self.assertEqual(p.post(f"/api/p/lesson/{path}", {"taskId": "U1"}).status, 423, path)
+        self.assertEqual(p.get("/api/p/lesson/solution").status, 423)
         self.assertEqual(p.get("/api/p/lesson/pulse").status, 200)
 
     def test_purge_forgets_the_lock(self):

@@ -298,6 +298,13 @@ ACTIVITY_CLOSED = "activity_closed"
 ACTIVITY_VIEW = "activity_view"
 ACTIVITY_RESPONSE = "activity_response"
 ACTIVITY_ENGAGEMENT = "activity_engagement"
+# the teacher showed the worked solution of a launched mandatory task to the class
+# (class-level, `taskId`, `version`) and hid it again (`reason`: teacher, replaced,
+# part; `seen`: how many pupils' pages showed it); the pupil's page showed it
+# (once per showing, `taskId`, `version`, `currentTask`: what the pupil was on)
+SOLUTION_SHOWN = "solution_shown"
+SOLUTION_HIDDEN = "solution_hidden"
+SOLUTION_VIEW = "solution_view"
 SERVER_START = "server_start"
 LOCKDOWN = "lockdown"            # the screen lock: locked / unlocked / reload, with the part
 SAFETY = "safety"                # the assistant's child-safety filters (G and A): what and where

@@ -295,7 +295,8 @@
         "kepler": false,
         "speeds": false
       },
-      "ask": "Ktorej planéte trvá jeden obeh najkratšie a ktorej najdlhšie? Ako to súvisí so vzdialenosťou od Slnka?"
+      "ask": "Ktorej planéte trvá jeden obeh najkratšie a ktorej najdlhšie? Ako to súvisí so vzdialenosťou od Slnka?",
+      "explain": "Najkratší obeh má Merkúr (asi 88 dní), najdlhší Saturn (asi 29,5 roka) — z planét v animácii. Čím je planéta ďalej od Slnka, tým dlhšie jej trvá jeden obeh."
     },
     {
       "id": "SS-ANIM-KOMETA",

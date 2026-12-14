@@ -132,6 +132,9 @@ async function sitTest(p, name) {
     await p.waitForURL("**/test");
     await p.waitForSelector(".cs-card");
     await p.screenshot({ path: `${OUT}/03-suhlas.png` });
+    const cs = (await p.textContent(".cs-card")).replace(/\s+/g, " ");
+    if (!cs.includes("Tieto tvoje práva vyplývajú zo základných GDPR pravidiel narábania s údajmi v EÚ.")) throw new Error("the consent does not say where the rights come from");
+    if (/vplyv na známku|rozhodnutie nezobrazuje/.test(cs)) throw new Error("the consent still has the removed sentence");
     await p.click(".cs-card >> text=Súhlasím");
     step("pupil 1 logs in with the session code and lands in the test; agrees");
 

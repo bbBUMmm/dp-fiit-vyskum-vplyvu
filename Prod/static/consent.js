@@ -24,36 +24,39 @@
 
   const CSS = `
 .cs-layer{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;
-  background:rgba(15,17,23,.55);overflow-y:auto}
-.cs-card{width:100%;max-width:560px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;
-  background:var(--surface,#fff);color:var(--ink,#111827);border:1px solid var(--line,#e3e6ee);border-radius:16px;
-  box-shadow:var(--shadow,0 10px 30px rgba(0,0,0,.2));padding:24px;font:16px/1.55 var(--font,system-ui,sans-serif);text-align:left}
-.cs-card h2{font-size:1.25rem;line-height:1.3;margin:0 0 10px;outline:none}
-.cs-lead{margin:0 0 6px;color:var(--ink-2,#374151)}
-.cs-sec{margin:14px 0 0}
-.cs-sec h3{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6b7280);margin:0 0 4px}
+  background:rgba(8,10,22,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow-y:auto}
+.cs-card{width:100%;max-width:580px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;
+  background:var(--surface,#fff);color:var(--ink,#0c0c14);border:1px solid var(--line,#dfdfe6);border-radius:18px;
+  box-shadow:var(--shadow-lg,0 24px 60px rgba(0,0,0,.2));padding:28px 28px 26px;font:16px/1.55 var(--font,system-ui,sans-serif);text-align:left}
+.cs-card h2{font-family:var(--display,Georgia,serif);font-weight:400;font-size:2rem;line-height:1.08;letter-spacing:-.01em;margin:0 0 10px;outline:none}
+.cs-lead{margin:0 0 6px;color:var(--ink-2,#28283c)}
+.cs-sec{margin:18px 0 0}
+.cs-sec h3{font-family:var(--mono,ui-monospace,monospace);font-size:.68rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#5f6075);margin:0 0 6px}
 .cs-sec ul{margin:0;padding-left:20px}
-.cs-sec li{margin:3px 0}
-.cs-foot{position:sticky;bottom:-24px;margin:16px -24px -24px;padding:14px 24px 16px;background:var(--surface,#fff);
-  border-top:1px solid var(--line,#e3e6ee);box-shadow:0 -10px 18px -14px rgba(0,0,0,.35)}
-.cs-q{font-weight:700;margin:0 0 10px}
+.cs-sec li{margin:4px 0}
+.cs-sec li::marker{color:var(--primary,#1450b0)}
+.cs-note{margin:10px 0 0;font-size:.88rem;color:var(--muted,#5f6075)}
+.cs-foot{position:sticky;bottom:-26px;margin:20px -28px -26px;padding:16px 28px 18px;background:var(--surface,#fff);
+  border-top:1px solid var(--line,#dfdfe6);box-shadow:0 -12px 18px -16px rgba(0,0,0,.35)}
+.cs-q{font-weight:650;margin:0 0 10px}
 .cs-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cs-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.cs-btn{appearance:none;font:inherit;font-weight:650;min-height:48px;padding:10px 16px;border-radius:12px;cursor:pointer;
-  background:var(--surface,#fff);color:var(--primary,#3f3cbb);border:2px solid var(--primary,#3f3cbb)}
-.cs-btn:hover:not(:disabled){background:var(--primary-soft,#eceafe)}
-.cs-btn:focus-visible{outline:none;box-shadow:var(--focus,0 0 0 3px rgba(63,60,187,.35))}
-.cs-btn:disabled{opacity:.55;cursor:not-allowed}
-.cs-btn.cs-solid{background:var(--primary,#3f3cbb);color:var(--primary-ink,#fff)}
-.cs-btn.cs-solid:hover:not(:disabled){background:var(--primary-hover,#34319e)}
-.cs-btn.cs-quiet{border-color:var(--line-strong,#cdd2de);color:var(--ink-2,#374151)}
-.cs-err{color:var(--bad,#b42318);font-size:.92rem;min-height:1.2em;margin-top:10px}
-.cs-status{padding:12px 14px;border-radius:12px;background:var(--surface-2,#f0f2f8);margin:0 0 6px}
-.cs-meta{color:var(--muted,#6b7280);font-size:.75rem;margin:14px 0 0}
-.cs-card details{margin-top:12px}
-.cs-card summary{cursor:pointer;font-weight:600;color:var(--primary,#3f3cbb)}
-@media (max-width:560px){.cs-layer{padding:8px}.cs-card{padding:18px;border-radius:14px}
-  .cs-foot{bottom:-18px;margin:14px -18px -18px;padding:12px 18px 14px}}
+.cs-btn{appearance:none;font:inherit;font-weight:600;min-height:46px;padding:10px 16px;border-radius:10px;cursor:pointer;
+  background:var(--surface,#fff);color:var(--primary,#1450b0);border:1.5px solid var(--primary,#1450b0);transition:background .15s}
+.cs-btn:hover:not(:disabled){background:var(--primary-soft,#e5edfa)}
+.cs-btn:focus-visible{outline:none;box-shadow:var(--focus,0 0 0 3px rgba(20,80,176,.28))}
+.cs-btn:disabled{opacity:.5;cursor:not-allowed}
+.cs-btn.cs-solid{background:var(--primary,#1450b0);color:var(--primary-ink,#fff)}
+.cs-btn.cs-solid:hover:not(:disabled){background:var(--primary-hover,#0f3f8f)}
+.cs-btn.cs-quiet{border-color:var(--line-strong,#c8c8d3);color:var(--ink-2,#28283c)}
+.cs-btn.cs-quiet:hover:not(:disabled){background:var(--surface-2,#f4f4f7)}
+.cs-err{color:var(--bad,#b42318);font-size:.9rem;min-height:1.2em;margin-top:10px}
+.cs-status{padding:12px 14px;border-radius:10px;background:var(--surface-2,#f4f4f7);border:1px solid var(--line,#dfdfe6);margin:0 0 6px}
+.cs-meta{font-family:var(--mono,ui-monospace,monospace);color:var(--muted,#5f6075);font-size:.68rem;letter-spacing:.04em;margin:16px 0 0}
+.cs-card details{margin-top:14px}
+.cs-card summary{cursor:pointer;font-weight:600;color:var(--primary,#1450b0)}
+@media (max-width:560px){.cs-layer{padding:8px}.cs-card{padding:20px 18px;border-radius:14px}.cs-card h2{font-size:1.7rem}
+  .cs-foot{bottom:-20px;margin:16px -18px -20px;padding:12px 18px 14px}}
 @media (prefers-reduced-motion:reduce){.cs-layer *{transition:none!important}}
 `;
 
@@ -115,10 +118,12 @@
 
   function title(text) { return h("h2", { id: "cs-title", tabindex: "-1", text }); }
 
+  // the rights end with where they come from (rightsNote), under the last point
   function sections(t) {
-    const sec = (head, items) => h("div", { class: "cs-sec" },
-      h("h3", { text: head }), h("ul", {}, items.map((x) => h("li", { text: x }))));
-    return [sec(t.recordedTitle, t.recorded), sec(t.notRecordedTitle, t.notRecorded), sec(t.rightsTitle, t.rights)];
+    const sec = (head, items, note) => h("div", { class: "cs-sec" },
+      h("h3", { text: head }), h("ul", {}, items.map((x) => h("li", { text: x }))),
+      note ? h("p", { class: "cs-note", text: note }) : null);
+    return [sec(t.recordedTitle, t.recorded), sec(t.notRecordedTitle, t.notRecorded), sec(t.rightsTitle, t.rights, t.rightsNote)];
   }
 
   function message(e) {

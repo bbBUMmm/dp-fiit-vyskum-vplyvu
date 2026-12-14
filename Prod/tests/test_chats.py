@@ -174,18 +174,16 @@ class TestReplyRecords(ChatBase):
         finally:
             w.close()
 
-    def test_the_gate_feedback(self):
+    def test_the_teachers_solution_in_the_timeline(self):
         s, room = self.start()
         p, task = self.join(s)
-        r = p.post("/api/p/lesson/explain", {"taskId": task, "text": "neviem"}).json
-        ex = self.recs(s, "self_explanation")[-1]
-        self.assertFalse(ex["accepted"])
-        self.assertEqual(ex["replyText"], r["reason"])
-        r = p.post("/api/p/lesson/explain", {"taskId": task, "text":
-                                            "b dostane hodnotu a v tom momente, teda 5, lebo sa kopíruje číslo"}).json
-        ex = self.recs(s, "self_explanation")[-1]
-        self.assertTrue(ex["accepted"])
-        self.assertEqual(ex["replyText"], r["reason"])
+        self.assertEqual(self.t.post(f"/api/t/sessions/{s['id']}/solution/show",
+                                     {"taskId": task}).status, 200)
+        sol = p.get("/api/p/lesson/solution").json["solution"]
+        self.assertEqual(sol["taskId"], task)
+        p.get("/api/p/lesson/solution")                      # the same showing: one record
+        views = self.recs(s, "solution_view")
+        self.assertEqual([(x["taskId"], x["version"]) for x in views], [(task, 1)])
 
     def test_why_claude_stopped(self):
         setup = self.w.ctx.assistant_setup
@@ -230,8 +228,8 @@ class TestChatFiles(ChatBase):
         p.post("/api/p/lesson/ask", {"taskId": task, "prompt": "a teraz?"})       # too soon
         p.post("/api/p/lesson/attempt", {"taskId": task, "answer": "5 5", "correct": False,
                                          "confidence": 40})
-        p.post("/api/p/lesson/solution", {"taskId": task})
-        p.post("/api/p/lesson/explain", {"taskId": task, "text": "neviem"})
+        self.t.post(f"/api/t/sessions/{s1['id']}/solution/show", {"taskId": task})
+        p.get("/api/p/lesson/solution")
         p.post("/api/p/lesson/ask", {"taskId": task, "prompt": "stratená", "clientId": "x-1",
                                      "askedAt": MS, "undelivered": True})
         q, qtask = self.join(s1, 1)
@@ -278,7 +276,7 @@ class TestChatFiles(ChatBase):
         self.assertEqual((k["use"]["prompts"], g["use"]["prompts"]), (1, 0))
         self.assertIsNone(g["stoppedAt"])                                      # still running
         kinds = [x["type"] for x in a["timeline"]]
-        for want in ("task", "prompt", "attempt", "solution_requested", "explanation"):
+        for want in ("task", "prompt", "attempt", "solution_view"):
             self.assertIn(want, kinds)
         self.assertEqual([x["type"] for x in k["timeline"]], ["task", "prompt", "task_skipped"])
         task = a["timeline"][0]
@@ -298,7 +296,7 @@ class TestChatFiles(ChatBase):
                      "(položená 06.12.2025 ", "-> neodoslaná pre výpadok spojenia",
                      "-> neprijatá: na hodine bez AI (K) asistent nie je",
                      "odpoveď žiaka (3 znaky, text sa neukladá) — žiak označil: nesprávne, istota 40 %",
-                     "žiak si vypýtal riešenie", "brána: neprijaté", "brána odpovedala: ",
+                     "učiteľ ukázal triede riešenie úlohy U1",
                      "žiak úlohu preskočil", "model:      seq-1"):
             self.assertIn(want, txt)
         self.assertNotIn("model:      ", txt.split("2. FYZIKA")[1].split("3. MATEMATIKA")[0])

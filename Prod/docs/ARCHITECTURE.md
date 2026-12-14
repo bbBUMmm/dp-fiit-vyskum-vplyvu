@@ -146,7 +146,7 @@ RUNS/test_run_<School>_<DD-MM-YYYY>_<HH-MM-SS>/    one per test run switched on
                          topic, condition), every prompt with the answer the pupil saw,
                          the model's own text where the output filter or A's guard
                          changed it, the safety interventions up front, and around
-                         them the tasks, attempts, solution requests and the gate
+                         them the tasks, attempts and the solutions the teacher showed
     CHATS/_INDEX.txt     the class at a glance: prompts, replies and interventions
 ```
 
@@ -186,7 +186,9 @@ device is refused while the first is active and may take over after two minutes
 
 **The lesson.** Exactly the kit's: K refuses the assistant at the server; G sends
 history and the text; A sends the system prompt, knowledge state and history, guards
-the reply and gates the worked solution behind a self-explanation. The scrubbed text
+the reply. The worked solution reaches the pupils only when the teacher shows it to
+the whole class (`solution_shown`, `solution_view` per pupil, `solution_hidden`); the
+pupil has no button for it, in any condition. The scrubbed text
 is what is stored and what is sent to the model; only the PEQI label reads the raw
 text, in memory. Every prompt is written: `prompt` when the assistant gets it (the
 records that follow carry its `promptId`), `prompt_unanswered` with a `reason` when
@@ -197,11 +199,11 @@ text the pupil saw (`replyText`): on `assistant_reply` the model's reply after t
 output filter and A's guard, with `modelText` when one of them changed it,
 `stopReason`, and in A the `hintLevel` and `mastery` it was written for; on
 `safety` (input) the crisis or refusal text; on `provider_error` the limit or failure
-text; on `self_explanation` the gate's feedback. The reply is stored as shown, not
+text. The reply is stored as shown, not
 scrubbed: the model only ever got scrubbed text.
 
 **Recovery.** At start the registry loads the open sessions from the database and
-replays their logs: tasks completed, knowledge state, unlocked solutions, consent,
+replays their logs: tasks completed, knowledge state, the solution on the screens, consent,
 test sittings with their answers. Staff tokens survive (database); pupil tokens do
 not (memory) — their pages log in again.
 
@@ -261,7 +263,7 @@ closed ones in the files; markers stay; the code is not written to the audit log
 | UC-P2 consent: agree, refuse, change, withdraw | `/api/p/consent` | `TestConsent` |
 | UC-P3 sit a test or questionnaire, continue after a crash | `/api/p/test/*` | `TestTests`, `TestRecovery` |
 | UC-P4 work on tasks: attempt, confidence, skip; wait for the teacher's launch | `/api/p/lesson/next,attempt,skip` | `TestLesson`, `test_mandatory.TestWaiting` |
-| UC-P5 ask the assistant; explain to unlock the solution | `/api/p/lesson/ask,solution,explain` | `TestLesson` |
+| UC-P5 ask the assistant; see the solution the teacher shows | `/api/p/lesson/ask,solution` | `TestLesson` |
 | UC-P7 ask the assistant about a live activity (G, A) | `/api/p/lesson/ask` with `activityId` | `test_mandatory.TestActivityAssistant` |
 | UC-P6 live activities | `/api/p/lesson/pulse,activity,...` | `TestLesson.test_activities_live_and_school_library` |
 | UC-T1 log in, see my classes | `/api/t/login`, `/api/t/me`, `/api/t/classes` | `TestStaff` |

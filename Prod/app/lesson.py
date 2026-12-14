@@ -9,8 +9,7 @@ places, both in `ask`:
     K : the assistant refuses at the server; the attempt is logged
     G : messages = history + user text                    (no system prompt)
     A : messages = system prompt + knowledge state + history + user text,
-        the reply passes the output guard, and the worked solution is behind
-        the self-explanation gate
+        and the reply passes the output guard
 
 What is new, and only around the lesson, never inside it:
   * every record also tells RUNS which pupil's file to rewrite (LessonLog);
@@ -26,7 +25,7 @@ What is new, and only around the lesson, never inside it:
     too soon, locked, or delivered late by the page after a network outage);
   * every answer is written with the text the pupil saw (`replyText`: the
     model's reply, the filter's crisis or refusal text, the limit or failure
-    text, the gate's feedback), and the model's own text when the output
+    text), and the model's own text when the output
     filter or A's guard changed it (`modelText`); in A also the hint level and
     the mastery the reply was written for. RUNS: CHATS/<code>.txt per pupil.
   * the mandatory tasks -- the lesson's main sequence, U1-U8 -- reach the
@@ -39,6 +38,11 @@ What is new, and only around the lesson, never inside it:
     (`activityId` instead of `taskId`), in G and A the same way as about a
     task: G gets the conversation alone, A the activity as its task, the guard
     and the per-turn state. The activity itself stays identical in K, G and A.
+  * the worked solution of a mandatory task reaches the pupils only when the
+    teacher shows it on the dashboard (`show_solution`, SOLUTION_SHOWN), the same
+    in K, G and A: the page shows it above the pupil's own work until the
+    teacher hides it (SOLUTION_HIDDEN); each pupil's page writes SOLUTION_VIEW
+    once per showing. The pupil has no button for it.
 """
 from __future__ import annotations
 
@@ -130,7 +134,6 @@ class PupilState:
         self.state = KnowledgeState(skills)
         self.completed: set[str] = set()
         self.skipped: set[str] = set()
-        self.explained: set[str] = set()
         self.turns: list[dict] = []
         self.replies: list[str] = []      # this episode's replies, memory only
         # the conversations about live activities, one per activity showing
@@ -171,6 +174,10 @@ class LessonRoom:
         # the mandatory tasks the teacher launched, in the order of launching
         self.released: list[str] = []
         self.released_at: dict[str, float] = {}
+        # the worked solution the teacher shows the class: {taskId, version, at}
+        self.solution_shown: dict | None = None
+        self.solution_version = 0
+        self.solution_seen: set[str] = set()        # pupils whose page showed it
         runs = session.ctx.runs
         self.log = LessonLog(log_path, salt="unused-here", session=session.id,
                              condition=self.condition, period=period, context=context,
@@ -272,6 +279,20 @@ class LessonRoom:
                         self.live.add(e["definition"], adhoc=False)
                     except act.ActivityError:
                         pass
+                elif kind == ev.SOLUTION_SHOWN and e.get("taskId") in self.main:
+                    # the solution on the screens stays there after a restart
+                    v = _int(e.get("version"), 0, 10 ** 6)
+                    self.solution_version = max(self.solution_version, v)
+                    try:
+                        at = ev._ts(e["timestamp"]).timestamp()
+                    except (KeyError, TypeError, ValueError):
+                        at = time.time()
+                    self.solution_shown = dict(taskId=e["taskId"], version=v, at=at)
+                    self.solution_seen = set()
+                elif kind == ev.SOLUTION_HIDDEN and self.solution_shown \
+                        and e.get("version") == self.solution_shown["version"]:
+                    self.solution_shown = None
+                    self.solution_seen = set()
                 continue
             if not p:
                 continue
@@ -293,12 +314,13 @@ class LessonRoom:
             elif kind == ev.ADAPTIVE_DECISION and e.get("action") == "skip_mastered" \
                     and e.get("task_id"):
                 s.completed.add(e["task_id"])
-            elif kind == ev.SOLUTION_UNLOCKED and tid:
-                s.explained.add(tid)
             elif kind == ev.LOGIN and e.get("device"):
                 s.devices.add(e["device"])
             elif kind == ev.PROMPT_SENT:
                 s.asked += 1
+            elif kind == ev.SOLUTION_VIEW and self.solution_shown \
+                    and e.get("version") == self.solution_shown["version"]:
+                self.solution_seen.add(p)
             if kind in (ev.PROMPT_SENT, ev.PROMPT_UNANSWERED) and e.get("clientId"):
                 s.client_ids.add(e["clientId"])
         hidden = set(self.main) - set(self.released)
@@ -402,7 +424,6 @@ class LessonRoom:
             return {"done": False, "taskId": t.id, "prompt": t.prompt, "skill": t.skill,
                     "skillLabel": self.lesson.skill_labels.get(t.skill, ""),
                     "hintLevel": hint_level, "kind": kind,
-                    "explained": t.id in s.explained,
                     "index": index, "total": len(self.main), "completed": done_main,
                     "released": len(self.released)}
 
@@ -413,6 +434,9 @@ class LessonRoom:
         with self.lock:
             self.log.emit(ev.LESSON_PART_STARTED, ev.CLASS, mandatory=list(self.main),
                           released=len(self.released), phase=self.phase)
+        # a solution still on the screens when the lesson stopped does not come
+        # back with it: the teacher shows it again if they want to
+        self.hide_solution(reason="part")
 
     def release_task(self, tid: str) -> dict:
         """The teacher launches one mandatory task. From now on it is handed out
@@ -439,6 +463,7 @@ class LessonRoom:
         with self.lock:
             sess = list(self.pupils.values())
             released = list(self.released)
+            shown = self.solution_shown["taskId"] if self.solution_shown else None
         out = []
         for i, tid in enumerate(self.main, 1):
             t = self.by_id[tid]
@@ -448,6 +473,7 @@ class LessonRoom:
                 released=tid in released,
                 order=released.index(tid) + 1 if tid in released else None,
                 releasedAt=self.released_at.get(tid),
+                solutionShown=tid == shown,
                 working=sum(1 for x in sess if x.current is not None
                             and (x.current == tid or self.main_of.get(x.current) == tid)),
                 done=sum(1 for x in sess if tid in x.completed and tid not in x.skipped),
@@ -825,40 +851,6 @@ class LessonRoom:
             except Exception as e:                   # noqa: BLE001
                 log("error", "assistant counter", error=str(e))
 
-    def solution(self, p: str, b: dict) -> dict:
-        """Asking for the solution is help-seeking behaviour: logged in every
-        condition. Only A has the gate; K and G see it at the end of the lesson."""
-        s = self.touch(p)
-        t = self._task(b)
-        with s.lock:
-            self.log.emit(ev.SOLUTION_REQUESTED, p, taskId=t.id)
-            if self.condition != "A":
-                return {"mode": "later"}
-            if t.id in s.explained:
-                return {"mode": "unlocked", "solution": t.solution or t.answer}
-        return {"mode": "gate"}
-
-    def explain(self, p: str, b: dict) -> dict:
-        """The self-explanation gate. Only condition A has one."""
-        s = self.touch(p)
-        t = self._task(b)
-        text = str(b.get("text") or "")[:4000]
-        with s.lock:
-            if self.condition != "A":
-                s.explained.add(t.id)
-                return {"accepted": True, "reason": ""}
-            res = check_self_explanation(text)
-            stored, removed = self.scrubber.clean(text)
-            self.log.emit(ev.SELF_EXPLANATION, p, taskId=t.id, accepted=res.accepted,
-                          checks=res.checks, text=stored, chars=len(text),
-                          replyText=res.reason, **({"scrubbed": removed} if removed else {}))
-            out = {"accepted": res.accepted, "reason": res.reason}
-            if res.accepted:
-                s.explained.add(t.id)
-                self.log.emit(ev.SOLUTION_UNLOCKED, p, taskId=t.id)
-                out["solution"] = t.solution or t.answer
-        return out
-
     def telemetry(self, p: str, b: dict) -> dict:
         """Interaction counters since the last beat; never any content."""
         self.touch(p)
@@ -876,8 +868,68 @@ class LessonRoom:
 
     def pulse(self, p: str) -> dict:
         self.touch(p)
+        with self.lock:
+            sol = self.solution_shown
+            solution = dict(taskId=sol["taskId"], version=sol["version"]) if sol else None
         return {"activity": self.live.pulse(), "phase": self.phase, "now": time.time(),
-                "me": p[:4], "released": len(self.released)}
+                "me": p[:4], "released": len(self.released), "solution": solution}
+
+    # --- the worked solution, shown by the teacher ---------------------------------
+    def show_solution(self, tid: str) -> dict:
+        """The teacher shows the worked solution of one launched mandatory task to
+        the whole class. One at a time: showing another replaces it."""
+        if tid not in self.main:
+            raise HttpError(400, "Taká povinná úloha v tejto hodine nie je.")
+        with self.lock:
+            if tid not in self.released:
+                raise HttpError(409, "Riešenie ukážete pri úlohe, ktorú ste už spustili.")
+            if self.solution_shown and self.solution_shown["taskId"] == tid:
+                return {"ok": True, "already": True, "solution": dict(self.solution_shown)}
+            prev = self.solution_shown
+            if prev:
+                self.log.emit(ev.SOLUTION_HIDDEN, ev.CLASS, taskId=prev["taskId"],
+                              version=prev["version"], reason="replaced",
+                              seen=len(self.solution_seen))
+            self.solution_version += 1
+            self.solution_shown = dict(taskId=tid, version=self.solution_version,
+                                       at=time.time())
+            self.solution_seen = set()
+            self.log.emit(ev.SOLUTION_SHOWN, ev.CLASS, taskId=tid,
+                          version=self.solution_version,
+                          index=self.main.index(tid) + 1, phase=self.phase)
+            return {"ok": True, "solution": dict(self.solution_shown)}
+
+    def hide_solution(self, reason: str = "teacher") -> dict:
+        with self.lock:
+            cur = self.solution_shown
+            if not cur:
+                return {"ok": True, "already": True}
+            self.log.emit(ev.SOLUTION_HIDDEN, ev.CLASS, taskId=cur["taskId"],
+                          version=cur["version"], reason=reason,
+                          seen=len(self.solution_seen))
+            self.solution_shown = None
+            self.solution_seen = set()
+        return {"ok": True}
+
+    def solution_for(self, p: str) -> dict:
+        """What the pupil's page shows while the teacher shows a solution; the
+        first fetch of each showing is the pupil's SOLUTION_VIEW."""
+        self.touch(p)
+        with self.lock:
+            cur = self.solution_shown
+            if not cur:
+                return {"solution": None}
+            t = self.by_id[cur["taskId"]]
+            first = p not in self.solution_seen
+            self.solution_seen.add(p)
+            if first:
+                self.log.emit(ev.SOLUTION_VIEW, p, taskId=t.id, version=cur["version"],
+                              currentTask=self.state_for(p).current)
+            i = self.main.index(t.id) + 1
+            return {"solution": dict(taskId=t.id, version=cur["version"], label=f"Ú{i}",
+                                     index=i, total=len(self.main), prompt=t.prompt,
+                                     skillLabel=self.lesson.skill_labels.get(t.skill, ""),
+                                     text=t.solution or t.answer or "")}
 
     def activity(self, p: str) -> dict:
         self.touch(p)
@@ -977,16 +1029,26 @@ class LessonRoom:
                         guard_violations=c.get(ev.GUARD_VIOLATION, 0),
                         latency_ms_median=lat[len(lat) // 2] if lat else None),
             mandatory=self.mandatory(),
+            solution=self.solution_state(),
             live=self.live_state(),
             history=self.live.history[-12:])
+
+    def solution_state(self) -> dict | None:
+        with self.lock:
+            cur = self.solution_shown
+            if not cur:
+                return None
+            return dict(cur, label=f"Ú{self.main.index(cur['taskId']) + 1}",
+                        seen=len(self.solution_seen))
 
     def live_state(self) -> dict | None:
         with self.live.lock:
             cur = self.live.current
             if not cur:
                 return None
-            return dict(cur, activity=self.live.library[cur["id"]],
-                        results=self.live.results())
+            a = self.live.library[cur["id"]]
+            return dict(cur, activity=a, results=self.live.results(),
+                        revealable=act.revealable(a))
 
     def library(self) -> dict:
         with self.live.lock:

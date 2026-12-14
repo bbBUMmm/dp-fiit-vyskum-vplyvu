@@ -34,17 +34,16 @@ In a Safe Exam Browser session every pupil request also carries `X-Seb-Url` and
 | method | path | body → answer |
 |---|---|---|
 | GET | `/api/p/lesson/config` | → `{condition, topic, subject, assistantEnabled, adaptive, nTasks, part}` |
-| GET | `/api/p/lesson/pulse` | → `{activity, phase, part, closed, released}` — the page's 3-second beat; `released`: how many mandatory tasks the teacher launched (a waiting page fetches `next` when it changes) |
+| GET | `/api/p/lesson/pulse` | → `{activity, phase, part, closed, released, solution}` — the page's 2-second beat; `released`: how many mandatory tasks the teacher launched (a waiting page fetches `next` when it changes); `solution`: `{taskId, version}` of the worked solution the teacher shows the class, or `null` |
 | POST | `/api/p/lesson/next` | → the next task among those the teacher launched `{taskId, prompt, skillLabel, index, total, kind, released}`; `{waiting: true, released, total, completed}` when none is launched yet or the pupil has done every launched one (nothing is written); `{done: true}` only when all are launched and done |
 | POST | `/api/p/lesson/attempt` | `{taskId, answer, correct, confidence, pastedFromAssistant}` → `{ok, correct, mastery}` |
 | POST | `/api/p/lesson/skip` | `{taskId}` |
 | POST | `/api/p/lesson/ask` | `{taskId, prompt, draft, clientId}` → `{text}` or `{text, degraded: true}`, or `{text, safety: "crisis"\|"block"}` when the safety filter answered without the model (docs/ASSISTANT.md); 403 in K and outside the lesson part; 423 locked; 429 too fast; every refused prompt is still written (`prompt_unanswered`). `{activityId, version, prompt, clientId}` instead of `taskId`: a question about the live activity on the screens (G, A), a conversation of its own per showing; 409 `activity_closed` when that showing is no longer on; 409 `animation` for any prompt while an animation is on the screens (the assistant is off). `{taskId \| activityId+version, prompt, clientId, askedAt, undelivered: true}`: a prompt the page could not send, only written (once per `clientId`) → `{logged}`, in any part, also when locked |
-| POST | `/api/p/lesson/solution` | `{taskId}` → `{mode: later\|gate\|unlocked, solution?}` |
-| POST | `/api/p/lesson/explain` | `{taskId, text}` → `{accepted, reason, solution?}` (the gate of A) |
+| GET | `/api/p/lesson/solution` | → `{solution: {taskId, version, label, index, total, prompt, skillLabel, text}}` while the teacher shows a worked solution, else `{solution: null}`; the first fetch of each showing is the pupil's `solution_view`. The pupil cannot ask for a solution: only the teacher shows one (K, G and A alike) |
 | POST | `/api/p/lesson/event` | `{kind: first_keystroke\|copy\|paste, taskId, activityId?, ...}` (`activityId`: the activity's window was open) |
 | POST | `/api/p/lesson/telemetry` | `{clicks, keys, focusLoss, hiddenMs, activeMs, idleMs, taskId, view}` |
 | GET | `/api/p/lesson/activity` | → the live activity as the pupil may see it (no key before reveal) |
-| POST | `/api/p/lesson/activity/respond` | `{activityId, version, response}` → `{ok, mine}` |
+| POST | `/api/p/lesson/activity/respond` | `{activityId, version, response}` → `{ok, mine}`; one answer per pupil and showing: a second one is refused (400), except the "why" under a prediction, once, with the same prediction (`mine.explanation`) |
 | POST | `/api/p/lesson/activity/engage` | `{activityId, version, steps, plays, msVisible, predictions, predictionsCorrect}` |
 
 ### A test or questionnaire (bodies carry `part`, the form the page shows)
@@ -55,7 +54,7 @@ In a Safe Exam Browser session every pupil request also carries `X-Seb-Url` and
 | POST | `/api/p/test/start` | `{part}` → `{total, answered, resumed, consent}`; 409 `done` when already finished, 409 on a second active device |
 | POST | `/api/p/test/item` | `{part}` → `{done:false, index, total, item}` or `{done:true, answered}` |
 | POST | `/api/p/test/answer` | `{part, item_id, raw, jol?, paste_events, blur_seconds, revisions}` → `{ok}`; `raw: "?"` = "I don't know" |
-| POST | `/api/p/test/ping` | `{part}` → `{ok, part, changed, closed?}` — the heartbeat (keeps the one-sitting lock) |
+| POST | `/api/p/test/ping` | `{part}` → `{ok, part, changed, closed?}` — the 2-second heartbeat (keeps the one-sitting lock); `changed`: the teacher started another part, the page follows (another test or questionnaire starts in place, without a reload) |
 
 ## Staff — header `X-Auth`
 
@@ -76,8 +75,10 @@ In a Safe Exam Browser session every pupil request also carries `X-Seb-Url` and
 | GET | `/api/t/sessions/{sid}/library` | | → activity packs of the topic + the school's library |
 | POST | `/api/t/sessions/{sid}/phase` | teacher, admin | `{phase}` |
 | POST | `/api/t/sessions/{sid}/task/release` | teacher, admin | `{taskId}` (U1–U8): launch a mandatory task → `{ok, mandatory}`, `{ok, already: true}` the second time (nothing written); 409 unless the lesson part runs; 400 for a task that is not mandatory; audited (`task_released`) |
+| POST | `/api/t/sessions/{sid}/solution/show` | teacher, admin | `{taskId}` (a launched U1–U8): the worked solution on every pupil's screen, above the task, until hidden; one at a time (showing another replaces it) → `{ok, solution}`, `{ok, already: true}` for the one shown; 409 unless the lesson part runs or before the task is launched; audited (`solution_shown`) |
+| POST | `/api/t/sessions/{sid}/solution/hide` | teacher, admin | hides it; it also goes when the lesson part stops |
 | POST | `/api/t/sessions/{sid}/activity/start` | teacher, admin | `{id}` |
-| POST | `/api/t/sessions/{sid}/activity/reveal` | teacher, admin | |
+| POST | `/api/t/sessions/{sid}/activity/reveal` | teacher, admin | the class's results on the pupils' screens (counts, the correct answer and its explanation, the confidence), never a pupil's text; 400 for an animation (nothing to publish) |
 | POST | `/api/t/sessions/{sid}/activity/close` | teacher, admin | |
 | POST | `/api/t/sessions/{sid}/activity/create` | teacher, admin | `{definition, start, save}`; `save` keeps it in the school's library |
 | GET | `/api/t/sessions/{sid}/metrics` | admin, viewer; teacher if configured | → `{rows, summary}` |

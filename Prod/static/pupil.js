@@ -181,11 +181,24 @@
     return st.kind === "lesson" ? "/hodina" : st.kind === "test" ? "/test" : "/cakaj";
   };
 
-  // Go to the page for the current part, unless already there.
+  // The part the open page shows (the test page sets it: the questionnaire D0
+  // and the entry test are both /test), and how the page switches to another
+  // part in place -- without a reload, so a locked screen stays in full screen.
+  P.showing = null;
+  P.switchTo = null;
+
+  // Go to the page for the current part, unless already there. The same page
+  // with another part of the teacher's: the page switches itself (P.switchTo),
+  // or loads again.
   P.go = function (st) {
     if (st && st.closed) { P.end(); return false; }      // the lesson ended
-    const target = P.pageFor(st || P.state);
+    st = st || P.state;
+    const target = P.pageFor(st);
     if (location.pathname !== target.split("?")[0]) { P.navigate(target); return false; }
+    if (P.showing && st && st.part && st.part !== P.showing) {
+      if (P.switchTo) P.switchTo(st); else P.navigate(target);
+      return false;
+    }
     return true;
   };
 

@@ -4,67 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233f3cbb%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-size=%2213%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3EAI%3C/text%3E%3C/svg%3E">
-<title>Výskum AI vo výučbe</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Class Lab</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="portal.css">
 </head>
 <body>
-<main class="landing">
-  <div class="landing-inner">
-    <div class="brand"><span class="logo" aria-hidden="true">AI</span><span>Výskum vo výučbe · FIIT STU</span></div>
+<div class="landing">
+  <!-- ==================================================== the brand -->
+  <aside class="landing-brand" aria-label="Class Lab">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">CL</span>
+      <span class="brand-sub">FIIT STU · Výskum vo výučbe</span>
+    </div>
+    <div class="landing-hero">
+      <h1>Class <em>Lab</em></h1>
+      <p>Hodina, úlohy a testy na jednom mieste.</p>
+    </div>
+    <ol class="landing-steps">
+      <li><b>01</b><span>Kód hodiny je na tabuli.</span></li>
+      <li><b>02</b><span>Tvoj kód je na kartičke od učiteľa.</span></li>
+      <li><b>03</b><span>Po prihlásení sa ťa spýtame na súhlas so záznamom.</span></li>
+    </ol>
+  </aside>
 
-    <p id="ended" class="callout callout-good landing-note" role="status" hidden>Hodina sa skončila. Ďakujeme!
-      Kartičku s kódom vráť učiteľovi.</p>
+  <main class="landing-main">
+    <div class="landing-inner">
+      <p id="ended" class="callout callout-good landing-note" role="status" hidden>Hodina sa skončila. Ďakujeme!
+        Kartičku s kódom vráť učiteľovi.</p>
 
-    <!-- ======================================================= pupils -->
-    <section class="card landing-card" aria-labelledby="h-pupil">
-      <h1 id="h-pupil">Zadajte kód</h1>
-      <p class="lead">Kód hodiny je na tabuli. Tvoj kód je na kartičke od učiteľa — nie je to tvoje meno.</p>
-      <form id="pupil-form" class="stack" autocomplete="off" novalidate>
-        <div>
-          <label for="join">Kód hodiny</label>
-          <input id="join" class="code-input" type="text" inputmode="numeric" autocomplete="off"
-                 spellcheck="false" placeholder="napr. 482 913" maxlength="9" required>
-        </div>
-        <div>
-          <label for="code">Tvoj kód</label>
-          <input id="code" class="code-input" type="text" autocomplete="off" autocapitalize="characters"
-                 spellcheck="false" placeholder="napr. GY-K7M4P-Q" maxlength="20" required>
-        </div>
-        <p id="pupil-error" class="field-error" role="alert"></p>
-        <div id="seb-box" class="callout landing-note" hidden>
-          <p><b>Táto hodina beží v aplikácii Safe Exam Browser.</b> Otvor ju tlačidlom nižšie.
-            Ak sa nič nestane, aplikácia na tomto počítači nie je — zavolaj učiteľa.</p>
-          <a id="seb-open" class="btn btn-primary btn-block" href="#">Otvoriť v Safe Exam Browseri</a>
-        </div>
-        <button id="pupil-go" class="btn btn-primary btn-lg btn-block" type="submit">Vstúpiť na hodinu</button>
-      </form>
-      <p class="fineprint">Táto hodina je súčasťou výskumu. Po prihlásení ti ukážeme, čo sa zaznamenáva,
-        a spýtame sa ťa, či súhlasíš. Tvoje meno sa nikde neukladá a nemá to vplyv na známku.</p>
-    </section>
-
-    <!-- ===================================================== teachers -->
-    <section class="card landing-card landing-teacher" aria-labelledby="h-teacher">
-      <h2 id="h-teacher">Alebo sa prihláste</h2>
-      <p class="muted small">Pre učiteľov a výskumníka.</p>
-      <form id="teacher-form" class="stack" novalidate>
-        <div class="grid-2">
+      <!-- ======================================================= pupils -->
+      <section class="card landing-card" aria-labelledby="h-pupil">
+        <div class="eyebrow">Pre žiakov</div>
+        <h1 id="h-pupil">Zadajte kód</h1>
+        <p class="lead">Kód hodiny je na tabuli. Tvoj kód je na kartičke od učiteľa — nie je to tvoje meno.</p>
+        <form id="pupil-form" class="stack" autocomplete="off" novalidate>
           <div>
-            <label for="t-code">Kód učiteľa</label>
-            <input id="t-code" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="40" required>
+            <label for="join">Kód hodiny</label>
+            <input id="join" class="code-input" type="text" inputmode="numeric" autocomplete="off"
+                   spellcheck="false" placeholder="napr. 482 913" maxlength="9" required>
           </div>
           <div>
-            <label for="t-pass">Heslo</label>
-            <input id="t-pass" type="password" autocomplete="current-password" maxlength="200" required>
+            <label for="code">Tvoj kód</label>
+            <input id="code" class="code-input" type="text" autocomplete="off" autocapitalize="characters"
+                   spellcheck="false" placeholder="napr. GY-K7M4P-Q" maxlength="20" required>
           </div>
-        </div>
-        <p id="teacher-error" class="field-error" role="alert"></p>
-        <button id="teacher-go" class="btn btn-secondary btn-block" type="submit">Prihlásiť sa</button>
-      </form>
-    </section>
-  </div>
-</main>
+          <p id="pupil-error" class="field-error" role="alert"></p>
+          <div id="seb-box" class="callout landing-note" hidden>
+            <p><b>Táto hodina beží v aplikácii Safe Exam Browser.</b> Otvor ju tlačidlom nižšie.
+              Ak sa nič nestane, aplikácia na tomto počítači nie je — zavolaj učiteľa.</p>
+            <a id="seb-open" class="btn btn-primary btn-block" href="#" style="margin-top:12px">Otvoriť v Safe Exam Browseri</a>
+          </div>
+          <button id="pupil-go" class="btn btn-primary btn-lg btn-block" type="submit">Vstúpiť na hodinu</button>
+        </form>
+        <p class="fineprint">Táto hodina je súčasťou výskumu. Po prihlásení ti ukážeme, čo sa zaznamenáva,
+          a spýtame sa ťa, či súhlasíš. Tvoje meno sa nikde neukladá.</p>
+      </section>
+
+      <!-- ===================================================== teachers -->
+      <section class="card landing-teacher" aria-labelledby="h-teacher">
+        <h2 id="h-teacher">Alebo sa prihláste</h2>
+        <p class="muted small">Pre učiteľov a výskumníka.</p>
+        <form id="teacher-form" class="stack" novalidate>
+          <div class="grid-2">
+            <div>
+              <label for="t-code">Kód učiteľa</label>
+              <input id="t-code" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="40" required>
+            </div>
+            <div>
+              <label for="t-pass">Heslo</label>
+              <input id="t-pass" type="password" autocomplete="current-password" maxlength="200" required>
+            </div>
+          </div>
+          <p id="teacher-error" class="field-error" role="alert" style="margin-top:0"></p>
+          <button id="teacher-go" class="btn btn-secondary btn-block" type="submit">Prihlásiť sa</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="consent.js"></script>
 <script src="pupil.js"></script>

@@ -86,7 +86,8 @@
       "phase": "vyklad",
       "title": "Čo je algoritmus?",
       "question": "Čo je algoritmus? Napíš to vlastnými slovami a pridaj jeden príklad algoritmu z bežného života.",
-      "placeholder": "Algoritmus je…"
+      "placeholder": "Algoritmus je…",
+      "explain": "Algoritmus je presný postup krokov, ktorý vyrieši úlohu. Každý krok je jasný a postup sa po konečnom počte krokov skončí. Príklady z bežného života: recept na palacinky, návod na zloženie skrinky alebo postup, ako nájsť najväčšie z niekoľkých čísel."
     },
     {
       "id": "PY-ANIM-PRIRADENIE",
@@ -1100,7 +1101,8 @@
           }
         ]
       },
-      "ask": "Čo vypíše program, keď používateľ zadá 21? A čo by sa zmenilo pri vstupe 20, keby v podmienke bolo baterka < 20? Odpovedz jednou-dvoma vetami."
+      "ask": "Čo vypíše program, keď používateľ zadá 21? A čo by sa zmenilo pri vstupe 20, keby v podmienke bolo baterka < 20? Odpovedz jednou-dvoma vetami.",
+      "explain": "Pri vstupe 21 program vypíše „Batéria vydrží.“ a potom „Koniec“, lebo 21 nie je menej ani rovné 20. Keby v podmienke bolo baterka < 20, pri vstupe 20 by podmienka neplatila (20 nie je menej ako 20), takže namiesto „Nabi si mobil.“ by program vypísal „Batéria vydrží.“"
     },
     {
       "id": "PY-ORDER-PROGRAM",

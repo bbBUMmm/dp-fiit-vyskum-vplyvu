@@ -338,6 +338,24 @@ def check_response(a: dict, r: dict) -> dict:
     return out
 
 
+def _same_prediction(a: dict, prev: dict, r) -> bool:
+    """A prediction's "why", sent after it: allowed once, with the same answer."""
+    if a["type"] != "predict" or prev.get("text") or not isinstance(r, dict):
+        return False
+    if a["input"]["kind"] == "choice":
+        return r.get("choice") == prev.get("choice")
+    try:
+        return float(r.get("value")) == float(prev.get("value"))
+    except (TypeError, ValueError):
+        return False
+
+
+def revealable(a: dict) -> bool:
+    """Whether "Zverejniť výsledky triede" means anything: an animation is only
+    watched, there is no answer and no result to show the class."""
+    return a["type"] != "animation"
+
+
 # ===========================================================================
 # Live state
 # ===========================================================================
@@ -395,6 +413,8 @@ class Live:
         with self.lock:
             if not self.current:
                 raise ActivityError("žiadna aktivita nebeží")
+            if not revealable(self.library[self.current["id"]]):
+                raise ActivityError("Animácia nemá výsledky, ktoré by sa dali zverejniť.")
             self.current["revealed"] = True
             return dict(self.current)
 
@@ -438,6 +458,9 @@ class Live:
             return out
 
     def respond(self, pseudonym: str, aid: str, version: int, r: dict) -> dict:
+        """One answer per pupil and showing: what is sent stays. The one addition
+        a pupil may make is the "why" under a prediction, once, after the
+        prediction and with the prediction itself unchanged (`explanation`)."""
         with self.lock:
             if not self.current or self.current["id"] != aid \
                     or self.current["version"] != version:
@@ -445,10 +468,19 @@ class Live:
             if self.current["revealed"]:
                 raise ActivityError("výsledky sú už zverejnené; odpoveď sa nedá zmeniť")
             a = self.library[aid]
+            prev = self.responses.get(pseudonym)
+            if prev is not None:
+                text = str((r or {}).get("text") or "").strip()[:MAX_TEXT] \
+                    if isinstance(r, dict) else ""
+                if not (text and _same_prediction(a, prev, r)):
+                    raise ActivityError("Odpoveď už je odoslaná a nedá sa zmeniť.")
+                checked = dict(prev, text=text, revision=prev.get("revision", 0) + 1,
+                               explanation=True)
+                self.responses[pseudonym] = checked
+                return checked
             checked = check_response(a, r)
             checked["latency_ms"] = int((time.time() - self.current["started"]) * 1000)
-            checked["revision"] = (self.responses.get(pseudonym, {}).get("revision", 0) + 1
-                                   if pseudonym in self.responses else 0)
+            checked["revision"] = 0
             self.responses[pseudonym] = checked
             return checked
 
@@ -472,6 +504,12 @@ def aggregate(a: dict, responses: list[dict], n_viewers: int,
     conf = [r["confidence"] for r in responses if r.get("confidence") is not None]
     if conf:
         out["confidence_mean"] = round(sum(conf) / len(conf), 1)
+        # five bands of 20 points (100 belongs to the last): the class at a glance
+        bins = [0] * 5
+        for c in conf:
+            bins[min(4, int(c) // 20)] += 1
+        out["confidence_bins"] = bins
+    out["n_text"] = sum(1 for r in responses if r.get("text"))
     keyed = [r["correct"] for r in responses if r.get("correct") is not None]
     if keyed:
         out["correct_share"] = round(sum(1 for c in keyed if c) / len(keyed), 3)

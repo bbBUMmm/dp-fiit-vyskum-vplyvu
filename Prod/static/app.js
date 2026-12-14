@@ -33,6 +33,13 @@
  * while it runs, with the same assistant panel (G, A): a conversation of its own
  * per showing; the task and its conversation come back when the activity ends.
  * During an animation the assistant is off.
+ *
+ * The worked solution of a task reaches the pupil only when the teacher shows
+ * it to the whole class (the pulse says which one): a box above everything in
+ * the main panel until the teacher hides it. The pupil has no button for it.
+ *
+ * The page follows the teacher every two seconds from the start -- also while
+ * the consent question is open -- so a switch to a test needs no reload.
  */
 "use strict";
 
@@ -53,6 +60,8 @@ const S = {
   drafts: { task: "", activity: "" },
   released: 0,               // how many tasks the teacher had launched at the last fetch
   activity: { id: null, version: null, revealed: null, view: null, handle: null, shownAt: 0, msVisible: 0, open: false },
+  solution: null,            // the solution the teacher shows: "taskId/version", as on the screen
+  ready: false,              // consent answered and the first task fetched: the pulse may show things
   online: true,
   leaving: false,
 };
@@ -94,9 +103,11 @@ async function startApp() {
   $("tabbar").classList.toggle("enabled", hasAssistant);
   $("workspace").classList.toggle("tabbed", hasAssistant);
   $("app").hidden = false;
+  startLoops();                                  // follows the teacher while consent is asked, too
   await P.ensureConsent();                       // before the first task is shown
   await loadNext();
-  startLoops();
+  S.ready = true;
+  pulse();
 }
 
 let logoutArmed = false;
@@ -147,8 +158,6 @@ async function fetchNext() {
   const t = await api("/api/next", {});
   hideSelfcheck();
   $("feedback").textContent = ""; $("feedback").className = "feedback";
-  $("gate-explain").hidden = true; $("solution-box").hidden = true;
-  $("explanation").value = ""; $("explain-feedback").textContent = "";
   S.released = t.released || 0;
   S.waiting = !!t.waiting;
   S.done = !!t.done;
@@ -183,7 +192,7 @@ async function fetchNext() {
   $("answer").classList.toggle("code", /naprogramuj|program|pseudok/i.test(t.prompt));
   $("chat").replaceChildren(h("p", { class: "chat-empty", id: "chat-empty", text: "Sem môžeš napísať otázku k úlohe, na ktorej práve pracuješ." }));
   S.drafts.task = "";
-  ["submit", "solution", "skip", "answer"].forEach((id) => { const el = $(id); if (el) el.disabled = false; });
+  ["submit", "skip", "answer"].forEach((id) => { const el = $(id); if (el) el.disabled = false; });
   showView();
   if (!S.activity.open) {                     // a running activity keeps the screen
     showTab("panel-task");
@@ -310,41 +319,25 @@ $("skip").addEventListener("click", async () => {
   catch (e) { toast(e.message, true); }
 });
 
-// ------------------------------------------------- self-explanation gate
-$("solution").addEventListener("click", async () => {
-  if (!S.task) return;
-  try {
-    const r = await api("/api/solution", { taskId: S.task.taskId });
-    if (r.mode === "later") {
-      $("feedback").textContent = "Riešenie preberieme spoločne na konci hodiny.";
-      $("feedback").className = "feedback";
-    } else if (r.mode === "unlocked") {
-      showSolution(r.solution);
-    } else {
-      $("gate-explain").hidden = false;
-      $("explanation").focus();
-    }
-  } catch (e) { toast(e.message, true); }
-});
-
-function showSolution(text) {
-  $("gate-explain").hidden = true;
-  $("solution-text").textContent = text;
-  $("solution-box").hidden = false;
-  $("solution-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
+// ------------------------------------------ the teacher's worked solution
+// One at a time, for the whole class: shown above the task, the waiting text or
+// the activity until the teacher hides it (the pulse carries "taskId/version").
+async function syncSolution(cur) {
+  const key = cur ? `${cur.taskId}/${cur.version}` : null;
+  if (key === S.solution) return;
+  if (!key) { S.solution = null; $("teacher-solution").hidden = true; return; }
+  let r;
+  try { r = await api("/api/p/lesson/solution", undefined, { noFollow: true }); } catch (_) { return; }
+  const sol = r.solution;
+  if (!sol) { S.solution = null; $("teacher-solution").hidden = true; return; }
+  S.solution = `${sol.taskId}/${sol.version}`;
+  $("ts-title").textContent = `Riešenie úlohy ${sol.index}` + (sol.skillLabel ? ` · ${sol.skillLabel}` : "");
+  $("ts-prompt").textContent = sol.prompt || "";
+  $("ts-text").textContent = sol.text || "";
+  $("teacher-solution").hidden = false;
+  showTab("panel-task");                     // on a phone: the panel with the solution
+  $("teacher-solution").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
-$("send-explanation").addEventListener("click", async () => {
-  const text = $("explanation").value.trim();
-  $("send-explanation").disabled = true;
-  try {
-    const r = await api("/api/explain", { taskId: S.task.taskId, text });
-    $("explain-feedback").textContent = r.reason;
-    $("explain-feedback").className = "feedback " + (r.accepted ? "good" : "warn");
-    if (r.accepted && r.solution) showSolution(r.solution);
-  } catch (e) { toast(e.message, true); }
-  finally { $("send-explanation").disabled = false; }
-});
 
 // ------------------------------------------------------------ assistant
 function bubble(role, text, box) {
@@ -443,7 +436,6 @@ function watchPaste(id, target) {
 }
 watchPaste("answer", "answer");
 watchPaste("prompt", "prompt");
-watchPaste("explanation", "explanation");
 
 // ---------------------------------------------------------- telemetry
 const T = { clicks: 0, keys: 0, focusLoss: 0, hiddenMs: 0, activeMs: 0, idleMs: 0, lastInput: Date.now(), last: Date.now() };
@@ -482,11 +474,19 @@ function currentView() {
 }
 
 // ------------------------------------------------------- live activity
+let pulsing = false;
 async function pulse() {
+  if (pulsing || S.leaving) return;
+  pulsing = true;
+  try { await pulseOnce(); } finally { pulsing = false; }
+}
+async function pulseOnce() {
   let p;
   try { p = await api("/api/pulse", undefined, { noFollow: true }); } catch (_) { return; }
   if (p.closed) { leave(true); return; }
   if (p.part !== "lesson") { leave(false); return; }
+  if (!S.ready) return;                       // the consent question is still open
+  await syncSolution(p.solution);
   // the teacher launched a task: a waiting page fetches it now
   if (S.waiting && typeof p.released === "number" && p.released !== S.released) {
     loadNext().catch((e) => toast(e.message, true));
@@ -555,7 +555,7 @@ function startLoops() {
   setInterval(tick, 1000);
   setInterval(() => flushTelemetry(false), 30000);
   pulse();
-  setInterval(pulse, 3000);
+  setInterval(pulse, 2000);
 }
 
 // ---------------------------------------------------------------- boot

@@ -6,8 +6,9 @@
  *                      (entry test, lesson, end test, delayed test,
  *                      questionnaire), the pupils, the kit's lesson dashboard
  *                      (the mandatory tasks U1-U8 the teacher launches one by
- *                      one, phases, live activities, library, a quick activity),
- *                      metrics where allowed, the data check
+ *                      one and whose worked solution the teacher shows the
+ *                      class, phases, live activities, library, a quick
+ *                      activity), metrics where allowed, the data check
  *   #vyskum/<tab>      the researcher: the test-run switch and an overview, all
  *                      sessions, consent lists, the runs with export and data
  *                      check, deleting a pupil's data, audit, paper tests
@@ -162,8 +163,8 @@ async function showClasses(seq) {
   const data = await api("/api/t/classes");
   if (!current(seq)) return;
   const view = $("view");
-  view.replaceChildren(h("div", { class: "row" }, h("h1", { text: "Triedy" }), h("span", { class: "spacer" }),
-    h("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: route }, "Obnoviť")));
+  view.replaceChildren(h("div", { class: "page-title" }, h("h1", { text: "Triedy" }), h("span", { class: "spacer" }),
+    h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: route }, "Obnoviť")));
   if (!data.classes.length) {
     view.appendChild(card(h("p", { class: "empty", text: "Nemáte priradenú žiadnu triedu. Napíšte výskumníkovi." })));
     return;
@@ -276,21 +277,21 @@ function newSessionForm(c) {
 async function openCodes(c) {
   const d = await api(`/api/t/classes/${c.id}/codes`);
   const list = h("div", { class: "code-grid" }, d.codes.map((x) => h("div", { class: "mono", text: x.code })));
-  const n = h("input", { type: "number", min: "1", max: "60", value: d.codes.length ? "3" : "30", style: "max-width:110px" });
+  const n = h("input", { type: "number", min: "1", max: "60", value: d.codes.length ? "3" : "30", style: "max-width:110px", "aria-label": "Počet nových kódov" });
   const err = h("p", { class: "field-error", role: "alert" });
-  const gen = h("button", { class: "btn btn-primary btn-sm", type: "button", disabled: !can("write") }, "Vytvoriť kódy");
+  const gen = h("button", { class: "btn btn-primary", type: "button", disabled: !can("write") }, "Vytvoriť kódy");
   gen.addEventListener("click", async () => {
     err.textContent = "";
     gen.disabled = true;
     try { await api(`/api/t/classes/${c.id}/codes`, { count: Number(n.value) }); toast("Kódy sú vytvorené."); await openCodes(c); route(); }
     catch (e) { err.textContent = e.message; gen.disabled = false; }
   });
-  const print = h("button", { class: "btn btn-secondary btn-sm", type: "button", disabled: !d.codes.length }, "Vytlačiť zoznam a kartičky");
+  const print = h("button", { class: "btn btn-secondary", type: "button", disabled: !d.codes.length }, "Vytlačiť zoznam a kartičky");
   print.addEventListener("click", () => printCards(d));
   openSheet(`Kódy žiakov · ${d.label}`, d.schoolName,
     h("p", { class: "small", text: "Každý žiak dostane jeden kód na kartičke. Kód nie je meno: zoznam, ktorý spája kód s menom, si škola vedie na papieri a nikam ho neposiela. Po hodine žiak kartičku vráti učiteľovi." }),
     d.codes.length ? list : h("p", { class: "empty", text: "Trieda zatiaľ nemá kódy." }),
-    h("div", { class: "row", style: "margin-top:14px" }, h("label", { text: "Počet nových kódov" }), n, gen, print), err);
+    h("div", { class: "row", style: "margin-top:16px;align-items:center" }, h("span", { class: "small", style: "font-weight:600", text: "Počet nových kódov" }), n, gen, print), err);
 }
 
 function printCards(d) {
@@ -340,17 +341,16 @@ function buildSession(st) {
   const view = $("view");
   view.replaceChildren();
   view.appendChild(card(h("div", { class: "session-head" },
-    h("div", { class: "stack" },
-      h("h1", { text: s.topic }),
+    h("div", { class: "stack", style: "justify-content:center" },
+      h("div", { class: "eyebrow", text: `${SUBJECT[s.subject] || s.subject} · Trieda ${s.className}` }),
+      h("h1", { class: "session-title", text: s.topic }),
       h("div", { class: "row" },
-        h("span", { class: "chip chip-soft", text: `Trieda ${s.className}` }),
-        h("span", { class: "chip chip-soft", text: SUBJECT[s.subject] || s.subject }),
         s.condition ? h("span", { class: "cond", title: "Spôsob hodiny (žiakom sa nezobrazuje)", text: s.condition }) : h("span", { class: "chip chip-soft", text: "len testy" }),
         s.condition ? h("span", { class: "small muted", text: COND[s.condition] }) : null,
         s.run && s.run.kind === "test" ? h("span", { class: "chip chip-warn", title: `RUNS/${s.run.folder}`, text: "testovací beh" }) : null),
       h("div", { class: "row" },
-        s.hasLesson ? h("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: () => openLessonPreview(s.topicId) }, "Úlohy a aktivity hodiny") : null,
-        h("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: () => openLecture(s.topicId) }, "Text výkladu pre učiteľa"))),
+        s.hasLesson ? h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: () => openLessonPreview(s.topicId) }, "Úlohy a aktivity hodiny") : null,
+        h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: () => openLecture(s.topicId) }, "Text výkladu pre učiteľa"))),
     h("div", { class: "join-box" }, h("div", { class: "eyebrow", text: "Kód hodiny na tabuľu" }),
       h("div", { class: "join-code", id: "s-join", text: fmtJoin(s.joinCode) }),
       h("div", { class: "join-url", text: baseUrl() }),
@@ -372,17 +372,17 @@ function buildSession(st) {
     h("p", { class: "small muted", id: "s-part-note" }),
     h("div", { class: "parts", id: "s-parts" })));
 
-  view.appendChild(card(head("Žiaci"), h("div", { class: "tiles tiles-3", id: "s-tiles" }),
-    h("p", { class: "fineprint", style: "margin-top:10px", text: "Žiaci sú len pod kódmi, bez mien. Panel nezobrazuje, čo žiaci píšu asistentovi, ani kto súhlasil so záznamom." })));
-
-  view.appendChild(card(head("Zámok obrazoviek", h("button", { class: "btn btn-secondary btn-sm", type: "button", id: "g-all",
-      disabled: !can("write"), onclick: () => unlock(null) }, "Odomknúť všetkých")),
-    h("div", { id: "g-mode" }), h("div", { id: "g-body" })));
+  view.appendChild(h("div", { class: "duo" },
+    card(head("Žiaci"), h("div", { class: "tiles tiles-3", id: "s-tiles" }),
+      h("p", { class: "fineprint", style: "margin-top:12px", text: "Žiaci sú len pod kódmi, bez mien. Panel nezobrazuje, čo žiaci píšu asistentovi, ani kto súhlasil so záznamom." })),
+    card(head("Zámok obrazoviek", h("button", { class: "btn btn-secondary btn-sm", type: "button", id: "g-all",
+        disabled: !can("write"), onclick: () => unlock(null) }, "Odomknúť všetkých")),
+      h("div", { id: "g-mode" }), h("div", { id: "g-body" }))));
 
   view.appendChild(h("section", { class: "card card-pad", id: "s-tests", hidden: true }));
 
   if (s.hasLesson) {
-    view.appendChild(h("div", { class: "dash", style: "padding:0;max-width:none" },
+    view.appendChild(h("div", { class: "dash" },
       h("div", { class: "dash-col" },
         h("section", { class: "card card-pad mandatory", id: "d-mandatory" },
           head("Mandatory úlohy", h("span", { class: "chip", id: "mt-count" })),
@@ -398,7 +398,7 @@ function buildSession(st) {
         card(head("Technický stav"), h("div", { class: "health", id: "d-health" }))),
       h("div", { class: "dash-col" },
         h("section", { class: "card card-pad live", id: "d-live" },
-          h("div", { class: "live-head" }, h("span", { class: "chip chip-accent", id: "l-type", text: "Interaktívna časť" }), h("h2", { id: "h-live", text: "Žiadna aktivita práve nebeží" })),
+          h("div", { class: "live-head" }, h("span", { class: "chip", id: "l-type", text: "Interaktívna časť" }), h("h2", { id: "h-live", text: "Žiadna aktivita práve nebeží" })),
           h("div", { id: "l-body" })),
         card(head("Knižnica aktivít", can("write") ? h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: toggleCreate }, "+ Nová aktivita") : null),
           h("div", { class: "tabs", id: "d-tabs", role: "tablist" }), h("div", { class: "lib", id: "d-lib" })),
@@ -620,11 +620,13 @@ function renderMandatory(list) {
   const count = $("mt-count");
   count.textContent = `spustené ${launched} z ${list.length}`;
   count.className = "chip " + (launched === list.length ? "chip-good" : running ? "chip-warn" : "chip-soft");
+  const shown = U.st.lesson && U.st.lesson.solution;
   $("mt-note").textContent = !running
     ? "Úlohy spustíte, keď beží časť Hodina. Dovtedy ich žiaci nevidia."
+    : shown ? `Žiaci vidia riešenie úlohy ${shown.label} (videlo ho ${shown.seen}). Skryjete ho tlačidlom pri úlohe.`
     : !launched ? "Žiaci počúvajú výklad a čakajú. Prvú úlohu spustite, keď ju majú riešiť."
-    : next ? "Žiak dostane spustené úlohy po poradí; kto ich má hotové, čaká na ďalšiu. Nezabudnite spustiť všetky."
-    : "Všetky povinné úlohy sú spustené.";
+    : next ? "Žiak dostane spustené úlohy po poradí; kto ich má hotové, čaká na ďalšiu. Riešenie spustenej úlohy ukážete celej triede tlačidlom Ukázať riešenie."
+    : "Všetky povinné úlohy sú spustené. Riešenie ukážete celej triede tlačidlom Ukázať riešenie.";
   // the rows are made once (an open "Celé zadanie" stays open); the state is refreshed
   if (box.childElementCount !== list.length) {
     const firstLine = (t) => (t.split("\n").find((l) => l.trim()) || "").trim();
@@ -635,7 +637,8 @@ function renderMandatory(list) {
         h("details", { class: "mt-prompt" }, h("summary", { text: firstLine(x.prompt), title: "Celé zadanie" }),
           h("p", { text: x.prompt }))),
       h("div", { class: "mt-side" }, h("span", { class: "mt-state" }), h("span", { class: "small muted mt-nums" }),
-        h("button", { class: "btn btn-sm", type: "button", onclick: () => releaseTask(x.id) }, "Spustiť")))));
+        h("button", { class: "btn btn-sm mt-launch", type: "button", onclick: () => releaseTask(x.id) }, "Spustiť"),
+        h("button", { class: "btn btn-sm mt-sol", type: "button", hidden: true, onclick: () => toggleSolution(x.id) }, "Ukázať riešenie")))));
   }
   list.forEach((x) => {
     const row = box.querySelector(`.mt-row[data-id="${x.id}"]`);
@@ -647,11 +650,36 @@ function renderMandatory(list) {
     st.textContent = x.released ? `spustená ${x.releasedAt ? hhmm(x.releasedAt) : ""}`.trim() : "nespustená";
     row.querySelector(".mt-nums").textContent = x.released
       ? `rieši ${x.working} · hotovo ${x.done}` + (x.skipped ? ` · preskočili ${x.skipped}` : "") : "";
-    const b = row.querySelector("button");
+    const b = row.querySelector(".mt-launch");
     b.hidden = x.released;
     b.disabled = !can("write") || !running;
-    b.className = "btn btn-sm " + (next && next.id === x.id ? "btn-primary" : "btn-secondary");
+    b.className = "btn btn-sm mt-launch " + (next && next.id === x.id ? "btn-primary" : "btn-secondary");
+    // the worked solution: for a launched task, to the whole class, one at a time
+    const sb = row.querySelector(".mt-sol");
+    row.classList.toggle("showing", !!x.solutionShown);
+    sb.hidden = !x.released || !running;
+    sb.disabled = !can("write");
+    sb.textContent = x.solutionShown ? "Skryť riešenie" : "Ukázať riešenie";
+    sb.className = "btn btn-sm mt-sol " + (x.solutionShown ? "btn-primary" : "btn-secondary");
+    if (x.solutionShown) {
+      st.className = "mt-state chip chip-violet";
+      st.textContent = "riešenie na obrazovkách";
+    }
   });
+}
+
+async function toggleSolution(id) {
+  const x = (U.st.lesson.mandatory || []).find((m) => m.id === id);
+  try {
+    if (x && x.solutionShown) {
+      await api(`/api/t/sessions/${U.sid}/solution/hide`, {});
+      toast("Riešenie je skryté.");
+    } else {
+      await api(`/api/t/sessions/${U.sid}/solution/show`, { taskId: id });
+      toast(`Žiaci vidia riešenie úlohy ${x ? x.label : id}.`);
+    }
+    await refreshSession();
+  } catch (e) { toast(e.message, true); }
 }
 
 async function releaseTask(id) {
@@ -665,6 +693,7 @@ async function releaseTask(id) {
 
 function renderLive(live) {
   const body = $("l-body");
+  $("d-live").classList.toggle("on", !!live);
   if (!live) {
     $("h-live").textContent = "Žiadna aktivita práve nebeží";
     $("l-type").textContent = "Interaktívna časť";
@@ -675,37 +704,51 @@ function renderLive(live) {
   $("h-live").textContent = a.title;
   $("l-type").textContent = TYPE_LABELS[a.type];
   body.replaceChildren();
-  body.appendChild(h("div", { class: "row", style: "margin-bottom:14px;align-items:flex-end" },
-    h("div", {}, h("div", { class: "live-count", text: `${r.n || 0}` }), h("span", { class: "small muted", text: `odpovedí z ${r.viewers || 0} zobrazení` })),
-    r.correct_share !== undefined ? h("div", { style: "margin-left:18px" }, h("div", { class: "live-count", text: `${Math.round(100 * r.correct_share)} %` }), h("span", { class: "small muted", text: "správne" })) : null,
-    r.confidence_mean !== undefined ? h("div", { style: "margin-left:18px" }, h("div", { class: "live-count", text: `${Math.round(r.confidence_mean)} %` }), h("span", { class: "small muted", text: "priemerná istota" })) : null,
+  const stat = (big, label) => h("div", {}, h("div", { class: "live-count", text: big }), h("span", { class: "small muted", text: label }));
+  body.appendChild(h("div", { class: "live-stats" },
+    stat(`${r.n || 0}`, `odpovedí z ${r.viewers || 0} zobrazení`),
+    r.correct_share !== undefined ? stat(`${Math.round(100 * r.correct_share)} %`, "správne") : null,
+    r.confidence_mean !== undefined ? stat(`${Math.round(r.confidence_mean)} %`, "priemerná istota") : null,
+    r.completed !== undefined && a.type !== "animation" ? stat(`${r.completed}`, "dokončili") : null,
     h("span", { class: "spacer" }),
     live.revealed ? h("span", { class: "chip chip-good", text: "výsledky zverejnené" }) : null));
   if (a.question) body.appendChild(h("p", { class: "act-question", style: "font-size:1rem", text: a.question }));
   if (r.counts && r.options) {
     const total = r.counts.reduce((x, y) => x + y, 0) || 1;
     body.appendChild(h("div", { class: "result-bars" }, r.options.map((o, k) => h("div", { class: "result-row" + ((a.key === k || a.answer === k) ? " correct" : "") },
-      h("div", {}, h("div", { class: "result-label" }, h("strong", { text: "ABCDEFGH"[k] }), h("span", { text: o })),
+      h("div", {}, h("div", { class: "result-label" }, h("strong", { text: "ABCDEFGH"[k] }), h("span", { text: o }),
+          (a.key === k || a.answer === k) ? h("span", { class: "chip chip-good", text: "správne" }) : null),
         h("div", { class: "result-track" }, h("i", { style: `width:${(100 * r.counts[k] / total).toFixed(1)}%` }))),
       h("div", { class: "result-n", text: String(r.counts[k]) })))));
-  } else if (r.values && r.values.length) {
+  } else if (r.values && r.values.length && a.type === "predict") {
     body.appendChild(h("div", { class: "kv" },
-      h("div", {}, h("b", { text: String(r.median ?? r.value_median) }), h("span", { text: "medián" })),
+      h("div", {}, h("b", { text: String(r.median) }), h("span", { text: "medián" })),
       r.min !== undefined ? h("div", {}, h("b", { text: `${r.min} – ${r.max}` }), h("span", { text: "rozpätie" })) : null,
-      a.answer !== undefined ? h("div", {}, h("b", { text: String(a.answer) }), h("span", { text: "správna hodnota" })) : null,
-      r.completed !== undefined ? h("div", {}, h("b", { text: String(r.completed) }), h("span", { text: "dokončili" })) : null));
+      a.answer !== undefined ? h("div", {}, h("b", { text: String(a.answer) }), h("span", { text: "správna hodnota" })) : null));
   } else if (r.score_mean !== undefined) {
     body.appendChild(h("p", { text: `Priemerne ${Math.round(100 * r.score_mean)} % položiek na správnom mieste.` }));
-  } else if (r.completed !== undefined) {
-    body.appendChild(h("p", { text: `Aktivitu dokončilo ${r.completed} žiakov.` }));
+  }
+  if (r.confidence_bins) {
+    const max = Math.max(1, ...r.confidence_bins);
+    body.appendChild(h("div", { style: "margin-top:14px" },
+      h("p", { class: "results-sub", text: `${a.confidence_label || "Istota"} · priemer ${Math.round(r.confidence_mean)} %` }),
+      h("div", { class: "bins" }, r.confidence_bins.map((n) => h("div", {}, h("b", { text: String(n) }), h("i", { style: `height:${Math.round(100 * n / max)}%` })))),
+      h("div", { class: "bins-scale" }, ["0–19 %", "20–39 %", "40–59 %", "60–79 %", "80–100 %"].map((t) => h("span", { text: t })))));
   }
   if (r.texts && r.texts.length) {
     const box = h("div", { class: "texts", hidden: true }, r.texts.map((t) => h("p", { text: t })));
-    const tg = h("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: () => { box.hidden = !box.hidden; tg.textContent = box.hidden ? `Zobraziť odpovede (${r.texts.length}, anonymne)` : "Skryť odpovede"; } }, `Zobraziť odpovede (${r.texts.length}, anonymne)`);
-    body.appendChild(h("div", { style: "margin-top:12px" }, tg, box));
+    const tg = h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: () => { box.hidden = !box.hidden; tg.textContent = box.hidden ? `Zobraziť odpovede (${r.texts.length}, anonymne)` : "Skryť odpovede"; } }, `Zobraziť odpovede (${r.texts.length}, anonymne)`);
+    body.appendChild(h("div", { style: "margin-top:14px" }, tg, box));
   }
+  // what the class sees with the results: the correct answer, the explanation
+  const said = a.explain || r.explain;
+  if (said) body.appendChild(h("details", { style: "margin-top:14px" },
+    h("summary", { class: "small", style: "cursor:pointer;font-weight:600", text: "Správna odpoveď a vysvetlenie (žiaci ich uvidia po zverejnení)" }),
+    h("p", { class: "callout callout-good small", style: "margin-top:8px;white-space:pre-wrap", text: said })));
+  // an animation is only watched: nothing to publish (the server refuses it too)
+  const revealable = live.revealable !== false;
   body.appendChild(h("div", { class: "actions", style: "margin-top:18px" },
-    live.revealed || !can("write") ? null : h("button", { class: "btn btn-good", type: "button", onclick: () => act("reveal") }, "Zverejniť výsledky triede"),
+    live.revealed || !can("write") || !revealable ? null : h("button", { class: "btn btn-good", type: "button", onclick: () => act("reveal") }, "Zverejniť výsledky triede"),
     h("button", { class: "btn btn-secondary", type: "button", onclick: () => preview(a) }, "Náhľad"),
     can("write") ? h("button", { class: "btn btn-danger", type: "button", onclick: () => act("close") }, "Ukončiť aktivitu") : null));
 }
@@ -899,7 +942,7 @@ const ADMIN_TABS = [["prehlad", "Prehľad"], ["hodiny", "Všetky hodiny"], ["suh
 
 async function showAdmin(tab, seq) {
   const view = $("view");
-  view.replaceChildren(h("div", { class: "row" }, h("h1", { text: "Výskum" })),
+  view.replaceChildren(h("div", { class: "page-title" }, h("h1", { text: "Výskum" })),
     h("div", { class: "tabs-row" }, ADMIN_TABS.map(([k, l]) => h("button", { type: "button", "aria-selected": k === tab ? "true" : "false",
       onclick: () => { location.hash = `vyskum/${k}`; } }, l))));
   const box = h("div", { class: "stack" });

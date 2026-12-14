@@ -50,7 +50,8 @@ LESSON_KINDS = {
     "copy", "paste", "interaction", "solution_requested", "phase", "task_released", "lesson_part_started",
     "activity_defined",
     "activity_started", "activity_revealed", "activity_closed", "activity_view",
-    "activity_response", "activity_engagement", "server_start", "lockdown", "safety",
+    "activity_response", "activity_engagement", "solution_shown", "solution_hidden",
+    "solution_view", "server_start", "lockdown", "safety",
     "consent", "consent_withdrawn"}
 TEST_EVENTS = {"start", "resume", "answer", "finish", "consent", "withdraw"}
 WITHDRAWN = {"consent_withdrawn", "withdraw"}      # the lesson's and the test's marker

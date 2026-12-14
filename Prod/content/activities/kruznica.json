@@ -512,7 +512,8 @@
         "rMax": 10,
         "tMax": 10
       },
-      "ask": "Čo sa stalo s rýchlosťou, keď si skrátil(a) periódu na polovicu? A čo so zrýchlením?"
+      "ask": "Čo sa stalo s rýchlosťou, keď si skrátil(a) periódu na polovicu? A čo so zrýchlením?",
+      "explain": "Pri polovičnej perióde je rýchlosť 2-krát väčšia (v = 2πr / T) a dostredivé zrýchlenie 4-krát väčšie (a = v² / r). Pustené teleso letí rovno po dotyčnici, v smere, ktorý mala rýchlosť v tej chvíli."
     },
     {
       "id": "KR-ORDER-POSTUP",

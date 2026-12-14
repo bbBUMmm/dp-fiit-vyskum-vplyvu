@@ -318,6 +318,9 @@ class ClassSession:
             self.part_started_at = time.time()
         if part == "lesson" and previous != "lesson" and self.lesson:
             self.lesson.part_started()
+        elif previous == "lesson" and part != "lesson" and self.lesson:
+            # the pupils leave the lesson page: the solution shown there goes with it
+            self.lesson.hide_solution(reason="part")
         runs = self.ctx.runs
         if part is not None:
             runs.part_dir(self.id, part, at=self.part_started_at)

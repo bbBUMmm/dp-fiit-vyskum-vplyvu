@@ -883,8 +883,16 @@
   }
 
   // =========================================================== activities
+  // One answer per pupil and showing: what is sent stays (the server refuses a
+  // second one). After sending, the inputs are locked and show what was sent;
+  // the one addition is the optional "why" under a prediction, sent once.
+  // When the teacher publishes the results, every type shows the class's real
+  // results -- counts, the correct answer and its explanation, the class's
+  // confidence -- and the pupil's own answer, marked neutrally as theirs.
+  // Never another pupil's text.
   const TYPE_LABELS = { poll: "Rýchla otázka", predict: "Predpoveď", order: "Zoraď kroky",
                         animation: "Animácia", handson: "Praktická úloha", reflect: "Reflexia" };
+  const SENT = "Odoslané ✓";
 
   function confidenceBlock(label) {
     const out = h("output", { class: "value", text: "—" });
@@ -893,26 +901,62 @@
     const mark = () => { touched = true; range.classList.remove("unset"); out.textContent = range.value + " %"; };
     range.addEventListener("input", mark);
     range.addEventListener("change", mark);
-    const el = h("div", { style: "margin-top:16px" },
+    const el = h("div", { style: "margin-top:18px" },
       h("label", {}, label + " ", out), range,
       h("div", { class: "slider-scale" }, h("span", { text: "0 %" }), h("span", { text: "100 %" })));
     return { el, value: () => (touched ? parseInt(range.value, 10) : null), set(v) { if (v !== null && v !== undefined) { range.value = String(v); mark(); } }, disable() { range.disabled = true; } };
   }
 
-  function resultBars(labels, counts, key) {
+  // bars of the class's answers; the correct one and the pupil's own marked
+  function resultBars(labels, counts, key, mine) {
     const total = counts.reduce((a, b) => a + b, 0) || 1;
     return h("div", { class: "result-bars" }, labels.map((lab, k) =>
       h("div", { class: "result-row" + (k === key ? " correct" : "") },
         h("div", {},
-          h("div", { class: "result-label" }, h("strong", { text: LETTERS[k] }), h("span", { text: lab }), k === key ? h("span", { class: "chip chip-good", text: "správne" }) : null),
-          h("div", { class: "result-track" }, h("i", { style: `width:${(100 * counts[k] / total).toFixed(1)}%` }))),
-        h("div", { class: "result-n", text: String(counts[k]) }))));
+          h("div", { class: "result-label" }, h("strong", { text: LETTERS[k] }), h("span", { text: lab }),
+            k === key ? h("span", { class: "chip chip-good", text: "správne" }) : null,
+            k === mine ? h("span", { class: "mine-tag", text: "tvoja odpoveď" }) : null),
+          h("div", { class: "result-track" }, h("i", { style: `width:${(100 * (counts[k] || 0) / total).toFixed(1)}%` }))),
+        h("div", { class: "result-n", text: String(counts[k] || 0) }))));
+  }
+
+  // the frame of the class's results: how many answered, then what the type has
+  function classResults(view, ...kids) {
+    const r = view.results || {};
+    return h("section", { class: "class-results", "aria-label": "Výsledky triedy" },
+      h("div", { class: "class-results-head" },
+        h("span", { class: "eyebrow", text: "Výsledky triedy" }),
+        h("span", { class: "n", text: `Odpovede: ${r.n || 0} z ${r.viewers || 0}` })),
+      ...kids);
+  }
+
+  // the correct answer or the explanation, as the activity defines it
+  function answerBox(text, label) {
+    if (!text) return null;
+    return h("div", { class: "answer-callout explain-box" }, h("span", { class: "eyebrow", text: label }), h("p", { text }));
+  }
+
+  // the class's confidence in five bands, with the mean
+  function confidenceResults(r, label) {
+    if (!r.confidence_bins) return null;
+    const max = Math.max(1, ...r.confidence_bins);
+    return h("div", {},
+      h("p", { class: "results-sub", text: `${label} · priemer ${Math.round(r.confidence_mean)} %` }),
+      h("div", { class: "bins", role: "img", "aria-label": `${label}: ${r.confidence_bins.join(", ")} žiakov v pásmach po 20 %` },
+        r.confidence_bins.map((n) => h("div", {}, h("b", { text: String(n) }), h("i", { style: `height:${Math.round(100 * n / max)}%` })))),
+      h("div", { class: "bins-scale" }, ["0–19 %", "20–39 %", "40–59 %", "60–79 %", "80–100 %"].map((t) => h("span", { text: t }))));
   }
 
   function footer(btnLabel) {
     const status = h("span", { class: "act-status", role: "status" });
     const btn = h("button", { class: "btn btn-primary", type: "button" }, btnLabel);
     return { el: h("div", { class: "act-footer" }, btn, status), btn, status };
+  }
+  // sent: the button goes, the status says so
+  function sent(f, text) {
+    f.btn.hidden = true;
+    f.status.className = "act-status good";
+    f.status.textContent = text || SENT;
   }
 
   async function doSubmit(io, f, payload, okText) {
@@ -921,15 +965,13 @@
     f.status.textContent = "Odosielam…";
     try {
       const res = await io.submit(payload);
-      f.status.className = "act-status good";
-      f.status.textContent = okText || "Odoslané ✓  Môžeš zmeniť, kým učiteľ nezverejní výsledky.";
+      sent(f, okText);
       return res;
     } catch (e) {
       f.status.className = "act-status";
       f.status.textContent = e.message || "Nepodarilo sa odoslať.";
-      throw e;
-    } finally {
       f.btn.disabled = false;
+      throw e;
     }
   }
 
@@ -947,10 +989,12 @@
   function renderPoll(root, view, io) {
     const a = view.activity;
     root.appendChild(h("p", { class: "act-question", text: a.question }));
-    if (view.revealed && view.results) {
-      root.appendChild(resultBars(a.options, view.results.counts || a.options.map(() => 0), a.key));
-      if (view.mine) root.appendChild(h("p", { class: "small muted", style: "margin-top:12px", text: `Tvoja odpoveď: ${LETTERS[view.mine.choice]}` + (a.key !== undefined ? (view.mine.correct ? " — správne ✓" : " — nesprávne") : "") }));
-      if (a.explain) root.appendChild(h("div", { class: "callout callout-good explain-box", text: a.explain }));
+    if (view.revealed) {
+      const r = view.results || {};
+      root.appendChild(classResults(view,
+        resultBars(a.options, r.counts || a.options.map(() => 0), a.key, view.mine ? view.mine.choice : null),
+        answerBox(a.explain, "Vysvetlenie"),
+        confidenceResults(r, "Istota triedy")));
       return {};
     }
     const opts = optionButtons(a.options);
@@ -959,11 +1003,12 @@
     if (conf) root.appendChild(conf.el);
     const f = footer("Odoslať odpoveď");
     root.appendChild(f.el);
-    if (view.mine) { opts.set(view.mine.choice); if (conf) conf.set(view.mine.confidence); f.status.className = "act-status good"; f.status.textContent = "Odoslané ✓  Môžeš zmeniť, kým učiteľ nezverejní výsledky."; }
+    const lock = () => { opts.disable(); if (conf) conf.disable(); };
+    if (view.mine) { opts.set(view.mine.choice); if (conf) conf.set(view.mine.confidence); lock(); sent(f); }
     f.btn.addEventListener("click", () => {
       if (opts.get() === null) { f.status.textContent = "Najprv vyber jednu možnosť."; return; }
       if (conf && conf.value() === null) { f.status.textContent = "Posuň posuvník istoty."; return; }
-      doSubmit(io, f, { choice: opts.get(), confidence: conf ? conf.value() : undefined }).catch(() => {});
+      doSubmit(io, f, { choice: opts.get(), confidence: conf ? conf.value() : undefined }).then(lock).catch(() => {});
     });
     return {};
   }
@@ -974,23 +1019,31 @@
     const kind = a.input.kind;
     root.appendChild(h("p", { class: "act-question", text: a.question }));
     let widget = null;
-    const observe = h("div", { style: "margin-top:18px" });
+    const observe = h("div", { style: "margin-top:20px" });
     const showObserve = () => {
       if (!a.widget || widget) return;
       observe.appendChild(h("h3", { style: "margin-bottom:10px", text: "Pozri sa, čo sa naozaj stane:" }));
       widget = mountWidget(a, { onComplete: () => {} });
       observe.appendChild(widget.el);
     };
-    if (view.revealed && view.results) {
-      const res = view.results;
-      if (kind === "choice") root.appendChild(resultBars(a.input.options, res.counts || [], a.answer));
-      else root.appendChild(h("div", { class: "kv" },
-        h("div", {}, h("b", { text: a.answer !== undefined ? fmt(a.answer, a.answer % 1 ? 2 : 0) : "—" }), h("span", { text: "správna hodnota" })),
-        h("div", {}, h("b", { text: res.median !== undefined ? fmt(res.median, 2) : "—" }), h("span", { text: "medián triedy" })),
-        h("div", {}, h("b", { text: view.mine ? fmt(view.mine.value, 2) : "—" }), h("span", { text: "tvoja predpoveď" }))));
-      if (a.explain) root.appendChild(h("div", { class: "callout callout-good explain-box", text: a.explain }));
+    const handle = { stats: () => (widget ? widget.stats : null), destroy: () => widget && widget.destroy() };
+    if (view.revealed) {
+      const r = view.results || {};
+      const mine = view.mine;
+      let main;
+      if (kind === "choice") main = resultBars(a.input.options, r.counts || a.input.options.map(() => 0), a.answer, mine ? mine.choice : null);
+      else {
+        const unit = a.input.unit ? ` ${a.input.unit}` : "";
+        const num = (x) => fmt(x, x % 1 ? 2 : 0) + unit;
+        main = h("div", { class: "kv" },
+          a.answer !== undefined ? h("div", {}, h("b", { text: num(a.answer) }), h("span", { text: "správna hodnota" })) : null,
+          r.median !== undefined ? h("div", {}, h("b", { text: num(r.median) }), h("span", { text: "medián triedy" })) : null,
+          r.min !== undefined ? h("div", {}, h("b", { text: r.min === r.max ? num(r.min) : `${fmt(r.min, r.min % 1 ? 2 : 0)} – ${num(r.max)}` }), h("span", { text: "rozpätie triedy" })) : null,
+          mine ? h("div", {}, h("b", { text: num(mine.value) }), h("span", { text: "tvoja predpoveď" })) : null);
+      }
+      root.appendChild(classResults(view, main, answerBox(a.explain, "Vysvetlenie"), confidenceResults(r, "Istota triedy")));
       root.appendChild(observe); showObserve();
-      return { stats: () => (widget ? widget.stats : null), destroy: () => widget && widget.destroy() };
+      return handle;
     }
     let opts = null, num = null;
     if (kind === "choice") { opts = optionButtons(a.input.options); root.appendChild(opts.el); }
@@ -1002,33 +1055,39 @@
     if (conf) root.appendChild(conf.el);
     const f = footer("Odoslať predpoveď");
     root.appendChild(f.el);
-    const why = h("textarea", { rows: "3", placeholder: "Prečo to tak je? Napíš jednou-dvoma vetami (nepovinné)." });
+    const why = h("textarea", { rows: "3", maxlength: "1000", placeholder: "Prečo to tak je? Napíš jednou-dvoma vetami (nepovinné)." });
     const whyBtn = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, "Odoslať vysvetlenie");
-    const whyBox = h("div", { class: "explain-box", hidden: true }, h("label", { text: a.explain_prompt || "Vysvetli, čo si videl/a" }), why, h("div", { class: "actions" }, whyBtn));
+    const whyStatus = h("span", { class: "act-status", role: "status" });
+    const whyBox = h("div", { class: "explain-box", hidden: true }, h("label", { text: a.explain_prompt || "Vysvetli, čo si videl/a" }), why,
+      h("div", { class: "actions" }, whyBtn, whyStatus));
     root.appendChild(observe); root.appendChild(whyBox);
     const payload = () => kind === "choice"
       ? { choice: opts.get(), confidence: conf ? conf.value() : undefined }
       : { value: num.value === "" ? null : Number(num.value), confidence: conf ? conf.value() : undefined };
+    const lock = () => { if (opts) opts.disable(); else num.disabled = true; if (conf) conf.disable(); };
+    const whySent = (text) => { why.value = text; why.disabled = true; whyBtn.hidden = true; whyStatus.className = "act-status good"; whyStatus.textContent = "Vysvetlenie odoslané ✓"; };
     if (view.mine) {
       if (opts) opts.set(view.mine.choice); else num.value = String(view.mine.value);
       if (conf) conf.set(view.mine.confidence);
-      f.status.className = "act-status good"; f.status.textContent = "Predpoveď odoslaná ✓";
-      showObserve(); whyBox.hidden = false; if (view.mine.text) why.value = view.mine.text;
+      lock(); sent(f, "Predpoveď odoslaná ✓");
+      showObserve(); whyBox.hidden = false;
+      if (view.mine.text) whySent(view.mine.text);
     }
     f.btn.addEventListener("click", () => {
       const p = payload();
       if (kind === "choice" && p.choice === null) { f.status.textContent = "Najprv vyber svoju predpoveď."; return; }
       if (kind === "number" && (p.value === null || !isFinite(p.value))) { f.status.textContent = "Zadaj číslo."; return; }
       if (conf && conf.value() === null) { f.status.textContent = "Posuň posuvník istoty."; return; }
-      doSubmit(io, f, p, "Predpoveď odoslaná ✓").then(() => { showObserve(); whyBox.hidden = false; }).catch(() => {});
+      doSubmit(io, f, p, "Predpoveď odoslaná ✓").then(() => { lock(); showObserve(); whyBox.hidden = false; }).catch(() => {});
     });
     whyBtn.addEventListener("click", () => {
       const p = payload(); p.text = why.value.trim();
-      if (!p.text) return;
+      if (!p.text) { whyStatus.className = "act-status"; whyStatus.textContent = "Najprv napíš vysvetlenie."; return; }
       whyBtn.disabled = true;
-      io.submit(p).then(() => { whyBtn.textContent = "Vysvetlenie odoslané ✓"; }).catch((e) => { whyBtn.textContent = e.message || "Chyba"; }).finally(() => { whyBtn.disabled = false; });
+      io.submit(p).then(() => whySent(p.text))
+        .catch((e) => { whyStatus.className = "act-status"; whyStatus.textContent = e.message || "Nepodarilo sa odoslať."; whyBtn.disabled = false; });
     });
-    return { stats: () => (widget ? widget.stats : null), destroy: () => widget && widget.destroy() };
+    return handle;
   }
 
   // -------------------------------------------------------------- order
@@ -1038,40 +1097,49 @@
     let order = (view.mine && view.mine.order) ? view.mine.order.slice() : (a.display || a.items.map((_, k) => k)).slice();
     const list = h("ol", { class: "order-list" });
     root.appendChild(list);
-    const locked = !!view.revealed;
+    const revealed = !!view.revealed;
+    let fixed = revealed || !!view.mine;          // sent or published: no more moving
     let dragFrom = null;
     function paint() {
       list.innerHTML = "";
+      list.classList.toggle("fixed", fixed);
       order.forEach((item, pos) => {
-        const li = h("li", { class: "order-item", draggable: locked ? "false" : "true", "data-pos": pos },
+        const li = h("li", { class: "order-item", draggable: fixed ? "false" : "true", "data-pos": pos },
           h("span", { class: "pos", text: String(pos + 1) }),
           h("span", { class: "txt", text: a.items[item] }),
-          locked ? null : h("span", { class: "mv" },
+          fixed ? null : h("span", { class: "mv" },
             h("button", { type: "button", "aria-label": "Posunúť vyššie", disabled: pos === 0, onclick: () => move(pos, pos - 1) }, "↑"),
             h("button", { type: "button", "aria-label": "Posunúť nižšie", disabled: pos === order.length - 1, onclick: () => move(pos, pos + 1) }, "↓")));
-        if (locked) li.classList.add(item === pos ? "ok" : "no");
-        li.addEventListener("dragstart", () => { dragFrom = pos; li.classList.add("dragging"); });
-        li.addEventListener("dragend", () => li.classList.remove("dragging"));
-        li.addEventListener("dragover", (e) => e.preventDefault());
-        li.addEventListener("drop", (e) => { e.preventDefault(); if (dragFrom !== null) move(dragFrom, pos); dragFrom = null; });
+        if (revealed && view.mine) li.classList.add(item === pos ? "ok" : "no");
+        if (!fixed) {
+          li.addEventListener("dragstart", () => { dragFrom = pos; li.classList.add("dragging"); });
+          li.addEventListener("dragend", () => li.classList.remove("dragging"));
+          li.addEventListener("dragover", (e) => e.preventDefault());
+          li.addEventListener("drop", (e) => { e.preventDefault(); if (dragFrom !== null) move(dragFrom, pos); dragFrom = null; });
+        }
         list.appendChild(li);
       });
     }
     function move(from, to) {
-      if (to < 0 || to >= order.length || from === to) return;
+      if (fixed || to < 0 || to >= order.length || from === to) return;
       const [x] = order.splice(from, 1); order.splice(to, 0, x); paint();
     }
     paint();
-    if (locked) {
-      root.appendChild(h("h3", { style: "margin:18px 0 8px", text: "Správne poradie" }));
-      root.appendChild(h("ol", { class: "order-list" }, a.items.map((t, k) => h("li", { class: "order-item ok" }, h("span", { class: "pos", text: String(k + 1) }), h("span", { class: "txt", text: t })))));
-      if (view.results && view.results.score_mean !== undefined) root.appendChild(h("p", { class: "small muted", style: "margin-top:10px", text: `Trieda mala v priemere ${Math.round(100 * view.results.score_mean)} % položiek na správnom mieste.` }));
+    if (revealed) {
+      if (view.mine) list.before(h("p", { class: "results-sub", style: "margin-top:0", text: "Tvoje poradie" }));
+      else list.hidden = true;
+      const r = view.results || {};
+      root.appendChild(classResults(view,
+        h("h3", { style: "margin:0 0 10px", text: "Správne poradie" }),
+        h("ol", { class: "order-list fixed" }, a.items.map((t, k) => h("li", { class: "order-item ok" }, h("span", { class: "pos", text: String(k + 1) }), h("span", { class: "txt", text: t })))),
+        r.score_mean !== undefined ? h("p", { class: "small muted", style: "margin-top:12px", text: `Trieda mala v priemere ${Math.round(100 * r.score_mean)} % položiek na správnom mieste.` }) : null,
+        answerBox(a.explain, "Vysvetlenie")));
       return {};
     }
     const f = footer("Odoslať poradie");
     root.appendChild(f.el);
-    if (view.mine) { f.status.className = "act-status good"; f.status.textContent = "Odoslané ✓  Môžeš ešte upraviť."; }
-    f.btn.addEventListener("click", () => doSubmit(io, f, { order: order.slice() }).catch(() => {}));
+    if (view.mine) sent(f);
+    f.btn.addEventListener("click", () => doSubmit(io, f, { order: order.slice() }).then(() => { fixed = true; paint(); }).catch(() => {}));
     return {};
   }
 
@@ -1081,21 +1149,44 @@
     if (a.intro || a.question) root.appendChild(h("p", { class: "act-intro", text: a.intro || a.question }));
     let result = view.mine ? view.mine.result : null;
     const f = footer(a.type === "animation" ? "Hotovo" : "Odoslať výsledok");
-    const answer = a.ask ? h("textarea", { rows: "2", placeholder: a.ask }) : null;
-    const widget = mountWidget(a, { onComplete: (r) => { result = Object.assign({}, r); f.btn.disabled = false; f.status.textContent = "Môžeš odoslať."; } });
+    const answer = a.ask ? h("textarea", { rows: "2", maxlength: "1000", placeholder: a.ask }) : null;
+    const mine = view.mine;
+    let isSent = !!mine;
+    const widget = mountWidget(a, { onComplete: (r) => {
+      result = Object.assign({}, r);
+      if (isSent || view.revealed) return;        // the widget may finish again after sending
+      f.btn.disabled = false; f.status.className = "act-status"; f.status.textContent = "Môžeš odoslať.";
+    } });
     root.appendChild(widget.el);
-    if (answer) root.appendChild(h("div", { style: "margin-top:14px" }, h("label", { text: a.ask }), answer));
+    const answerWrap = answer ? h("div", { style: "margin-top:16px" }, h("label", { text: a.ask }), answer) : null;
+    if (answerWrap) root.appendChild(answerWrap);
+    const lock = () => { isSent = true; if (answer) answer.disabled = true; };
+    if (mine) {
+      if (answer) answer.value = mine.text || "";
+      lock();
+    }
+    const handle = { stats: () => widget.stats, destroy: () => widget.destroy() };
+    if (view.revealed) {
+      if (answer) { answer.disabled = true; answerWrap.hidden = !(mine && mine.text); }
+      const r = view.results || {};
+      root.appendChild(classResults(view,
+        h("div", { class: "kv" },
+          h("div", {}, h("b", { text: `${r.completed || 0} z ${r.viewers || 0}` }), h("span", { text: "dokončili úlohu" })),
+          a.ask ? h("div", {}, h("b", { text: String(r.n_text || 0) }), h("span", { text: "napísali odpoveď" })) : null),
+        answerBox(a.explain, a.ask ? "Správna odpoveď" : "Vysvetlenie"),
+        confidenceResults(r, "Istota triedy")));
+      return handle;
+    }
     root.appendChild(f.el);
-    if (view.revealed) { f.btn.disabled = true; f.status.textContent = "Aktivita je uzavretá."; }
-    else if (view.mine) { f.status.className = "act-status good"; f.status.textContent = "Odoslané ✓"; }
+    if (mine) sent(f);
     else { f.btn.disabled = true; f.status.textContent = a.type === "animation" ? "Prejdi animáciu až do konca." : "Vyskúšaj si úlohu."; }
     f.btn.addEventListener("click", () => {
       const r = Object.assign({ completed: true }, result || {}, widget.stats ? { steps: widget.stats.steps } : {});
       const p = { result: r };
       if (answer && answer.value.trim()) p.text = answer.value.trim();
-      doSubmit(io, f, p, "Odoslané ✓").catch(() => {});
+      doSubmit(io, f, p).then(lock).catch(() => {});
     });
-    return { stats: () => widget.stats, destroy: () => widget.destroy() };
+    return handle;
   }
 
   // ------------------------------------------------------------ reflect
@@ -1103,17 +1194,28 @@
     const a = view.activity;
     root.appendChild(h("p", { class: "act-question", text: a.question }));
     const ta = h("textarea", { rows: "4", maxlength: "1000", placeholder: a.placeholder || "Napíš svoju odpoveď…" });
-    root.appendChild(ta);
     const conf = a.confidence ? confidenceBlock(a.confidence_label || "Nakoľko dnešnej téme rozumieš?") : null;
+    const mine = view.mine;
+    const lock = () => { ta.disabled = true; if (conf) conf.disable(); };
+    if (mine) { ta.value = mine.text || ""; if (conf) conf.set(mine.confidence); lock(); }
+    if (view.revealed) {
+      if (mine && mine.text) root.appendChild(h("div", {}, h("p", { class: "results-sub", style: "margin-top:0", text: "Tvoja odpoveď" }), ta));
+      const r = view.results || {};
+      root.appendChild(classResults(view,
+        answerBox(a.explain, "Vzorová odpoveď"),
+        confidenceResults(r, a.confidence_label || "Istota triedy"),
+        !a.explain && !r.confidence_bins ? h("p", { class: "small muted", text: "Odpovede triedy si prečíta učiteľ, bez mien." }) : null));
+      return {};
+    }
+    root.appendChild(ta);
     if (conf) root.appendChild(conf.el);
     const f = footer("Odoslať");
     root.appendChild(f.el);
-    if (view.mine) { ta.value = view.mine.text || ""; if (conf) conf.set(view.mine.confidence); f.status.className = "act-status good"; f.status.textContent = "Odoslané ✓ Ďakujeme."; }
-    if (view.revealed) { ta.disabled = true; f.btn.disabled = true; if (conf) conf.disable(); }
+    if (mine) sent(f);
     f.btn.addEventListener("click", () => {
       if (!ta.value.trim() && !(conf && conf.value() !== null)) { f.status.textContent = "Napíš aspoň krátku odpoveď."; return; }
       if (conf && conf.value() === null) { f.status.textContent = "Posuň posuvník."; return; }
-      doSubmit(io, f, { text: ta.value.trim(), confidence: conf ? conf.value() : undefined }, "Odoslané ✓ Ďakujeme.").catch(() => {});
+      doSubmit(io, f, { text: ta.value.trim(), confidence: conf ? conf.value() : undefined }).then(lock).catch(() => {});
     });
     return {};
   }
@@ -1125,7 +1227,6 @@
     root.innerHTML = "";
     const fn = RENDERERS[view.activity.type];
     if (!fn) { root.appendChild(h("p", { text: "Neznámy typ aktivity." })); return {}; }
-    if (view.revealed) root.appendChild(h("div", { class: "callout callout-primary", style: "margin-bottom:16px", text: "Učiteľ zverejnil výsledky triedy." }));
     return fn(root, view, io) || {};
   }
 

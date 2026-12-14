@@ -40,7 +40,8 @@ WITHDRAW = "withdraw"
 _COMMON_NOT = [
     "tvoje meno — namiesto neho sa ukladá kód, ktorý k tebe vie priradiť len škola",
 ]
-_GRADE = "Nemá to žiadny vplyv na známku. V paneli učiteľa sa tvoje rozhodnutie nezobrazuje."
+# under the last point of "Dôležité" (consent.js shows it below the list)
+_GDPR = "Tieto tvoje práva vyplývajú zo základných GDPR pravidiel narábania s údajmi v EÚ."
 _OTHER = ("Ak chceš vymazať aj údaje z iných hodín a testov, povedz to kontaktnej "
           "osobe uvedenej v písomnom súhlase. Nemusíš vysvetľovať prečo.")
 
@@ -64,13 +65,13 @@ _LESSON = {
     ],
     "rightsTitle": "Dôležité",
     "rights": [
-        _GRADE,
         "Ak nesúhlasíš, pracuješ úplne rovnako ako ostatní — len sa o tebe nič "
         "nezaznamená.",
         "Rozhodnutie môžeš kedykoľvek zmeniť tlačidlom Súhlas hore. Ak súhlas "
         "odvoláš, všetko, čo sa o tebe na tejto hodine zaznamenalo, sa hneď vymaže.",
         _OTHER,
     ],
+    "rightsNote": _GDPR,
     "question": "Súhlasíš so záznamom na tejto hodine?",
     "where": "na tejto hodine",
 }
@@ -90,13 +91,13 @@ _TEST = {
     "notRecorded": _COMMON_NOT + ["nič mimo tejto stránky"],
     "rightsTitle": "Dôležité",
     "rights": [
-        _GRADE,
         "Ak nesúhlasíš, píšeš test rovnako ako ostatní — len sa tvoje odpovede "
         "neuložia.",
         "Rozhodnutie môžeš kedykoľvek zmeniť tlačidlom Súhlas hore. Ak súhlas "
         "odvoláš, odpovede z tohto testu sa hneď vymažú.",
         _OTHER,
     ],
+    "rightsNote": _GDPR,
     "question": "Súhlasíš so záznamom tohto testu?",
     "where": "v tomto teste",
 }
@@ -127,7 +128,6 @@ _SESSION = {
     ],
     "rightsTitle": "Dôležité",
     "rights": [
-        _GRADE,
         "Ak nesúhlasíš, pracuješ úplne rovnako ako ostatní — len sa o tebe nič "
         "nezaznamená.",
         "Rozhodnutie môžeš kedykoľvek zmeniť tlačidlom Súhlas hore. Ak súhlas "
@@ -135,6 +135,7 @@ _SESSION = {
         "zaznamenalo, sa hneď vymaže.",
         _OTHER,
     ],
+    "rightsNote": _GDPR,
     "question": "Súhlasíš so záznamom na tejto hodine a v jej testoch?",
     "where": "na tejto hodine a v jej testoch",
 }

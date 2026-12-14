@@ -368,7 +368,7 @@ CONDITION_TEXT = {"K": "K (bez AI)", "G": "G (generatívna AI)", "A": "A (adapt�
 # activities) stays in the pupil's file of the lesson
 CHAT_KINDS = frozenset({ev.CONSENT, ev.TASK_SHOWN, ev.ADAPTIVE_DECISION, ev.ATTEMPT,
                         ev.TASK_SKIPPED, ev.SOLUTION_REQUESTED, ev.SELF_EXPLANATION,
-                        ev.PROMPT_SENT, ev.PROMPT_UNANSWERED, *_AFTER})
+                        ev.SOLUTION_VIEW, ev.PROMPT_SENT, ev.PROMPT_UNANSWERED, *_AFTER})
 JOURNALS_KEPT = 48              # other lessons' journals kept parsed between flushes
 _RULE = "=" * 76
 
@@ -441,6 +441,9 @@ def chat_lesson(head: dict, evs: list[dict], code: str, tasks: dict,
             timeline.append(dict(type="task_skipped", time=t, taskId=tid))
         elif k == ev.SOLUTION_REQUESTED:
             timeline.append(dict(type="solution_requested", time=t, taskId=tid))
+        elif k == ev.SOLUTION_VIEW:
+            timeline.append(dict(type="solution_view", time=t, taskId=tid,
+                                 currentTask=e.get("currentTask")))
         elif k == ev.SELF_EXPLANATION:
             timeline.append(dict(type="explanation", time=t, taskId=tid, text=e.get("text"),
                                  accepted=e.get("accepted"), feedback=e.get("replyText")))
@@ -601,6 +604,10 @@ def _entry_lines(x: dict, cond: str) -> list[str]:
     if typ == "skipped_mastered":
         return ["", f"  · {hm}  úloha {x['taskId']} vynechaná, žiak ju už zvláda"
                     + (f" ({x['reason']})" if x.get("reason") else "")]
+    if typ == "solution_view":
+        on = x.get("currentTask")
+        return ["", f"  · {hm}  učiteľ ukázal triede riešenie úlohy {x['taskId']}"
+                    + (f" (žiak bol pri úlohe {on})" if on and on != x["taskId"] else "")]
     if typ == "solution_requested":
         return ["", f"  · {hm}  žiak si vypýtal riešenie"
                     + ("" if cond == "A" else " (uvidí ho na konci hodiny)")]

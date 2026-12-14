@@ -226,11 +226,9 @@ def pupil_metrics(evs: list[dict]) -> dict:
 
     # --- the pedagogical layer (condition A) and protocol deviations
     m["guard_violations"] = len(get(ev.GUARD_VIOLATION))
-    se = get(ev.SELF_EXPLANATION)
-    m["self_explanations"] = len(se)
-    m["self_explanations_accepted"] = sum(1 for e in se if e.get("accepted"))
-    m["solutions_requested"] = len(get(ev.SOLUTION_REQUESTED))
-    m["solutions_unlocked"] = len(get(ev.SOLUTION_UNLOCKED))
+    # the worked solutions the teacher showed the class that reached this
+    # pupil's screen (the pupil cannot ask for one, in any condition)
+    m["solutions_seen"] = len({e.get("version") for e in get(ev.SOLUTION_VIEW)})
     m["devices"] = len({e.get("device") for e in get(ev.LOGIN) if e.get("device")})
     return m
 

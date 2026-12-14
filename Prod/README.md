@@ -17,7 +17,7 @@ https://vyskumfiiit.sk/
 ```
 
 What did not change: the experiment. The pedagogy of condition A (system prompt,
-knowledge tracing, output guard, self-explanation gate), PEQI, the removal of names,
+knowledge tracing, output guard), PEQI, the removal of names,
 the consent texts, the tests (`content/testy/*.txt`, the only copy), the scoring and
 the log formats the analysis reads are the repository's code, copied into
 `app/core/` and checked byte for byte against the originals by a test. The answers
@@ -75,8 +75,8 @@ the DNS name). First-day checklist, updates, backups, restore and incidents:
 
 | what | command | what it proves |
 |---|---|---|
-| unit and end-to-end API | `make test` (inside the application's image) | 101 scenarios: config validation, logins, roles, codes, sessions, consent (yes, no, withdrawal, paper list), tests (order, checks, one code one sitting across sessions, second device, takeover), lessons in K, G and A (what the model receives, guard, gate, adaptive sequence, scrubbing), budget limits, activities, restart recovery, RUNS (folder names, production and test runs, the switch and its scope, the pupil files of lessons and tests, the end test compared with the entry test, withdrawal, rebuild, export and check per run), deletion, backup and restore, the check-config and rebuild-runs commands, salt guard, forgotten sessions closed, two clicks opening one session, static caching, security headers, concurrency, group commit, drift of the research core |
-| real browser | `make e2e` | 28 steps in Chromium, no console errors, against the Docker stack with a throw-away configuration on :18080: a whole block with two pupils (one refuses consent); the gate of A; K without the assistant; pause and return; withdrawing consent; reload in the middle of a test; printed cards; an early delayed test; the supervisor read-only; consent lists; deletion; a test run and its files in RUNS |
+| unit and end-to-end API | `make test` (inside the application's image) | 101 scenarios: config validation, logins, roles, codes, sessions, consent (yes, no, withdrawal, paper list), tests (order, checks, one code one sitting across sessions, second device, takeover), lessons in K, G and A (what the model receives, guard, the solution the teacher shows, adaptive sequence, scrubbing), budget limits, activities, restart recovery, RUNS (folder names, production and test runs, the switch and its scope, the pupil files of lessons and tests, the end test compared with the entry test, withdrawal, rebuild, export and check per run), deletion, backup and restore, the check-config and rebuild-runs commands, salt guard, forgotten sessions closed, two clicks opening one session, static caching, security headers, concurrency, group commit, drift of the research core |
+| real browser | `make e2e` | 28 steps in Chromium, no console errors, against the Docker stack with a throw-away configuration on :18080: a whole block with two pupils (one refuses consent); the teacher shows and hides a worked solution; K without the assistant; pause and return; withdrawing consent; reload in the middle of a test; printed cards; an early delayed test; the supervisor read-only; consent lists; deletion; a test run and its files in RUNS |
 | load | `make load` | 100 pupils at once through proxy and server, on the same throw-away stack |
 
 Measured on the production stack (Docker, Caddy, waitress) with 100 pupils at once:

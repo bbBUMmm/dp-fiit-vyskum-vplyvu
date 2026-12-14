@@ -42,24 +42,30 @@
   // its own styles: the test page does not load style.css (as consent.js)
   const CSS = `
 .lock-layer{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;overflow:auto;
-  background:var(--bg,#f5f6fa);font:16px/1.55 var(--font,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif);color:var(--ink,#111827)}
+  background:var(--bg,#ededf1);font:16px/1.55 var(--font,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif);color:var(--ink,#0c0c14)}
 .lock-layer[hidden]{display:none!important}
-.lock-card{max-width:560px;width:100%;background:var(--surface,#fff);border:1px solid var(--line,#e3e6ee);border-radius:16px;
-  box-shadow:0 1px 2px rgba(17,24,39,.05),0 10px 30px rgba(17,24,39,.07);padding:28px 28px 24px;text-align:left}
-.lock-card h1{font-size:1.5rem;line-height:1.3;margin:0 0 12px}
+.lock-card{position:relative;overflow:hidden;max-width:560px;width:100%;background:var(--surface,#fff);border:1px solid var(--line,#dfdfe6);border-radius:18px;
+  box-shadow:var(--shadow,0 10px 28px rgba(12,12,20,.07));padding:32px 32px 28px;text-align:left}
+.lock-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--brand,linear-gradient(135deg,#10348c,#1450b0 52%,#701888))}
+.lock-eyebrow{font-family:var(--mono,ui-monospace,monospace);font-size:.68rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#5f6075);margin:0 0 8px}
+.lock-card h1{font-family:var(--display,Georgia,serif);font-weight:400;font-size:2.1rem;line-height:1.08;letter-spacing:-.01em;margin:0 0 14px}
 .lock-card p{margin:0 0 10px}
-.lock-card ul{margin:6px 0 12px 1.2em;padding:0}
-.lock-btn{display:inline-block;margin-top:10px;padding:12px 20px;border:0;border-radius:10px;cursor:pointer;text-decoration:none;
-  font:600 1.05rem/1.2 var(--font,system-ui,sans-serif);background:var(--primary,#3f3cbb);color:var(--primary-ink,#fff)}
-.lock-btn:hover{background:var(--primary-hover,#34319e)}
-.lock-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(63,60,187,.35)}
-.lock-warn{color:var(--warn,#a15c07);font-weight:600}
-.lock-locked .lock-card{border-color:var(--bad,#b42318);text-align:center}
+.lock-card ul{margin:6px 0 14px 1.2em;padding:0}
+.lock-card li{margin:4px 0}
+.lock-card li::marker{color:var(--primary,#1450b0)}
+.lock-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;min-height:48px;padding:12px 22px;border:0;border-radius:10px;cursor:pointer;text-decoration:none;
+  font:600 1rem/1.2 var(--font,system-ui,sans-serif);background:var(--primary,#1450b0);color:var(--primary-ink,#fff)}
+.lock-btn:hover{background:var(--primary-hover,#0f3f8f)}
+.lock-btn:focus-visible{outline:none;box-shadow:var(--focus,0 0 0 3px rgba(20,80,176,.28))}
+.lock-warn{padding:10px 12px;border-radius:10px;background:var(--warn-soft,#fbefd9);color:var(--warn,#985a00);font-weight:600;font-size:.94rem}
+.lock-locked .lock-card{text-align:center}
+.lock-locked .lock-card::before{background:var(--bad,#b42318)}
 .lock-locked h1{color:var(--bad,#b42318)}
-.lock-icon{font-size:2.6rem;line-height:1;margin-bottom:8px}
+.lock-icon{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:50%;margin-bottom:14px;background:var(--bad-soft,#fbe7e5);color:var(--bad,#b42318)}
 .lock-reason{font-weight:600}
-.lock-tag{font-size:1.15rem}
-.lock-tag b{font-size:1.4rem;letter-spacing:.06em;font-family:var(--mono,ui-monospace,Consolas,monospace)}`;
+.lock-tag{font-size:1.05rem;margin-top:14px!important}
+.lock-tag b{display:inline-block;margin-left:6px;padding:4px 12px;border-radius:8px;background:var(--surface-2,#f4f4f7);border:1px solid var(--line,#dfdfe6);
+  font-size:1.35rem;letter-spacing:.08em;font-family:var(--mono,ui-monospace,Consolas,monospace)}`;
 
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   // after pagehide the page is going away: what it still fires (hidden, blur,
@@ -105,6 +111,7 @@
 
   function showGate() {
     show("gate", () => [
+      el("p", { class: "lock-eyebrow", text: "Class Lab" }),
       el("h1", { text: "Hodina je na celú obrazovku" }),
       el("p", { text: "Kým učiteľ hodinu neukončí, zostaň na tejto stránke:" }),
       el("ul", {},
@@ -117,9 +124,24 @@
     ]);
   }
 
+  // a padlock, drawn (the page has no images)
+  function lockIcon() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    const attrs = { viewBox: "0 0 24 24", width: "28", height: "28", fill: "none", stroke: "currentColor",
+                    "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" };
+    for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
+    const body = document.createElementNS(NS, "rect");
+    for (const [k, v] of Object.entries({ x: "4.5", y: "10.5", width: "15", height: "10", rx: "2" })) body.setAttribute(k, v);
+    const arc = document.createElementNS(NS, "path");
+    arc.setAttribute("d", "M8 10.5V7.5a4 4 0 0 1 8 0v3");
+    svg.append(body, arc);
+    return svg;
+  }
+
   function showLocked(reason) {
     show("locked", () => [
-      el("div", { class: "lock-icon", "aria-hidden": "true", text: "🔒" }),
+      el("div", { class: "lock-icon", "aria-hidden": "true" }, lockIcon()),
       el("h1", { text: "Hodina je zamknutá" }),
       el("p", { class: "lock-reason", text: reason || "Odišiel/odišla si z okna hodiny." }),
       tag ? el("p", { class: "lock-tag" }, "Tvoje číslo: ", el("b", { text: tag })) : null,

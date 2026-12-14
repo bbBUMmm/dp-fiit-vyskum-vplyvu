@@ -113,10 +113,7 @@ One row per pupil. Lesson metrics come from `metrics.py` → `metrics.csv`; test
 | Metric | What it means |
 |---|---|
 | `guard_violations` | Condition A: AI replies blocked because they contained a ready-made solution. Condition K: attempts to reach the switched-off assistant |
-| `self_explanations` | Explanations written to unlock the worked solution (condition A) |
-| `self_explanations_accepted` | Explanations accepted (these unlock the solution) |
-| `solutions_requested` | Clicks on "Ukázať riešenie" (all conditions) |
-| `solutions_unlocked` | Worked solutions actually unlocked (condition A) |
+| `solutions_seen` | Worked solutions the teacher showed the class that reached the pupil's screen (the pupil cannot ask for one, in any condition) |
 | `devices` | Devices the pupil's code logged in from |
 
 ---

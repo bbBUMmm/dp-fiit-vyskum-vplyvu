@@ -29,6 +29,9 @@ from urllib.parse import parse_qs
 
 MAX_BODY = 64 * 1024
 
+# fonts are part of the page (static/fonts); Python 3.12 does not know .woff2
+mimetypes.add_type("font/woff2", ".woff2")
+
 CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
        "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
        "form-action 'self'")
