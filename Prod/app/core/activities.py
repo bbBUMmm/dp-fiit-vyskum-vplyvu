@@ -13,10 +13,11 @@ and interaction goes into the same event log as the rest of the lesson.
 Why it does not threaten the design
 -----------------------------------
 The three conditions may differ only in the help available during independent
-work (Appendix D). Activities belong to the parts of the lesson that are shared
-by construction -- the exposition and the summary -- and nothing here reads the
-condition: the definition a pupil receives, the way it is scored and the way it
-is logged are identical in K, G and A. `test_activities.py` asserts exactly that.
+work (Appendix D). Nothing here reads the condition: the definition a pupil
+receives, the way it is scored and the way it is logged are identical in K, G
+and A. What differs is the help next to an activity, as next to a task: in G
+and A the pupil may ask the assistant about the activity on the screen
+(lesson.py `ask` with `activityId`), in K there is none.
 
 What the activities measure
 ---------------------------

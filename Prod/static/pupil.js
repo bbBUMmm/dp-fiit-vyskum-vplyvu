@@ -158,8 +158,10 @@
     try {
       for (const it of P.unsent()) {
         try {
-          await P.request("/api/p/lesson/ask", { taskId: it.taskId, prompt: it.prompt, clientId: it.clientId,
-            askedAt: it.askedAt, undelivered: true }, { noFollow: true, noOutbox: true, keepalive: true });
+          // a prompt about a live activity carries the activity instead of the task
+          await P.request("/api/p/lesson/ask", { taskId: it.taskId, activityId: it.activityId, version: it.version,
+            prompt: it.prompt, clientId: it.clientId, askedAt: it.askedAt, undelivered: true },
+            { noFollow: true, noOutbox: true, keepalive: true });
         } catch (e) {
           if (e.status === 0 || e.status === -1) break;      // still offline, or the page is leaving
         }

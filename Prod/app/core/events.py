@@ -285,6 +285,12 @@ PASTE = "paste"                  # text pasted (e.g. into the answer box)
 INTERACTION = "interaction"      # periodic counters: clicks, keys, focus, activity
 SOLUTION_REQUESTED = "solution_requested"
 PHASE = "phase"                  # the teacher moved the lesson to another phase
+# the teacher launched one of the lesson's mandatory tasks (U1-U8) from the
+# dashboard: before it, no pupil is handed that task (class-level, `taskId`)
+TASK_RELEASED = "task_released"
+# the teacher started the lesson part (again, after a test): its mandatory tasks
+# and how many were launched by then (class-level, `mandatory`, `released`)
+LESSON_PART_STARTED = "lesson_part_started"
 ACTIVITY_DEFINED = "activity_defined"
 ACTIVITY_STARTED = "activity_started"
 ACTIVITY_REVEALED = "activity_revealed"

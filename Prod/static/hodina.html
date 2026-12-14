@@ -37,6 +37,15 @@
   <main id="workspace" class="workspace">
     <!-- ------------------------------------------------------- task -->
     <section id="panel-task" class="card panel task-panel active" aria-labelledby="task-title">
+      <!-- the teacher's live activity: in the place of the task while it runs -->
+      <div id="activity-area" hidden>
+        <div class="task-head">
+          <span class="chip chip-accent" id="activity-type"></span>
+          <span class="task-skill" id="activity-title"></span>
+        </div>
+        <div id="activity-body" class="activity-body"></div>
+      </div>
+
       <div id="task-area">
         <div class="task-head">
           <span class="chip" id="task-title">Úloha</span>
@@ -88,6 +97,13 @@
         </div>
       </div>
 
+      <!-- the lesson goes on: no launched task left for this pupil (lesson.py `next`) -->
+      <div id="waiting" class="waiting" role="status" aria-live="polite" hidden>
+        <span class="spinner spinner-big" aria-hidden="true"></span>
+        <h2>Prebieha vyučovacia hodina</h2>
+        <p id="waiting-text">Počúvajte prednášajúceho. Úlohy sa zobrazia automaticky, keď ich učiteľ spustí.</p>
+      </div>
+
       <div id="done" class="done" hidden>
         <div class="big" aria-hidden="true">✓</div>
         <h2>Hotovo</h2>
@@ -104,6 +120,9 @@
       <div id="chat" class="chat" aria-live="polite">
         <p class="chat-empty" id="chat-empty">Sem môžeš napísať otázku k úlohe, na ktorej práve pracuješ.</p>
       </div>
+      <!-- the live activity's own conversation, while the activity is on -->
+      <div id="act-chat" class="chat" aria-live="polite" hidden></div>
+      <p id="assistant-off" class="assistant-off" role="status" hidden></p>
       <div class="composer">
         <label for="prompt" class="sr-only">Správa asistentovi</label>
         <textarea id="prompt" rows="1" placeholder="Napíš asistentovi…"></textarea>
@@ -117,19 +136,6 @@
     <button type="button" data-tab="panel-task" aria-selected="true"><span class="ico" aria-hidden="true">✎</span>Úloha</button>
     <button type="button" data-tab="panel-assistant" aria-selected="false"><span class="ico" aria-hidden="true">💬</span>Asistent</button>
   </nav>
-
-  <button id="activity-pill" class="activity-pill" type="button" hidden>Interaktívna úloha</button>
-
-  <div id="activity-layer" class="sheet-layer" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="activity-title">
-      <div class="sheet-head">
-        <span class="chip chip-accent" id="activity-type"></span>
-        <h2 id="activity-title"></h2>
-        <button id="activity-hide" class="btn btn-ghost btn-sm" type="button">Skryť</button>
-      </div>
-      <div id="activity-body" class="sheet-body"></div>
-    </div>
-  </div>
 
   <p class="fineprint consent-note">Táto hodina je súčasťou výskumu. Čo sa zaznamenáva a ako zmeniť svoje
     rozhodnutie, nájdeš pod tlačidlom Súhlas hore. Tvoje meno sa nikde neukladá.</p>

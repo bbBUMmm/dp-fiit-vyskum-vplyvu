@@ -29,6 +29,16 @@ What is new, and only around the lesson, never inside it:
     text, the gate's feedback), and the model's own text when the output
     filter or A's guard changed it (`modelText`); in A also the hint level and
     the mastery the reply was written for. RUNS: CHATS/<code>.txt per pupil.
+  * the mandatory tasks -- the lesson's main sequence, U1-U8 -- reach the
+    pupils only after the teacher launches them on the dashboard
+    (`release_task`, TASK_RELEASED). Until the first one, and whenever a pupil
+    has done every launched one, the page waits; it fetches the next task by
+    itself. Within what is launched nothing changes: K and G walk the lesson's
+    order, A chooses adaptively;
+  * the assistant also answers about the activity on the pupils' screens
+    (`activityId` instead of `taskId`), in G and A the same way as about a
+    task: G gets the conversation alone, A the activity as its task, the guard
+    and the per-turn state. The activity itself stays identical in K, G and A.
 """
 from __future__ import annotations
 
@@ -44,9 +54,9 @@ import events as ev
 import metrics
 import peqi_live
 from events import EventLog
-from pedagogy import (KnowledgeState, auto_check, build_messages, build_messages_generic,
-                      check_self_explanation, guard_output, hint_level_for, next_task,
-                      overlap, reply_features, side_tasks)
+from pedagogy import (KnowledgeState, Task, auto_check, build_messages,
+                      build_messages_generic, check_self_explanation, guard_output,
+                      hint_level_for, next_task, overlap, reply_features, side_tasks)
 
 from .budget import LIMIT_TEXT
 from .web import HttpError, log
@@ -78,6 +88,10 @@ UNAVAILABLE_TEXT = "Asistent je práve nedostupný. Skús pokračovať sám a po
 ASK_MIN_INTERVAL = 1.0          # seconds between two prompts of one pupil
 CONNECTED_WINDOW = 15.0         # seconds since the last request that count as online
 CLIENT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+ACTIVITY_REF_MIN = 4
+# while the teacher runs an animation the assistant is off (G and A): the class
+# watches, there is nothing to ask about
+ANIMATION_TEXT = "Asistent nie je aktívny počas animácií."            # a shorter key ("B", "8") is in every reply: not a reference
 
 
 def _int(v, lo: int, hi: int, default: int = 0) -> int:
@@ -119,7 +133,11 @@ class PupilState:
         self.explained: set[str] = set()
         self.turns: list[dict] = []
         self.replies: list[str] = []      # this episode's replies, memory only
+        # the conversations about live activities, one per activity showing
+        # ("<id>#<version>"); kept apart from the task's, never resent there
+        self.activity_turns: dict[str, list[dict]] = {}
         self.current: str | None = None
+        self.waiting = False              # every launched task done, the next not launched
         self.shown_at = 0.0
         self.first_idea_logged = False
         self.first_key_logged = False
@@ -147,6 +165,12 @@ class LessonRoom:
         for t in self.tasks:          # K and G walk only the main sequence
             t.scaffold_for_only = t.id in self.side
         self.main = [t.id for t in self.tasks if t.id not in self.side]
+        # a scaffold or a harder variant counts, on the dashboard, as its main task
+        self.main_of = {x: t.id for t in self.tasks
+                        for x in (t.scaffold_for, t.harder_variant) if x}
+        # the mandatory tasks the teacher launched, in the order of launching
+        self.released: list[str] = []
+        self.released_at: dict[str, float] = {}
         runs = session.ctx.runs
         self.log = LessonLog(log_path, salt="unused-here", session=session.id,
                              condition=self.condition, period=period, context=context,
@@ -236,6 +260,13 @@ class LessonRoom:
             if p == ev.CLASS:
                 if kind == ev.PHASE and e.get("phase") in act.PHASES:
                     self.phase = e["phase"]
+                elif kind == ev.TASK_RELEASED and e.get("taskId") in self.main \
+                        and e["taskId"] not in self.released:
+                    self.released.append(e["taskId"])
+                    try:
+                        self.released_at[e["taskId"]] = ev._ts(e["timestamp"]).timestamp()
+                    except (KeyError, TypeError, ValueError):
+                        pass
                 elif kind == ev.ACTIVITY_DEFINED and isinstance(e.get("definition"), dict):
                     try:
                         self.live.add(e["definition"], adhoc=False)
@@ -270,6 +301,12 @@ class LessonRoom:
                 s.asked += 1
             if kind in (ev.PROMPT_SENT, ev.PROMPT_UNANSWERED) and e.get("clientId"):
                 s.client_ids.add(e["clientId"])
+        hidden = set(self.main) - set(self.released)
+        if hidden:
+            # no record says a page waits; a pupil with every launched task done
+            # is waiting, as before the restart
+            for s in self.pupils.values():
+                s.waiting = all(t in s.completed for t in self.main if t not in hidden)
         return n, yes, withdrawn
 
     def announce(self, replayed: int, consent_version: str, paper_list: bool) -> None:
@@ -297,35 +334,63 @@ class LessonRoom:
             "nTasks": len(self.main),
         }
 
+    def _hidden(self) -> set[str]:
+        """The mandatory tasks the teacher has not launched yet."""
+        with self.lock:
+            return set(self.main) - set(self.released)
+
+    def _waiting(self, s: PupilState) -> dict:
+        """Nothing launched that this pupil has not done: the page shows that the
+        lesson goes on and fetches the next task when the teacher launches it.
+        Nothing is written: waiting is not an episode."""
+        s.current, s.waiting = None, True
+        return {"done": False, "waiting": True, "released": len(self.released),
+                "total": len(self.main),
+                "completed": sum(1 for t in self.main if t in s.completed)}
+
     def next(self, p: str) -> dict:
-        """Hand out the next exercise. In condition A the choice is adaptive."""
+        """Hand out the next exercise among the ones the teacher launched. In
+        condition A the choice is adaptive."""
         s = self.touch(p)
         log = self.log
+        hidden = self._hidden()
         with s.lock:
             kind = None
+            if hidden and all(t in s.completed for t in self.main if t not in hidden):
+                return self._waiting(s)
             if self.condition == "A":
-                d = next_task(self.tasks, s.state, s.completed)
+                # a task not launched yet is, for the choice, as if done: the
+                # adaptive rules (skip what is mastered, insert a smaller step,
+                # offer the harder variant) work within what the teacher launched
+                d = next_task(self.tasks, s.state, s.completed | hidden)
+                if d.task_id is None and hidden:
+                    return self._waiting(s)
                 log.emit(ev.ADAPTIVE_DECISION, p, **d.as_dict(), mastery_all=s.state.summary())
                 while d.action == "skip_mastered" and d.task_id:
                     s.completed.add(d.task_id)
-                    d = next_task(self.tasks, s.state, s.completed)
+                    d = next_task(self.tasks, s.state, s.completed | hidden)
+                    if d.task_id is None and hidden:
+                        return self._waiting(s)
                     log.emit(ev.ADAPTIVE_DECISION, p, **d.as_dict(),
                              mastery_all=s.state.summary())
                 task_id, hint_level = d.task_id, d.hint_level
                 kind = {"insert_scaffold": "scaffold", "harder": "harder"}.get(d.action)
             else:
                 # K and G walk the fixed sequence: the exercises are identical, the
-                # ORDER is part of the manipulation and must not adapt here
-                remaining = [t for t in self.tasks
-                             if t.id not in s.completed and not t.scaffold_for_only]
+                # ORDER is part of the manipulation and must not adapt here (the
+                # teacher's launching decides only how far it reaches)
+                remaining = [t for t in self.tasks if t.id not in s.completed
+                             and not t.scaffold_for_only and t.id not in hidden]
                 task_id = remaining[0].id if remaining else None
                 hint_level = 1
 
             done_main = sum(1 for t in self.main if t in s.completed)
+            s.waiting = False
             if task_id is None:
                 s.current = None
                 return {"done": True, "total": len(self.main), "completed": done_main,
-                        "skipped": len(s.skipped & set(self.main))}
+                        "skipped": len(s.skipped & set(self.main)),
+                        "released": len(self.released)}
             t = self.by_id[task_id]
             s.current, s.shown_at = t.id, time.time()
             s.turns, s.replies = [], []                  # new task, new thread
@@ -338,7 +403,56 @@ class LessonRoom:
                     "skillLabel": self.lesson.skill_labels.get(t.skill, ""),
                     "hintLevel": hint_level, "kind": kind,
                     "explained": t.id in s.explained,
-                    "index": index, "total": len(self.main), "completed": done_main}
+                    "index": index, "total": len(self.main), "completed": done_main,
+                    "released": len(self.released)}
+
+    # --- the mandatory tasks: the teacher launches them ---------------------------
+    def part_started(self) -> None:
+        """The session's part became the lesson. The record says the lesson ran
+        and which tasks are mandatory: the data check names those never launched."""
+        with self.lock:
+            self.log.emit(ev.LESSON_PART_STARTED, ev.CLASS, mandatory=list(self.main),
+                          released=len(self.released), phase=self.phase)
+
+    def release_task(self, tid: str) -> dict:
+        """The teacher launches one mandatory task. From now on it is handed out
+        (`next`) and the waiting pages fetch it by themselves (`pulse`). Launching
+        it again changes nothing and writes nothing."""
+        if tid not in self.main:
+            raise HttpError(400, "Taká povinná úloha v tejto hodine nie je.")
+        with self.lock:
+            if tid in self.released:
+                return {"ok": True, "already": True, "mandatory": self.mandatory()}
+            self.released.append(tid)
+            self.released_at[tid] = time.time()
+            pending = [x for x in self.main if x not in self.released]
+            # `pending`: the data check reads from the last launch what was never launched
+            self.log.emit(ev.TASK_RELEASED, ev.CLASS, taskId=tid,
+                          index=self.main.index(tid) + 1, total=len(self.main),
+                          released=len(self.released), pending=pending, phase=self.phase)
+        return {"ok": True, "mandatory": self.mandatory()}
+
+    def mandatory(self) -> list[dict]:
+        """The dashboard's list of the mandatory tasks: launched or not, and how
+        many pupils work on each (a scaffold or a harder variant counts as its
+        task) and have it done. Counts only, as everywhere on the dashboard."""
+        with self.lock:
+            sess = list(self.pupils.values())
+            released = list(self.released)
+        out = []
+        for i, tid in enumerate(self.main, 1):
+            t = self.by_id[tid]
+            out.append(dict(
+                id=tid, index=i, label=f"Ú{i}", prompt=t.prompt,
+                skill=self.lesson.skill_labels.get(t.skill, ""),
+                released=tid in released,
+                order=released.index(tid) + 1 if tid in released else None,
+                releasedAt=self.released_at.get(tid),
+                working=sum(1 for x in sess if x.current is not None
+                            and (x.current == tid or self.main_of.get(x.current) == tid)),
+                done=sum(1 for x in sess if tid in x.completed and tid not in x.skipped),
+                skipped=sum(1 for x in sess if tid in x.skipped)))
+        return out
 
     def _task(self, b: dict):
         t = self.by_id.get(str(b.get("taskId") or ""))
@@ -371,6 +485,8 @@ class LessonRoom:
         if kind not in ev.CLIENT_KINDS:
             raise HttpError(400, "neznámy druh udalosti")
         tid = str(b.get("taskId") or "") or None
+        # copying and pasting around a live activity's conversation: which activity
+        aid = {"activityId": str(b["activityId"])[:40]} if b.get("activityId") else {}
         with s.lock:
             if kind == ev.FIRST_KEYSTROKE:
                 if s.first_key_logged or tid != s.current:
@@ -380,12 +496,12 @@ class LessonRoom:
             elif kind == ev.COPY:
                 src = b.get("source") if b.get("source") in (
                     "assistant", "task", "answer", "activity", "other") else "other"
-                self.log.emit(kind, p, taskId=tid, source=src,
+                self.log.emit(kind, p, taskId=tid, **aid, source=src,
                               chars=_int(b.get("chars"), 0, 100000))
             else:
                 tgt = b.get("target") if b.get("target") in (
                     "answer", "prompt", "explanation", "activity", "other") else "other"
-                self.log.emit(kind, p, taskId=tid, target=tgt,
+                self.log.emit(kind, p, taskId=tid, **aid, target=tgt,
                               chars=_int(b.get("chars"), 0, 100000),
                               fromAssistant=bool(b.get("fromAssistant")))
         return {"ok": True}
@@ -433,13 +549,78 @@ class LessonRoom:
                           if s.current == t.id and s.shown_at else None)
         return {"ok": True}
 
+    def _animation_on(self) -> bool:
+        """An animation is on the pupils' screens."""
+        with self.live.lock:
+            cur = self.live.current
+            return bool(cur) and self.live.library.get(cur["id"], {}).get("type") == "animation"
+
+    def _running_activity(self, b: dict) -> dict | None:
+        """The live activity a prompt is about, if it is still the one on the
+        pupils' screens (the same showing); None otherwise."""
+        aid = str(b.get("activityId") or "")
+        with self.live.lock:
+            cur = self.live.current
+            if not cur or cur["id"] != aid or cur["version"] != _int(b.get("version"), 0, 10 ** 9):
+                return None
+            return dict(cur, activity=self.live.library[aid])
+
+    @staticmethod
+    def _activity_task(a: dict) -> tuple[Task, str | None]:
+        """A live activity as the assistant's task: what the pupils' screens show
+        before the reveal -- the public view, so never the key, the answer, the
+        explanation, the teacher's note, nor the items of an ordering in their
+        solved order. The key or the answer is only the guard's reference, and
+        only when it is long enough to mean something in a reply (a key "B" or
+        "8" is in nearly every reply)."""
+        v = act.public_view(a, revealed=False)
+        lines = [f"{act.TYPE_LABELS.get(v['type'], 'Aktivita')}: {v.get('title') or ''}".strip()]
+        for k in ("intro", "question", "ask"):
+            if isinstance(v.get(k), str) and v[k].strip():
+                lines.append(v[k].strip())
+        opts = v.get("options") or (v.get("input") or {}).get("options")
+        if opts:
+            lines.append("Možnosti: " + "; ".join(f"{'ABCDEFGH'[k]}) {o}"
+                                                for k, o in enumerate(opts)))
+        if v["type"] == "predict" and (v.get("input") or {}).get("kind") == "number":
+            lines.append("Odpoveďou je číslo.")
+        if v["type"] == "order":
+            shown = [v["items"][i] for i in v.get("display") or []]
+            lines.append("Položky na zoradenie (v poradí, ako ich žiak vidí): " + "; ".join(shown))
+        ref = None
+        key = a.get("key") if a["type"] == "poll" else a.get("answer")
+        if isinstance(key, int) and not isinstance(key, bool) and opts and 0 <= key < len(opts):
+            ref = str(opts[key])
+        elif a["type"] == "predict" and isinstance(key, (int, float)) and not isinstance(key, bool):
+            ref = f"{key:g}" if isinstance(key, float) else str(key)
+        if ref is not None and len(re.sub(r"\s+", "", ref)) < ACTIVITY_REF_MIN:
+            ref = None
+        return Task(id=f"aktivita:{a['id']}", skill="", prompt="\n".join(lines),
+                    answer=ref or ""), ref
+
+    def _activity_fields(self, b: dict) -> dict:
+        """What a record of a prompt about an activity says about the activity:
+        which one and which showing, and what it asked (the file of the pupil's
+        conversations shows it next to the prompt)."""
+        aid = str(b.get("activityId") or "")[:40]
+        if not aid:
+            return {}
+        out = {"activityId": aid, "activityVersion": _int(b.get("version"), 0, 10 ** 9)}
+        a = self.live.library.get(aid)
+        if a:
+            out.update(activityType=a["type"], activityTitle=str(a.get("title") or "")[:120])
+            if a.get("question"):
+                out["activityQuestion"] = str(a["question"])[:500]
+        return out
+
     def ask(self, p: str, b: dict, lesson_running: bool) -> dict:
         """The assistant. This is where the three conditions actually differ.
 
-        Every prompt that gets here is written with its text: PROMPT_SENT when the
-        assistant gets it, PROMPT_UNANSWERED with the reason when it does not. What
-        follows a PROMPT_SENT (reply, filter, limit, error, guard) carries its
-        `promptId`."""
+        A prompt is about the pupil's task (`taskId`) or about the live activity
+        on the screens (`activityId` and its `version`). Every prompt that gets
+        here is written with its text: PROMPT_SENT when the assistant gets it,
+        PROMPT_UNANSWERED with the reason when it does not. What follows a
+        PROMPT_SENT (reply, filter, limit, error, guard) carries its `promptId`."""
         s = self.touch(p)
         if b.get("undelivered"):
             return self.late(p, b)
@@ -454,6 +635,10 @@ class LessonRoom:
             self.log.emit(ev.GUARD_VIOLATION, p, reason="assistant_requested_outside_lesson")
             self.unanswered(p, b, "outside_lesson")
             raise HttpError(403, "Asistent je dostupný len počas hodiny, nie počas testu.")
+        if self._animation_on():
+            # about the animation or about a task: the page has the assistant off
+            self.unanswered(p, b, "animation")
+            raise HttpError(409, ANIMATION_TEXT)
         user_text = str(b.get("prompt") or "").strip()
         if not user_text:
             self.unanswered(p, b, "empty")
@@ -461,12 +646,23 @@ class LessonRoom:
         if len(user_text) > MAX_PROMPT:
             self.unanswered(p, b, "too_long")
             raise HttpError(400, "Správa je príliš dlhá. Skráť ju, prosím.")
-        # a prompt without a known task must never fall through to the generic
-        # message list: one stale taskId and a pupil in A would be in G
-        t = self.by_id.get(str(b.get("taskId") or ""))
-        if t is None:
-            self.unanswered(p, b, "unknown_task")
-            raise HttpError(400, "neznáma úloha")
+        t, ref, live, where = None, None, None, {}
+        if b.get("activityId"):
+            live = self._running_activity(b)
+            if live is None:
+                # the teacher closed it or started another one meanwhile
+                self.unanswered(p, b, "activity_closed")
+                raise HttpError(409, "Táto aktivita už skončila.")
+            t, ref = self._activity_task(live["activity"])
+            where = {"activityId": live["id"], "activityVersion": live["version"]}
+        else:
+            # a prompt without a known task must never fall through to the generic
+            # message list: one stale taskId and a pupil in A would be in G
+            t = self.by_id.get(str(b.get("taskId") or ""))
+            if t is None:
+                self.unanswered(p, b, "unknown_task")
+                raise HttpError(400, "neznáma úloha")
+            ref, where = t.answer, {"taskId": t.id}
         cid = _client_id(b)
 
         with s.lock:
@@ -474,15 +670,21 @@ class LessonRoom:
             if s.asking or now - s.last_ask < ASK_MIN_INTERVAL:
                 self.unanswered(p, b, "busy")
                 raise HttpError(429, "Počkaj na odpoveď asistenta.")
-            self._first_idea(s, t, "prompt", str(b.get("draft") or ""))
+            if live is None:
+                self._first_idea(s, t, "prompt", str(b.get("draft") or ""))
+                turns = s.turns
+            else:
+                turns = s.activity_turns.setdefault(f"{live['id']}#{live['version']}", [])
             level = peqi_live.classify(user_text)
             # the scrubbed text is what is stored AND what leaves this server; only
             # the PEQI label above reads the raw text, in memory
             stored, removed = self.scrubber.clean(user_text)
             if cid:
                 s.client_ids.add(cid)
-            pid = self.log.emit(ev.PROMPT_SENT, p, taskId=t.id, promptText=stored,
-                                promptChars=len(user_text), turn=len(s.turns) // 2 + 1,
+            pid = self.log.emit(ev.PROMPT_SENT, p, **(where if live is None
+                                                      else self._activity_fields(b)),
+                                promptText=stored,
+                                promptChars=len(user_text), turn=len(turns) // 2 + 1,
                                 peqiLevel=level, peqiWeight=peqi_live.WEIGHTS.get(level),
                                 **({"clientId": cid} if cid else {}),
                                 **({"scrubbed": removed} if removed else {}))["eventId"]
@@ -491,26 +693,30 @@ class LessonRoom:
                 # a crisis gets the helplines, a blocked topic the refusal; no model
                 # call, not counted in the limits, not resent as history
                 s.last_ask = now
-                self.log.emit(ev.SAFETY, p, taskId=t.id, stage="input", action=hit.kind,
+                self.log.emit(ev.SAFETY, p, **where, stage="input", action=hit.kind,
                               category=hit.category, promptId=pid, replyText=hit.reply)
                 self._count("blocked")
                 return {"text": hit.reply, "safety": hit.kind}
             s.asked += 1
             limit = self.budget.check(s.asked - 1) if self.budget else None
             if limit:
-                self.log.emit(ev.PROVIDER_ERROR, p, taskId=t.id, detail=limit, promptId=pid,
+                self.log.emit(ev.PROVIDER_ERROR, p, **where, detail=limit, promptId=pid,
                               replyText=LIMIT_TEXT)
                 self._count("limited")
                 return {"text": LIMIT_TEXT, "degraded": True}
             adapted = {}                            # what A wrote this reply for
             if self.condition == "A":
-                # the hint level comes from the knowledge state, never from the browser
-                hint = hint_level_for(s.state.mastery(t.skill))
-                adapted = dict(hintLevel=hint, mastery=round(s.state.mastery(t.skill), 4))
-                msgs = build_messages(self.lesson.topic, t, s.state, hint, s.turns, stored,
+                # the hint level comes from the knowledge state, never from the
+                # browser: the task's skill, or for an activity the whole lesson's
+                ms = s.state.summary()
+                m = s.state.mastery(t.skill) if live is None else \
+                    (sum(ms.values()) / len(ms) if ms else s.state.mastery(""))
+                hint = hint_level_for(m)
+                adapted = dict(hintLevel=hint, mastery=round(m, 4))
+                msgs = build_messages(self.lesson.topic, t, s.state, hint, turns, stored,
                                       subject=self.lesson.subject, grade=self.lesson.grade)
             else:
-                msgs = build_messages_generic(s.turns, stored)
+                msgs = build_messages_generic(turns, stored)
             s.asking, s.last_ask = True, now       # set last: a failure above cannot lock out
 
         try:
@@ -522,7 +728,7 @@ class LessonRoom:
 
         with s.lock:
             if reply.error:
-                self.log.emit(ev.PROVIDER_ERROR, p, taskId=t.id, detail=reply.error,
+                self.log.emit(ev.PROVIDER_ERROR, p, **where, detail=reply.error,
                               promptId=pid, replyText=UNAVAILABLE_TEXT)
                 self._count("failed")
                 return {"text": UNAVAILABLE_TEXT, "degraded": True}
@@ -531,27 +737,28 @@ class LessonRoom:
             text, guarded = reply.text, False
             declined = getattr(reply, "safety", None)        # the model's own decline
             if declined:
-                self.log.emit(ev.SAFETY, p, taskId=t.id, stage="model", action="refusal",
+                self.log.emit(ev.SAFETY, p, **where, stage="model", action="refusal",
                               category=declined.partition(":")[2] or "?", promptId=pid)
             if self.safety and not declined:
                 text, cut = self.safety.screen_output(text)
                 if cut:
-                    self.log.emit(ev.SAFETY, p, taskId=t.id, stage="output",
+                    self.log.emit(ev.SAFETY, p, **where, stage="output",
                                   action="link_removed" if cut == "link" else "replaced",
                                   category=cut, originalChars=len(reply.text), promptId=pid)
             if self.condition == "A":
-                g = guard_output(text, t.answer)
+                g = guard_output(text, ref)
                 if not g.passed:
                     # a system prompt is a request, not a constraint; the rate at
                     # which it fails is a number the thesis has to report
-                    self.log.emit(ev.GUARD_VIOLATION, p, taskId=t.id,
+                    self.log.emit(ev.GUARD_VIOLATION, p, **where,
                                   violations=g.violations, originalChars=len(text),
                                   promptId=pid)
                     guarded = True
                 text = g.text
-            s.turns.append({"role": "user", "content": stored})   # resent next turn
-            s.turns.append({"role": "assistant", "content": text})
-            s.replies.append(text)
+            turns.append({"role": "user", "content": stored})     # resent next turn
+            turns.append({"role": "assistant", "content": text})
+            if live is None:
+                s.replies.append(text)        # the task's: the answer's overlap reads them
             self.latencies.append(reply.latency_ms)
             del self.latencies[:-500]                     # the dashboard reads the last 50
             usage = getattr(reply, "usage", None)          # tokens: Claude only
@@ -559,9 +766,9 @@ class LessonRoom:
             # the text as the pupil saw it, not scrubbed: the model only ever got
             # scrubbed text; the model's own text too when a filter or the guard
             # changed it, for the check that nothing slipped past them
-            self.log.emit(ev.ASSISTANT_REPLY, p, taskId=t.id, replyChars=len(text),
+            self.log.emit(ev.ASSISTANT_REPLY, p, **where, replyChars=len(text),
                           latencyMs=reply.latency_ms, model=reply.model, guarded=guarded,
-                          replyFeatures=reply_features(text, t.answer), promptId=pid,
+                          replyFeatures=reply_features(text, ref), promptId=pid,
                           replyText=text, **adapted,
                           **({"modelText": reply.text} if reply.text != text else {}),
                           **({"stopReason": stop} if stop else {}),
@@ -575,8 +782,10 @@ class LessonRoom:
         No metric reads PROMPT_UNANSWERED: PEQI and the rest stay as they were.
 
         reason: no_assistant (K), outside_lesson, empty, too_long, unknown_task,
-        busy (the previous one is still being answered), locked (lockdown.py),
-        offline (the page could not send it then and delivered it later)."""
+        activity_closed (about an activity no longer on the screens), animation
+        (an animation is on the screens: the assistant is off), busy (the
+        previous one is still being answered), locked (lockdown.py), offline
+        (the page could not send it then and delivered it later)."""
         s = self.touch(p)
         text = str(b.get("prompt") or "").strip()
         stored, removed = self.scrubber.clean(text) if text else ("", {})
@@ -585,8 +794,9 @@ class LessonRoom:
         with s.lock:
             if cid:
                 s.client_ids.add(cid)
-            self.log.emit(ev.PROMPT_UNANSWERED, p,
-                          taskId=str(b.get("taskId") or "")[:40] or None,
+            where = self._activity_fields(b) or \
+                {"taskId": str(b.get("taskId") or "")[:40] or None}
+            self.log.emit(ev.PROMPT_UNANSWERED, p, **where,
                           promptText=stored, promptChars=len(text), reason=reason,
                           peqiLevel=level, peqiWeight=peqi_live.WEIGHTS.get(level),
                           **({"clientId": cid} if cid else {}),
@@ -667,7 +877,7 @@ class LessonRoom:
     def pulse(self, p: str) -> dict:
         self.touch(p)
         return {"activity": self.live.pulse(), "phase": self.phase, "now": time.time(),
-                "me": p[:4]}
+                "me": p[:4], "released": len(self.released)}
 
     def activity(self, p: str) -> dict:
         self.touch(p)
@@ -720,7 +930,9 @@ class LessonRoom:
             return "hotovo"
         if s.current in self.main:
             return f"Ú{self.main.index(s.current) + 1}"
-        return "medzikrok" if s.current else "—"
+        if s.current:
+            return "medzikrok"
+        return "čaká" if s.waiting else "—"
 
     def _finished(self, s: PupilState) -> bool:
         return all(t in s.completed for t in self.main)
@@ -735,9 +947,11 @@ class LessonRoom:
         counts = dict(pupils=len(sess),
                       online=sum(1 for s in sess if now - s.last_seen < CONNECTED_WINDOW),
                       finished=sum(1 for s in sess if self._finished(s)),
+                      waiting=sum(1 for s in sess if s.waiting and s.current is None),
                       multi_device=sum(1 for s in sess if len(s.devices) > 1))
         hist = {f"Ú{i + 1}": 0 for i in range(len(self.main))}
         hist["medzikrok"] = 0
+        hist["čaká"] = 0
         hist["hotovo"] = 0
         grid = []
         for s in sorted(sess, key=lambda x: x.pseudonym):
@@ -762,6 +976,7 @@ class LessonRoom:
                         provider_errors=c.get(ev.PROVIDER_ERROR, 0),
                         guard_violations=c.get(ev.GUARD_VIOLATION, 0),
                         latency_ms_median=lat[len(lat) // 2] if lat else None),
+            mandatory=self.mandatory(),
             live=self.live_state(),
             history=self.live.history[-12:])
 

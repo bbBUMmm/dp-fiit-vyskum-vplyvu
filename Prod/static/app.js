@@ -23,6 +23,16 @@
  * New in the merged application: the login is the class session's (pupil.js),
  * and when the teacher switches the class to a test, the page goes there (the
  * assistant is off for the whole class during a test).
+ *
+ * The teacher launches the tasks (U1-U8) one by one from the dashboard. Until
+ * the first one, and whenever the pupil has done every launched one, the page
+ * shows that the lesson goes on and fetches the next task by itself when the
+ * teacher launches it (the pulse says how many are launched).
+ *
+ * The teacher's live activity takes the place of the task in the main panel
+ * while it runs, with the same assistant panel (G, A): a conversation of its own
+ * per showing; the task and its conversation come back when the activity ends.
+ * During an animation the assistant is off.
  */
 "use strict";
 
@@ -37,6 +47,11 @@ const S = {
   pastedFromAssistant: false,
   self: { choice: null },
   asking: false,
+  waiting: false,            // no launched task left for now: the page shows the lesson goes on
+  done: false,               // every task launched and done
+  composerFor: "task",       // whose draft the assistant's text box holds: the task's or the activity's
+  drafts: { task: "", activity: "" },
+  released: 0,               // how many tasks the teacher had launched at the last fetch
   activity: { id: null, version: null, revealed: null, view: null, handle: null, shownAt: 0, msVisible: 0, open: false },
   online: true,
   leaving: false,
@@ -116,27 +131,48 @@ function setProgress(done, total) {
   $("progress-text").textContent = `${done} / ${total} úloh`;
 }
 
-async function loadNext() {
+// one fetch of the next task at a time: the pulse and the pupil's own answer may
+// both ask for it, and every handing out is an episode in the record
+let nextBusy = null;
+function loadNext() {
+  if (!nextBusy) nextBusy = fetchNext().finally(() => { nextBusy = null; });
+  return nextBusy;
+}
+
+const WAIT_FIRST = "Počúvajte prednášajúceho. Úlohy sa zobrazia automaticky, keď ich učiteľ spustí.";
+const WAIT_MORE = "Všetky doteraz spustené úlohy sú hotové. Počúvajte prednášajúceho — ďalšia úloha sa zobrazí automaticky, keď ju učiteľ spustí.";
+
+async function fetchNext() {
   await flushTelemetry();
   const t = await api("/api/next", {});
   hideSelfcheck();
   $("feedback").textContent = ""; $("feedback").className = "feedback";
   $("gate-explain").hidden = true; $("solution-box").hidden = true;
   $("explanation").value = ""; $("explain-feedback").textContent = "";
+  S.released = t.released || 0;
+  S.waiting = !!t.waiting;
+  S.done = !!t.done;
+  if (t.waiting) {
+    S.task = null;
+    setProgress(t.completed, t.total);
+    $("waiting-text").textContent = t.released ? WAIT_MORE : WAIT_FIRST;
+    $("chat").replaceChildren(h("p", { class: "chat-empty", id: "chat-empty", text: "Asistent ti pomôže s úlohou, keď ju učiteľ spustí." }));
+    S.drafts.task = "";
+    showView();
+    return;
+  }
   if (t.done) {
     S.task = null;
     setProgress(t.completed, t.total);
-    $("task-area").hidden = true; $("done").hidden = false;
     $("done-text").textContent = t.skipped
       ? `Prešiel/prešla si všetky úlohy (${t.skipped} preskočených). Počkaj na pokyn učiteľa.`
       : "Prešiel/prešla si všetky úlohy. Počkaj na pokyn učiteľa.";
-    ["prompt", "send"].forEach((id) => { const el = $(id); if (el) el.disabled = true; });
+    showView();
     return;
   }
   S.task = t;
   S.typed = false;
   S.pastedFromAssistant = false;
-  $("task-area").hidden = false; $("done").hidden = true;
   setProgress(t.completed, t.total);
   $("task-title").textContent = `Úloha ${t.index} z ${t.total}`;
   $("task-kind").hidden = !t.kind;
@@ -145,11 +181,54 @@ async function loadNext() {
   $("task-prompt").textContent = t.prompt;
   $("answer").value = "";
   $("answer").classList.toggle("code", /naprogramuj|program|pseudok/i.test(t.prompt));
-  $("chat").innerHTML = "";
-  $("chat").appendChild(h("p", { class: "chat-empty", id: "chat-empty", text: "Sem môžeš napísať otázku k úlohe, na ktorej práve pracuješ." }));
-  ["submit", "solution", "skip", "answer", "prompt", "send"].forEach((id) => { const el = $(id); if (el) el.disabled = false; });
-  showTab("panel-task");
-  $("answer").focus({ preventScroll: true });
+  $("chat").replaceChildren(h("p", { class: "chat-empty", id: "chat-empty", text: "Sem môžeš napísať otázku k úlohe, na ktorej práve pracuješ." }));
+  S.drafts.task = "";
+  ["submit", "solution", "skip", "answer"].forEach((id) => { const el = $(id); if (el) el.disabled = false; });
+  showView();
+  if (!S.activity.open) {                     // a running activity keeps the screen
+    showTab("panel-task");
+    $("answer").focus({ preventScroll: true });
+  }
+}
+
+// What the main panel shows: the teacher's live activity while it runs, otherwise
+// the task, the waiting text or the end. The assistant panel follows it: the
+// activity's conversation or the task's, off during an animation.
+function showView() {
+  const A = S.activity;
+  const act = !!A.id;
+  A.open = act;
+  $("activity-area").hidden = !act;
+  $("task-area").hidden = act || !S.task;
+  $("waiting").hidden = act || !S.waiting || !!S.task;
+  $("done").hidden = act || !S.done || !!S.task;
+  $("chat").hidden = act;
+  $("act-chat").hidden = !act;
+  const mode = act ? "activity" : "task";
+  if (S.composerFor !== mode) {               // each keeps its own unsent text
+    S.drafts[S.composerFor] = $("prompt").value;
+    $("prompt").value = S.drafts[mode] || "";
+    S.composerFor = mode;
+    autosize($("prompt"));
+  }
+  const off = animationOn();
+  $("assistant-off").hidden = !off;
+  $("assistant-off").textContent = !off ? ""
+    : S.config.condition === "A" ? "Adaptívny asistent nie je aktívny počas animácií."
+    : "Asistent nie je aktívny počas animácií.";
+  composerState();
+}
+function animationOn() {
+  const A = S.activity;
+  return !!(A.id && A.view && A.view.activity && A.view.activity.type === "animation");
+}
+// the text box and its button: for the activity on the screen (not an
+// animation), else for the task; never while a reply is on its way
+function composerState() {
+  const canAsk = S.activity.open ? !animationOn() : !!S.task;
+  $("prompt").disabled = !canAsk;
+  $("send").disabled = !canAsk || S.asking;
+  $("prompt").placeholder = animationOn() ? "Asistent je vypnutý" : "Napíš asistentovi…";
 }
 
 // the first keystroke is a measurement, not a UI event
@@ -268,29 +347,38 @@ $("send-explanation").addEventListener("click", async () => {
 });
 
 // ------------------------------------------------------------ assistant
-function bubble(role, text) {
-  const empty = $("chat-empty");
+function bubble(role, text, box) {
+  const chat = $(box || "chat");
+  const empty = chat.querySelector(".chat-empty");
   if (empty) empty.remove();
   const d = h("div", { class: "msg " + role, text });
-  $("chat").appendChild(d);
-  $("chat").scrollTop = $("chat").scrollHeight;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
   return d;
 }
 
+// one text box for both: about the live activity while it is on the screen
+// (its own conversation), otherwise about the task
 $("send").addEventListener("click", async () => {
   const text = $("prompt").value.trim();
-  if (!text || !S.task || S.asking) return;
+  const A = S.activity;
+  const onActivity = A.open && !!A.id;
+  if (!text || S.asking || (!onActivity && !S.task) || (onActivity && animationOn())) return;
+  const box = onActivity ? "act-chat" : "chat";
   S.asking = true;
-  $("send").disabled = true;
-  bubble("user", text);
+  composerState();
+  bubble("user", text, box);
   $("prompt").value = "";
   autosize($("prompt"));
-  const pending = bubble("assistant", "");
+  const pending = bubble("assistant", "", box);
   pending.appendChild(h("span", { class: "typing", "aria-label": "Asistent píše" }, h("i"), h("i"), h("i")));
   // every prompt has its own id: one the network lost is kept and written later (pupil.js)
-  const asked = { taskId: S.task.taskId, prompt: text, clientId: P.newId(), askedAt: Date.now() };
+  const asked = Object.assign(onActivity ? { activityId: A.id, version: A.version } : { taskId: S.task.taskId },
+                              { prompt: text, clientId: P.newId(), askedAt: Date.now() });
   try {
-    const r = await api("/api/ask", { taskId: asked.taskId, prompt: text, draft: $("answer").value, clientId: asked.clientId });
+    const r = await api("/api/ask", onActivity
+      ? { activityId: asked.activityId, version: asked.version, prompt: text, clientId: asked.clientId }
+      : { taskId: asked.taskId, prompt: text, draft: $("answer").value, clientId: asked.clientId });
     pending.textContent = r.text;
     if (r.degraded) pending.classList.add("warn");
   } catch (e) {
@@ -299,8 +387,8 @@ $("send").addEventListener("click", async () => {
     pending.classList.add("warn");
   } finally {
     S.asking = false;
-    $("send").disabled = false;
-    $("chat").scrollTop = $("chat").scrollHeight;
+    composerState();
+    $(box).scrollTop = $(box).scrollHeight;
   }
 });
 $("prompt").addEventListener("keydown", (e) => {
@@ -309,34 +397,48 @@ $("prompt").addEventListener("keydown", (e) => {
 function autosize(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 160) + "px"; }
 $("prompt").addEventListener("input", () => autosize($("prompt")));
 
+// a new showing of an activity starts a new conversation (the server's too)
+function resetActivityChat() {
+  $("act-chat").replaceChildren(h("p", { class: "chat-empty", text: "Sem môžeš napísať otázku k aktivite, ktorú máš na obrazovke." }));
+  S.drafts.activity = "";
+  if (S.composerFor === "activity") { $("prompt").value = ""; autosize($("prompt")); }
+}
+
 // ---------------------------------------------------- copy / paste signals
 const norm = (s) => (s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 function assistantText() {
-  return Array.from(document.querySelectorAll("#chat .msg.assistant")).map((m) => norm(m.textContent)).join(" \n ");
+  return Array.from(document.querySelectorAll("#chat .msg.assistant, #act-chat .msg.assistant")).map((m) => norm(m.textContent)).join(" \n ");
 }
 function sourceOf(node) {
   const el = node && (node.nodeType === 1 ? node : node.parentElement);
   if (!el) return "other";
-  if (el.closest("#chat")) return el.closest(".msg.assistant") ? "assistant" : "other";
+  if (el.closest("#chat") || el.closest("#act-chat")) return el.closest(".msg.assistant") ? "assistant" : "other";
   if (el.closest("#task-prompt")) return "task";
   if (el.closest("#answer")) return "answer";
   if (el.closest("#activity-body")) return "activity";
   return "other";
 }
+// what a copy or a paste happened at: the activity while it is on the screen, else the task
+function around() {
+  return S.activity.open ? { taskId: null, activityId: S.activity.id }
+    : { taskId: S.task ? S.task.taskId : null, activityId: null };
+}
 document.addEventListener("copy", () => {
   const sel = document.getSelection();
   const text = sel ? String(sel) : "";
-  if (!text.trim() || !S.task) return;
-  api("/api/event", { kind: "copy", taskId: S.task.taskId, source: sourceOf(sel.anchorNode), chars: text.length }).catch(() => {});
+  const at = around();
+  if (!text.trim() || (!at.taskId && !at.activityId)) return;
+  api("/api/event", Object.assign({ kind: "copy", source: sourceOf(sel.anchorNode), chars: text.length }, at)).catch(() => {});
 });
 function watchPaste(id, target) {
   $(id).addEventListener("paste", (e) => {
     const text = (e.clipboardData || window.clipboardData).getData("text") || "";
-    if (!text || !S.task) return;
+    const at = around();
+    if (!text || (!at.taskId && !at.activityId)) return;
     const n = norm(text);
     const fromAssistant = n.length >= 8 && assistantText().includes(n.slice(0, 200));
     if (fromAssistant && target === "answer") S.pastedFromAssistant = true;
-    api("/api/event", { kind: "paste", taskId: S.task.taskId, target, chars: text.length, fromAssistant }).catch(() => {});
+    api("/api/event", Object.assign({ kind: "paste", target, chars: text.length, fromAssistant }, at)).catch(() => {});
   });
 }
 watchPaste("answer", "answer");
@@ -374,6 +476,7 @@ async function flushTelemetry(keepalive) {
 }
 function currentView() {
   if (S.activity.open) return "activity";
+  if (S.waiting) return "waiting";
   const a = document.querySelector(".workspace .panel.active");
   return a && a.id === "panel-assistant" ? "assistant" : "task";
 }
@@ -384,6 +487,10 @@ async function pulse() {
   try { p = await api("/api/pulse", undefined, { noFollow: true }); } catch (_) { return; }
   if (p.closed) { leave(true); return; }
   if (p.part !== "lesson") { leave(false); return; }
+  // the teacher launched a task: a waiting page fetches it now
+  if (S.waiting && typeof p.released === "number" && p.released !== S.released) {
+    loadNext().catch((e) => toast(e.message, true));
+  }
   const cur = p.activity;
   const A = S.activity;
   if (!cur) { if (A.id) closeActivity(); return; }
@@ -391,10 +498,12 @@ async function pulse() {
     const fresh = cur.id !== A.id || cur.version !== A.version;
     const view = await api("/api/activity");
     if (!view.activity) return;
-    if (fresh) { await sendEngagement(); A.msVisible = 0; }
+    if (fresh) { await sendEngagement(); A.msVisible = 0; resetActivityChat(); }
     A.id = cur.id; A.version = cur.version; A.revealed = cur.revealed; A.view = view;
     renderActivity(view);
-    if (fresh || cur.revealed) openActivity();
+    tick();
+    showView();
+    if (fresh) showTab("panel-task");          // on a phone: the activity, not the chat
   }
 }
 
@@ -408,26 +517,16 @@ function renderActivity(view) {
       .then((r) => { A.view.mine = r.mine; return r; }),
   });
 }
-function openActivity() {
-  S.activity.open = true;
-  $("activity-layer").hidden = false;
-  $("activity-pill").hidden = true;
-  tick();
-}
-function hideActivity() {
-  tick();
-  S.activity.open = false;
-  $("activity-layer").hidden = true;
-  $("activity-pill").hidden = !S.activity.id;
-}
+// the teacher ended it: back to the task (its text and conversation kept), the
+// waiting text or the end
 async function closeActivity() {
   await sendEngagement();
   const A = S.activity;
   if (A.handle && A.handle.destroy) A.handle.destroy();
   Object.assign(A, { id: null, version: null, revealed: null, view: null, handle: null, open: false, msVisible: 0 });
-  $("activity-layer").hidden = true;
-  $("activity-pill").hidden = true;
   $("activity-body").innerHTML = "";
+  resetActivityChat();
+  showView();
 }
 async function sendEngagement() {
   const A = S.activity;
@@ -440,8 +539,6 @@ async function sendEngagement() {
       { noFollow: true });
   } catch (_) {}
 }
-$("activity-hide").addEventListener("click", hideActivity);
-$("activity-pill").addEventListener("click", openActivity);
 
 // ------------------------------------------------------------ mobile tabs
 function showTab(id) {

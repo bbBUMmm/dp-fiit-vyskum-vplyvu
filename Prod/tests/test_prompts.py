@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 import support  # noqa: F401  (puts Prod and app/core on the path)
-from support import World, config_dict
+from support import World, config_dict, release_all
 
 import datacheck                                      # noqa: E402  (app/core)
 import peqi_live                                      # noqa: E402
@@ -152,6 +152,7 @@ class TestEveryPromptIsWritten(PromptBase):
             s = t.post("/api/t/sessions", {"classId": "GY-2A", "topic": "I1",
                                            "condition": "A"}).json["session"]
             t.post(f"/api/t/sessions/{s['id']}/part", {"part": "lesson"})
+            release_all(t, s['id'])
             p = w.pupil(s["joinCode"], code)
             p.post("/api/p/consent", {"choice": "yes"})
             r = p.post("/api/p/lesson/ask", {"taskId": "U99", "prompt": "Ján Novák to vie, ja nie"})

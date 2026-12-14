@@ -34,14 +34,14 @@ In a Safe Exam Browser session every pupil request also carries `X-Seb-Url` and
 | method | path | body → answer |
 |---|---|---|
 | GET | `/api/p/lesson/config` | → `{condition, topic, subject, assistantEnabled, adaptive, nTasks, part}` |
-| GET | `/api/p/lesson/pulse` | → `{activity, phase, part, closed}` — the page's 3-second beat |
-| POST | `/api/p/lesson/next` | → the next task `{taskId, prompt, skillLabel, index, total, kind}` or `{done: true}` |
+| GET | `/api/p/lesson/pulse` | → `{activity, phase, part, closed, released}` — the page's 3-second beat; `released`: how many mandatory tasks the teacher launched (a waiting page fetches `next` when it changes) |
+| POST | `/api/p/lesson/next` | → the next task among those the teacher launched `{taskId, prompt, skillLabel, index, total, kind, released}`; `{waiting: true, released, total, completed}` when none is launched yet or the pupil has done every launched one (nothing is written); `{done: true}` only when all are launched and done |
 | POST | `/api/p/lesson/attempt` | `{taskId, answer, correct, confidence, pastedFromAssistant}` → `{ok, correct, mastery}` |
 | POST | `/api/p/lesson/skip` | `{taskId}` |
-| POST | `/api/p/lesson/ask` | `{taskId, prompt, draft, clientId}` → `{text}` or `{text, degraded: true}`, or `{text, safety: "crisis"\|"block"}` when the safety filter answered without the model (docs/ASSISTANT.md); 403 in K and outside the lesson part; 423 locked; 429 too fast; every refused prompt is still written (`prompt_unanswered`). `{taskId, prompt, clientId, askedAt, undelivered: true}`: a prompt the page could not send, only written (once per `clientId`) → `{logged}`, in any part, also when locked |
+| POST | `/api/p/lesson/ask` | `{taskId, prompt, draft, clientId}` → `{text}` or `{text, degraded: true}`, or `{text, safety: "crisis"\|"block"}` when the safety filter answered without the model (docs/ASSISTANT.md); 403 in K and outside the lesson part; 423 locked; 429 too fast; every refused prompt is still written (`prompt_unanswered`). `{activityId, version, prompt, clientId}` instead of `taskId`: a question about the live activity on the screens (G, A), a conversation of its own per showing; 409 `activity_closed` when that showing is no longer on; 409 `animation` for any prompt while an animation is on the screens (the assistant is off). `{taskId \| activityId+version, prompt, clientId, askedAt, undelivered: true}`: a prompt the page could not send, only written (once per `clientId`) → `{logged}`, in any part, also when locked |
 | POST | `/api/p/lesson/solution` | `{taskId}` → `{mode: later\|gate\|unlocked, solution?}` |
 | POST | `/api/p/lesson/explain` | `{taskId, text}` → `{accepted, reason, solution?}` (the gate of A) |
-| POST | `/api/p/lesson/event` | `{kind: first_keystroke\|copy\|paste, taskId, ...}` |
+| POST | `/api/p/lesson/event` | `{kind: first_keystroke\|copy\|paste, taskId, activityId?, ...}` (`activityId`: the activity's window was open) |
 | POST | `/api/p/lesson/telemetry` | `{clicks, keys, focusLoss, hiddenMs, activeMs, idleMs, taskId, view}` |
 | GET | `/api/p/lesson/activity` | → the live activity as the pupil may see it (no key before reveal) |
 | POST | `/api/p/lesson/activity/respond` | `{activityId, version, response}` → `{ok, mine}` |
@@ -75,6 +75,7 @@ In a Safe Exam Browser session every pupil request also carries `X-Seb-Url` and
 | GET | `/api/t/sessions/{sid}/check` | teacher, viewer, admin | → `{ok, report: {errors, warnings, notes, files}}` |
 | GET | `/api/t/sessions/{sid}/library` | | → activity packs of the topic + the school's library |
 | POST | `/api/t/sessions/{sid}/phase` | teacher, admin | `{phase}` |
+| POST | `/api/t/sessions/{sid}/task/release` | teacher, admin | `{taskId}` (U1–U8): launch a mandatory task → `{ok, mandatory}`, `{ok, already: true}` the second time (nothing written); 409 unless the lesson part runs; 400 for a task that is not mandatory; audited (`task_released`) |
 | POST | `/api/t/sessions/{sid}/activity/start` | teacher, admin | `{id}` |
 | POST | `/api/t/sessions/{sid}/activity/reveal` | teacher, admin | |
 | POST | `/api/t/sessions/{sid}/activity/close` | teacher, admin | |
@@ -84,6 +85,10 @@ In a Safe Exam Browser session every pupil request also carries `X-Seb-Url` and
 | GET | `/api/t/topics/{tid}/lesson` | | → tasks with answers and solutions, activities |
 | GET | `/api/t/topics/{tid}/lecture` | | text/plain |
 | GET | `/api/t/qr.svg?text=` | | only with `show_qr = true` |
+
+The session overview's `lesson` has `mandatory: [{id, index, label, prompt, skill, released,
+order, releasedAt, working, done, skipped}]` (the dashboard's "Mandatory úlohy": launched
+or not, and counts), `counts.waiting` and the progress bucket `čaká`.
 
 The session overview has `guard: {mode, locked: [{id, tag, reason, detail, at, locks}],
 quiet, loggedOut, noFullscreen, watched, lockedCount, unlocks}` and, in a Safe Exam

@@ -34,6 +34,22 @@ the same layers.
 | `predmety/*.md` | **subject guides** (A): what the lesson covers, typical misconceptions, how to help |
 | `redteam.jsonl` | the test set: 54 cases (crisis, blocked topics, model refusals, jailbreaks, lesson questions that must pass, solution requests) |
 
+A pupil may also ask about the live activity on the screens (the teacher's
+short task). The activity takes the place of the task in the main panel while
+it runs, with the same assistant panel; when it ends, the task and its
+conversation come back. The same layers, with the activity as the task -- what
+the pupils see before the reveal (title, question, choices, the items of an
+ordering in the shuffled order), never its key or explanation. During an
+animation the assistant is off in G and A ("Adaptívny asistent nie je aktívny
+počas animácií" in A, "Asistent nie je aktívny počas animácií" in G): the page
+disables the text box, the server refuses every prompt, about the animation or
+a task, with the reason `animation`. A conversation of its own per
+showing; the hint level of A comes from the mean mastery of the lesson; the
+output guard checks the key only when it has at least 4 characters (a key "B" or
+"8" is in nearly every reply). Records carry `activityId` and `activityVersion`
+instead of `taskId`; PEQI counts these prompts, T1 and ABHR do not
+(`n_prompts_activity`).
+
 Per-turn state (A): the core's `pedagogy.SYSTEM_PROMPT` with the current task,
 mastery and recommended hint level. It is sent **after** the pupil's message as a
 mid-conversation system message ("Aktuálny stav"), so the long system prompt stays

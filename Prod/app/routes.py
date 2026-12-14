@@ -596,6 +596,22 @@ def build_router(ctx) -> Router:
         out = lesson_of(s).set_phase(str(body(req).get("phase") or ""))
         return out
 
+    @r.post("/api/t/sessions/{sid}/task/release")
+    def t_task_release(req):
+        """{taskId}: launch one of the lesson's mandatory tasks (U1-U8). Only while
+        the lesson runs: launched during a test, it would greet the pupils as
+        they enter the lesson, before the teacher said a word."""
+        u = staff(req, write=True)
+        s = session_of(req, u, write=True)
+        room = lesson_of(s)
+        if s.part != "lesson":
+            raise HttpError(409, "Povinnú úlohu spustíte, keď beží časť Hodina.")
+        tid = str(body(req).get("taskId") or "")
+        out = room.release_task(tid)
+        if not out.get("already"):
+            audit(u, "task_released", s.id, req, taskId=tid)
+        return out
+
     @r.post("/api/t/sessions/{sid}/activity/start")
     def t_act_start(req):
         u = staff(req, write=True)

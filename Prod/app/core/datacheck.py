@@ -47,7 +47,8 @@ LESSON_KINDS = {
     "task_shown", "first_keystroke", "attempt", "prompt", "prompt_unanswered", "assistant_reply",
     "guard_violation", "self_explanation", "solution_unlocked", "adaptive_decision",
     "task_completed", "provider_error", "login", "logout", "task_skipped", "first_idea",
-    "copy", "paste", "interaction", "solution_requested", "phase", "activity_defined",
+    "copy", "paste", "interaction", "solution_requested", "phase", "task_released", "lesson_part_started",
+    "activity_defined",
     "activity_started", "activity_revealed", "activity_closed", "activity_view",
     "activity_response", "activity_engagement", "server_start", "lockdown", "safety",
     "consent", "consent_withdrawn"}
@@ -171,6 +172,9 @@ def check_lesson(path: Path, rep: Report) -> dict:
     pupils: set[str] = set()
     kinds: Counter = Counter()
     conds_by_session: dict[str, set] = defaultdict(set)
+    released: set = set()                 # the mandatory tasks the teacher launched
+    last_release: dict | None = None
+    mains: list = []                      # the lesson's mandatory tasks, when it ran
     for i, r in _lines(path, rep):
         where = f"{path.name}:{i}"
         if r is None:
@@ -196,6 +200,11 @@ def check_lesson(path: Path, rep: Report) -> dict:
             rep.warn(where, f"neznámy druh udalosti {r.get('kind')!r}")
         kinds[r.get("kind")] += 1
         conds_by_session[r.get("session")].add(r.get("condition"))
+        if r.get("kind") == "task_released":
+            released.add(r.get("taskId"))
+            last_release = r
+        elif r.get("kind") == "lesson_part_started" and isinstance(r.get("mandatory"), list):
+            mains = [str(x) for x in r["mandatory"]]
     if bad > 3:
         rep.error(path.name, f"spolu {bad} neplatných riadkov")
     _consent_audit(path, rows, rep)
@@ -213,7 +222,22 @@ def check_lesson(path: Path, rep: Report) -> dict:
     if cond in ("G", "A") and pupils and not kinds["prompt"]:
         rep.warn(path.name, "podmienka s asistentom, ale žiadna otázka asistentovi — "
                             "fungoval asistent?")
-    rep.notes.append(f"{path.name}: podmienka {cond}; žiaci: {len(pupils)}; "
+    mandatory = ""
+    if mains or last_release is not None:
+        # the start of the lesson part names its mandatory tasks, the last launch
+        # those still not launched then; a journal from before the teacher
+        # launched them has neither, and a session whose lesson part never ran
+        # (a test on another day) has no reason to launch anything
+        if mains:
+            pending, total = [x for x in mains if x not in released], len(mains)
+        else:
+            pending = [x for x in (last_release.get("pending") or []) if x not in released]
+            total = last_release.get("total") or len(released) + len(pending)
+        mandatory = f"; povinné úlohy spustené: {total - len(pending)} z {total}"
+        if pending:
+            rep.warn(path.name, f"učiteľ nespustil povinné úlohy {', '.join(pending)} — žiaci "
+                                f"ich nedostali; zapíšte do protokolu vernosti")
+    rep.notes.append(f"{path.name}: podmienka {cond}; žiaci: {len(pupils)}{mandatory}; "
                      f"vyriešené úlohy: {kinds['task_completed']}; otázky asistentovi: "
                      f"{kinds['prompt']}; otázky, ktoré asistent nedostal: "
                      f"{kinds['prompt_unanswered']}; odpovede v aktivitách: "

@@ -11,8 +11,8 @@ application. The design follows the answers in
 
 | who / what | uses the application to |
 |---|---|
-| **pupil** (no account; a code on a card) | join a class session, give or refuse consent, sit tests and questionnaires, work on the lesson's tasks, ask the assistant (G, A), take part in live activities |
-| **teacher** (account: teacher code + password) | issue and print codes for own classes, create class sessions, run the parts, run live activities, see progress (and metrics if configured), run the data check |
+| **pupil** (no account; a code on a card) | join a class session, give or refuse consent, sit tests and questionnaires, work on the lesson's tasks once the teacher launches them, ask the assistant (G, A) about a task or a live activity, take part in live activities |
+| **teacher** (account: teacher code + password) | issue and print codes for own classes, create class sessions, run the parts, launch the mandatory tasks U1–U8 one by one, run live activities, see progress (and metrics if configured), run the data check |
 | **supervisor** (role `viewer`) | see everything, change nothing |
 | **researcher** (role `admin`) | everything above for all schools, plus consent lists, deleting a pupil's data, export, audit, paper tests, the old instruments |
 | **language model provider** (external) | answers the assistant's requests (any OpenAI-compatible API; `stub` answers offline) |
@@ -260,14 +260,16 @@ closed ones in the files; markers stay; the code is not written to the audit log
 | UC-P1 join a class session | `POST /api/p/login` | `TestPupilLogin` |
 | UC-P2 consent: agree, refuse, change, withdraw | `/api/p/consent` | `TestConsent` |
 | UC-P3 sit a test or questionnaire, continue after a crash | `/api/p/test/*` | `TestTests`, `TestRecovery` |
-| UC-P4 work on tasks: attempt, confidence, skip | `/api/p/lesson/next,attempt,skip` | `TestLesson` |
+| UC-P4 work on tasks: attempt, confidence, skip; wait for the teacher's launch | `/api/p/lesson/next,attempt,skip` | `TestLesson`, `test_mandatory.TestWaiting` |
 | UC-P5 ask the assistant; explain to unlock the solution | `/api/p/lesson/ask,solution,explain` | `TestLesson` |
+| UC-P7 ask the assistant about a live activity (G, A) | `/api/p/lesson/ask` with `activityId` | `test_mandatory.TestActivityAssistant` |
 | UC-P6 live activities | `/api/p/lesson/pulse,activity,...` | `TestLesson.test_activities_live_and_school_library` |
 | UC-T1 log in, see my classes | `/api/t/login`, `/api/t/me`, `/api/t/classes` | `TestStaff` |
 | UC-T2 issue and print codes | `/api/t/classes/{cid}/codes` | `TestCodes`, e2e |
 | UC-T3 create a class session | `POST /api/t/sessions` | `TestSessions` |
 | UC-T4 run the parts; delayed-test warning | `/api/t/sessions/{sid}/part` | `TestSessions.test_t4_warning` |
 | UC-T5 phases, activities, quick activity, school library | `/api/t/sessions/{sid}/phase,activity/*,library` | `TestLesson` |
+| UC-T9 launch the mandatory tasks (U1–U8) | `/api/t/sessions/{sid}/task/release` | `test_mandatory.TestLaunch`, `TestDashboard`, `TestDataCheck` |
 | UC-T6 progress and metrics | `/api/t/sessions/{sid}`, `/metrics` | `TestLesson.test_metrics_switch` |
 | UC-T7 lesson preview and lecture script | `/api/t/topics/{tid}/lesson,lecture` | e2e |
 | UC-T8 close, data check | `/api/t/sessions/{sid}/close,check` | `TestAdmin.test_close_runs_the_data_check` |

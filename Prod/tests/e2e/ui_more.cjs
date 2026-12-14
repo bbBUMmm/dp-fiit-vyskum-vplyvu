@@ -52,6 +52,17 @@ function watch(page, name) {
   page.on("pageerror", (e) => errors.push(`${name} exception: ${e.message}`));
   page.on("dialog", (d) => d.accept());
 }
+// The teacher launches mandatory tasks in the box "Mandatory úlohy": until then
+// the pupils' lesson pages wait ("Prebieha vyučovacia hodina").
+async function launch(t, ...ids) {
+  for (const id of ids) {
+    const btn = `#mt-list .mt-row[data-id='${id}'] button:not([disabled]):not([hidden])`;
+    await t.waitForSelector(btn, { timeout: 10000 });
+    await t.click(btn);
+    await t.waitForSelector(`#mt-list .mt-row.released[data-id='${id}']`, { timeout: 10000 });
+  }
+}
+
 async function newPage(browser, name, w = 1280) {
   const page = await (await browser.newContext({ viewport: { width: w, height: 900 } })).newPage();
   watch(page, name);
@@ -120,7 +131,9 @@ async function closeLesson(t) {
     const p = await pupil(browser, join, codes[0], "pupil-A");
     await p.waitForURL("**/hodina");
     await agree(p);
-    await p.waitForSelector("#task-prompt:not(:empty)");
+    await p.waitForSelector("#waiting:not([hidden])", { timeout: 10000 });
+    await launch(t, "U1");
+    await p.waitForSelector("#task-prompt:not(:empty)", { timeout: 10000 });
     await p.click("#solution");
     await p.waitForSelector("#gate-explain:not([hidden])");
     await p.fill("#explanation", "neviem");
@@ -180,6 +193,7 @@ async function closeLesson(t) {
     // -------------------------------------------------- condition K
     const joinK = await newLesson(t, "F1", "K");
     await t.click(".part-btn:has-text('Hodina')");
+    await launch(t, "U1");
     const k = await pupil(browser, joinK, codes[2], "pupil-K");
     await k.waitForURL("**/hodina");
     await agree(k);
@@ -228,6 +242,7 @@ async function closeLesson(t) {
     const joinT = await newLesson(t, "I1", "G");
     await t.waitForSelector(".session-head .chip-warn:has-text('testovací beh')");
     await t.click(".part-btn:has-text('Hodina')");
+    await launch(t, "U1");
     // a code on the class's list of signed consents (set above): it is recorded
     const tp = await pupil(browser, joinT, codes[0], "pupil-test-run");
     await tp.waitForURL("**/hodina");
@@ -254,6 +269,7 @@ async function closeLesson(t) {
     const joinS = await newLesson(t, "I1", "A", "seb");
     await t.waitForSelector("#g-mode b.mono");                        // the quit password
     await t.click(".part-btn:has-text('Hodina')");
+    await launch(t, "U1");
     const plain = await pupil(browser, joinS, codes[3], "pupil-no-seb");
     await plain.waitForSelector("#seb-box:not([hidden])");
     const sebUrl = await plain.getAttribute("#seb-open", "href");
@@ -292,6 +308,7 @@ async function closeLesson(t) {
     await t.waitForSelector("#g-mode:has-text('Bez ochrany')");
     if (await t.isVisible("#g-all")) throw new Error("no protection: the unlock button is shown");
     await t.click(".part-btn:has-text('Hodina')");
+    await launch(t, "U1");
     const np = await newPage(browser, "pupil-none");              // no gate handler: a gate would block
     await np.goto(BASE + "/");
     await np.fill("#join", joinN);

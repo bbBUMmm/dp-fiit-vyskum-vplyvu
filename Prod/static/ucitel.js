@@ -5,7 +5,8 @@
  *   #hodina/<id>       one class session: the code for the board, the parts
  *                      (entry test, lesson, end test, delayed test,
  *                      questionnaire), the pupils, the kit's lesson dashboard
- *                      (phases, live activities, library, a quick activity),
+ *                      (the mandatory tasks U1-U8 the teacher launches one by
+ *                      one, phases, live activities, library, a quick activity),
  *                      metrics where allowed, the data check
  *   #vyskum/<tab>      the researcher: the test-run switch and an overview, all
  *                      sessions, consent lists, the runs with export and data
@@ -383,6 +384,10 @@ function buildSession(st) {
   if (s.hasLesson) {
     view.appendChild(h("div", { class: "dash", style: "padding:0;max-width:none" },
       h("div", { class: "dash-col" },
+        h("section", { class: "card card-pad mandatory", id: "d-mandatory" },
+          head("Mandatory úlohy", h("span", { class: "chip", id: "mt-count" })),
+          h("p", { class: "small muted", id: "mt-note" }),
+          h("ol", { class: "mt-list", id: "mt-list" })),
         card(head("Postup v úlohách"),
           h("div", { class: "phase-row" }, h("span", { class: "small muted", text: "Fáza hodiny" }),
             h("div", { class: "segmented", id: "d-phase", role: "group", "aria-label": "Fáza hodiny" })),
@@ -492,8 +497,15 @@ async function unlock(ids) {
   } catch (e) { toast(e.message, true); }
 }
 
+function unlaunchedWarning() {
+  const left = unlaunched();
+  return left.length ? `Nespustili ste povinné úlohy ${left.map((x) => x.label).join(", ")}; žiaci ich nedostali.` : "";
+}
+
 async function setPart(part, confirmed) {
   const s = U.st.session;
+  if (!confirmed && s.part === "lesson" && part !== "lesson" && unlaunchedWarning()
+      && !confirm(unlaunchedWarning() + "\n\nNaozaj ukončiť časť Hodina?")) return;
   if (!confirmed && s.part && s.part !== "lesson" && part !== s.part) {
     const t = U.st.tests.find((x) => x.part === s.part);
     if (t && t.started > t.finished && !confirm(`Test ešte píše ${t.started - t.finished} žiakov. Ukončiť ho pre všetkých a prepnúť?`)) return;
@@ -509,7 +521,8 @@ async function setPart(part, confirmed) {
 }
 
 async function closeSession() {
-  if (!confirm("Ukončiť hodinu? Žiaci sa odhlásia a spustí sa kontrola dát.")) return;
+  const left = U.st && U.st.session.hasLesson ? unlaunchedWarning() : "";
+  if (!confirm((left ? left + "\n\n" : "") + "Ukončiť hodinu? Žiaci sa odhlásia a spustí sa kontrola dát.")) return;
   try {
     const out = await api(`/api/t/sessions/${U.sid}/close`, {});
     U.sid = null;
@@ -570,11 +583,13 @@ function updateLesson(L) {
   const c = L.counts;
   $("d-tiles").replaceChildren(
     h("div", { class: "tile" }, h("b", { text: String(c.pupils) }), h("span", { text: "v hodine" })),
-    h("div", { class: "tile" }, h("b", { text: String(c.finished) }), h("span", { text: "dokončili úlohy" })));
+    h("div", { class: "tile" }, h("b", { text: String(c.finished) }), h("span", { text: "dokončili úlohy" })),
+    h("div", { class: "tile" }, h("b", { text: String(c.waiting || 0) }), h("span", { text: "čakajú na úlohu" })));
+  renderMandatory(L.mandatory || []);
   const hist = $("d-hist"); hist.replaceChildren();
   const max = Math.max(1, ...Object.values(L.progress));
   Object.entries(L.progress).forEach(([k, v]) => {
-    if (k === "medzikrok" && !v) return;
+    if ((k === "medzikrok" || k === "čaká") && !v) return;
     hist.appendChild(h("div", { class: "hist-row" }, h("span", { text: k }),
       h("div", { class: "result-track" }, h("i", { style: `width:${100 * v / max}%` })), h("b", { text: String(v) })));
   });
@@ -590,6 +605,62 @@ function updateLesson(L) {
   $("d-health").replaceChildren(...rows.flatMap(([k, v]) => [h("span", { class: "muted", text: k }), h("b", { text: String(v) })]));
   renderLive(L.live);
   markRunning(L.live);
+}
+
+// --- the mandatory tasks (U1-U8): the pupils get them only after "Spustiť" -------
+const unlaunched = () => ((U.st && U.st.lesson && U.st.lesson.mandatory) || []).filter((x) => !x.released);
+const hhmm = (ts) => new Date(ts * 1000).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+
+function renderMandatory(list) {
+  const box = $("mt-list");
+  if (!box) return;
+  const running = U.st.session.part === "lesson";
+  const launched = list.filter((x) => x.released).length;
+  const next = list.find((x) => !x.released);
+  const count = $("mt-count");
+  count.textContent = `spustené ${launched} z ${list.length}`;
+  count.className = "chip " + (launched === list.length ? "chip-good" : running ? "chip-warn" : "chip-soft");
+  $("mt-note").textContent = !running
+    ? "Úlohy spustíte, keď beží časť Hodina. Dovtedy ich žiaci nevidia."
+    : !launched ? "Žiaci počúvajú výklad a čakajú. Prvú úlohu spustite, keď ju majú riešiť."
+    : next ? "Žiak dostane spustené úlohy po poradí; kto ich má hotové, čaká na ďalšiu. Nezabudnite spustiť všetky."
+    : "Všetky povinné úlohy sú spustené.";
+  // the rows are made once (an open "Celé zadanie" stays open); the state is refreshed
+  if (box.childElementCount !== list.length) {
+    const firstLine = (t) => (t.split("\n").find((l) => l.trim()) || "").trim();
+    box.replaceChildren(...list.map((x) => h("li", { class: "mt-row", "data-id": x.id },
+      h("div", { class: "mt-main" },
+        h("div", { class: "mt-title" }, h("b", { class: "mt-label", text: x.label }),
+          x.skill ? h("span", { class: "mt-skill", text: x.skill }) : null),
+        h("details", { class: "mt-prompt" }, h("summary", { text: firstLine(x.prompt), title: "Celé zadanie" }),
+          h("p", { text: x.prompt }))),
+      h("div", { class: "mt-side" }, h("span", { class: "mt-state" }), h("span", { class: "small muted mt-nums" }),
+        h("button", { class: "btn btn-sm", type: "button", onclick: () => releaseTask(x.id) }, "Spustiť")))));
+  }
+  list.forEach((x) => {
+    const row = box.querySelector(`.mt-row[data-id="${x.id}"]`);
+    if (!row) return;
+    row.classList.toggle("released", x.released);
+    row.classList.toggle("next", running && next && next.id === x.id);
+    const st = row.querySelector(".mt-state");
+    st.className = "mt-state chip " + (x.released ? "chip-good" : "chip-soft");
+    st.textContent = x.released ? `spustená ${x.releasedAt ? hhmm(x.releasedAt) : ""}`.trim() : "nespustená";
+    row.querySelector(".mt-nums").textContent = x.released
+      ? `rieši ${x.working} · hotovo ${x.done}` + (x.skipped ? ` · preskočili ${x.skipped}` : "") : "";
+    const b = row.querySelector("button");
+    b.hidden = x.released;
+    b.disabled = !can("write") || !running;
+    b.className = "btn btn-sm " + (next && next.id === x.id ? "btn-primary" : "btn-secondary");
+  });
+}
+
+async function releaseTask(id) {
+  try {
+    await api(`/api/t/sessions/${U.sid}/task/release`, { taskId: id });
+    const x = (U.st.lesson.mandatory || []).find((m) => m.id === id);
+    toast(`${x ? x.label : "Úloha"} je spustená, žiaci ju dostanú.`);
+    await refreshSession();
+  } catch (e) { toast(e.message, true); }
 }
 
 function renderLive(live) {

@@ -24,7 +24,7 @@ import zipfile
 from pathlib import Path
 
 import support
-from support import Client, World, config_dict
+from support import Client, World, config_dict, release_all
 
 import consent as cs                                  # noqa: E402  (app/core)
 import datacheck                                      # noqa: E402
@@ -81,9 +81,13 @@ class Base(unittest.TestCase):
         self.assertEqual(r.status, 200, r.text)
         return r.json["session"]
 
-    def part(self, sid, part, staff=None, confirm=False):
+    def part(self, sid, part, staff=None, confirm=False, release=True):
+        """Start a part. The lesson: the teacher also launches every mandatory task
+        (release=False: none, as when the lesson has just started)."""
         r = (staff or self.t).post(f"/api/t/sessions/{sid}/part", {"part": part, "confirm": confirm})
         self.assertEqual(r.status, 200, r.text)
+        if part == "lesson" and release and r.json.get("lesson"):
+            release_all(staff or self.t, sid)
         return r.json
 
     def room(self, sid):
@@ -764,6 +768,7 @@ class TestLesson(Base):
             code = t.post("/api/t/classes/GY-2A/codes", {"count": 1}).json["codes"][0]
             s = t.post("/api/t/sessions", {"classId": "GY-2A", "topic": "I1", "condition": "A"}).json["session"]
             t.post(f"/api/t/sessions/{s['id']}/part", {"part": "lesson"})
+            release_all(t, s['id'])
             rec = Recorder()
             w.ctx.registry.open[s["id"]].lesson.provider = rec
             p = w.pupil(s["joinCode"], code)
@@ -790,6 +795,7 @@ class TestLesson(Base):
             code = t.post("/api/t/classes/GY-2A/codes", {"count": 1}).json["codes"][0]
             s = t.post("/api/t/sessions", {"classId": "GY-2A", "topic": "I1", "condition": "A"}).json["session"]
             t.post(f"/api/t/sessions/{s['id']}/part", {"part": "lesson"})
+            release_all(t, s['id'])
             p = w.pupil(s["joinCode"], code)
             p.post("/api/p/consent", {"choice": "yes"})
             p.post("/api/p/lesson/next")
@@ -812,6 +818,7 @@ class TestLesson(Base):
             code = t.post("/api/t/classes/GY-2A/codes", {"count": 1}).json["codes"][0]
             s = t.post("/api/t/sessions", {"classId": "GY-2A", "topic": "I1", "condition": "A"}).json["session"]
             t.post(f"/api/t/sessions/{s['id']}/part", {"part": "lesson"})
+            release_all(t, s['id'])
             p = w.pupil(s["joinCode"], code)
             p.post("/api/p/lesson/next")
             self.assertTrue(p.post("/api/p/lesson/ask", {"taskId": "U1", "prompt": "pomoc"}).json["degraded"])
@@ -830,6 +837,7 @@ class TestLesson(Base):
                 s = t.post("/api/t/sessions", {"classId": "GY-2A", "topic": "I1",
                                                "condition": cond}).json["session"]
                 t.post(f"/api/t/sessions/{s['id']}/part", {"part": "lesson"})
+                release_all(t, s['id'])
                 return s
 
             def ask(p, text):
@@ -1027,6 +1035,7 @@ class TestAdmin(Base):
         code = other.post("/api/t/classes/TC-1/codes", {"count": 1}).json["codes"][0]
         ts = other.post("/api/t/sessions", {"classId": "TC-1", "topic": "I1", "condition": "A"}).json["session"]
         other.post(f"/api/t/sessions/{ts['id']}/part", {"part": "lesson"})
+        release_all(other, ts['id'])
         self.pupil_yes(ts["joinCode"], code).post("/api/p/lesson/next")
         a = self.w.staff("ADMIN")
         r = a.get("/api/a/export.zip")

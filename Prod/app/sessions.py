@@ -316,6 +316,8 @@ class ClassSession:
             self.ctx.store.set_part(self.id, part, actor)
             self.part = part
             self.part_started_at = time.time()
+        if part == "lesson" and previous != "lesson" and self.lesson:
+            self.lesson.part_started()
         runs = self.ctx.runs
         if part is not None:
             runs.part_dir(self.id, part, at=self.part_started_at)

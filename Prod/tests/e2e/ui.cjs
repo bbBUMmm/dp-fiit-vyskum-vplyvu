@@ -3,9 +3,10 @@
 // One teacher and two pupils go through a whole block: the teacher logs in,
 // issues codes, opens a class session; the pupils log in with the session code
 // and their codes, agree (one) and refuse (the other), sit the entry test;
-// the teacher starts the lesson, the pupils' pages follow by themselves, a pupil
-// works on a task and asks the assistant; the teacher runs a live activity and
-// closes the lesson; the pupils' pages say the lesson ended. Then the admin's
+// the teacher starts the lesson, the pupils' pages follow by themselves and wait
+// until the teacher launches a task in "Mandatory úlohy"; a pupil works on it and
+// asks the assistant; the teacher runs a live activity, the pupil asks the
+// assistant about it; the teacher closes the lesson; the pupils' pages say the lesson ended. Then the admin's
 // and the supervisor's views. Any console error or uncaught exception fails it.
 //
 //   tests/stack.sh up      (or all of it: tests/e2e/run.sh)
@@ -40,6 +41,17 @@ function watch(page, name) {
   page.on("console", (m) => { if (m.type() === "error" && !/status of 423/.test(m.text())) errors.push(`${name} console: ${m.text()}`); });
   page.on("pageerror", (e) => errors.push(`${name} exception: ${e.message}`));
   page.on("dialog", (d) => d.accept());
+}
+
+// The teacher launches mandatory tasks in the box "Mandatory úlohy": until then
+// the pupils' lesson pages wait ("Prebieha vyučovacia hodina").
+async function launch(t, ...ids) {
+  for (const id of ids) {
+    const btn = `#mt-list .mt-row[data-id='${id}'] button:not([disabled]):not([hidden])`;
+    await t.waitForSelector(btn, { timeout: 10000 });
+    await t.click(btn);
+    await t.waitForSelector(`#mt-list .mt-row.released[data-id='${id}']`, { timeout: 10000 });
+  }
 }
 
 async function staffLogin(browser, code) {
@@ -145,7 +157,22 @@ async function sitTest(p, name) {
     await q.waitForURL("**/hodina", { timeout: 15000 });
     step("teacher starts the lesson; both pupils' pages follow by themselves");
 
-    await p.waitForSelector("#task-prompt:not(:empty)");
+    await p.waitForSelector("#waiting:not([hidden])", { timeout: 10000 });
+    if (await p.isVisible("#task-area")) throw new Error("a task is shown before the teacher launched one");
+    if (!/Prebieha vyučovacia hodina/.test(await p.textContent("#waiting"))) throw new Error("no waiting text");
+    if (!(await p.$eval("#send", (b) => b.disabled))) throw new Error("the assistant is open while the pupil waits");
+    await p.screenshot({ path: `${OUT}/05b-hodina-caka.png` });
+    await t.waitForSelector("#d-mandatory #mt-list .mt-row", { timeout: 10000 });
+    const rows = await t.$$eval("#mt-list .mt-row", (els) => els.length);
+    if (rows !== 8) throw new Error(`the mandatory box lists ${rows} tasks`);
+    await t.screenshot({ path: `${OUT}/05c-panel-povinne.png`, fullPage: true });
+    step("the pupils' pages wait; the teacher's panel lists the 8 mandatory tasks, none launched");
+
+    await launch(t, "U1", "U2");
+    await p.waitForSelector("#task-prompt:not(:empty)", { timeout: 10000 });
+    if (await p.isVisible("#waiting")) throw new Error("the waiting text stays with a task");
+    await t.waitForSelector("#mt-count:has-text('spustené 2 z 8')");
+    step("the teacher launches U1 and U2; the task appears on the pupil's page by itself");
     await p.fill("#answer", "8 5");
     await p.click("#submit");
     await p.click("#self-choice button[data-v='1']");
@@ -179,14 +206,49 @@ async function sitTest(p, name) {
     await p.waitForSelector("#lock-layer", { state: "hidden", timeout: 5000 });
     step(`pupil 1 leaves the window: the page locks (${tag}), the server refuses the work (423), the teacher unlocks (full screen: ${fs1})`);
 
+    // the task in progress: a question to the assistant and a draft answer, both
+    // must be there again after the activities
+    await p.fill("#prompt", "Ako mám začať?");
+    await p.click("#send");
+    await p.waitForFunction(() => { const m = [...document.querySelectorAll("#chat .msg.assistant")]; return m.length && m[m.length - 1].textContent.trim().length > 10; }, null, { timeout: 30000 });
+    await p.fill("#answer", "môj rozpracovaný postup");
+    const taskText = await p.textContent("#task-prompt");
+
+    // an animation: in the place of the task, the assistant off
     await t.waitForSelector("#d-lib .lib-card");
-    await t.click("#d-lib .lib-card button.btn-primary");
-    await p.waitForSelector("#activity-layer:not([hidden])", { timeout: 10000 });
-    await p.screenshot({ path: `${OUT}/07-aktivita.png` });
+    await t.click("#d-lib .lib-card:has-text('Premenná si pamätá hodnotu') button.btn-primary");
+    await p.waitForSelector("#activity-area:not([hidden])", { timeout: 10000 });
+    if (await p.isVisible("#task-area")) throw new Error("the task is shown next to the activity");
+    if (await p.$(".sheet-layer:not([hidden])")) throw new Error("the activity opened in a pop-up");
+    await p.waitForSelector("#assistant-off:not([hidden])");
+    const off = (await p.textContent("#assistant-off")).trim();
+    if (off !== "Adaptívny asistent nie je aktívny počas animácií.") throw new Error("animation notice: " + off);
+    if (!(await p.$eval("#send", (b) => b.disabled)) || !(await p.$eval("#prompt", (b) => b.disabled))) throw new Error("the assistant is on during an animation");
+    await p.screenshot({ path: `${OUT}/07-animacia.png` });
     await t.screenshot({ path: `${OUT}/08-panel-hodina.png`, fullPage: true });
-    step("teacher starts a live activity; the pupil sees it");
+    step("teacher starts an animation: it takes the task's place, the assistant is off with the notice");
+
+    // a short task: the same panel, the assistant on, a conversation of its own
+    await t.click("text=Ukončiť aktivitu");
+    await t.click("#d-lib .lib-card:has-text('Aký je to typ?') button.btn-primary");
+    await p.waitForSelector("#activity-type:has-text('Rýchla otázka')", { timeout: 10000 });
+    await p.waitForSelector("#assistant-off", { state: "hidden" });
+    if (await p.isVisible("#chat")) throw new Error("the task's conversation is shown during the activity");
+    await p.fill("#prompt", "Nerozumiem, na čo sa táto otázka pýta.");
+    await p.click("#send");
+    await p.waitForFunction(() => { const m = [...document.querySelectorAll("#act-chat .msg.assistant")]; return m.length && m[m.length - 1].textContent.trim().length > 10; }, null, { timeout: 30000 });
+    await p.screenshot({ path: `${OUT}/07b-aktivita-asistent.png` });
+    step("teacher starts a short task: same panel, the pupil asks the assistant about it and gets a reply");
 
     await t.click("text=Ukončiť aktivitu");
+    await p.waitForSelector("#task-area:not([hidden])", { timeout: 10000 });
+    if ((await p.textContent("#task-prompt")) !== taskText) throw new Error("the task changed under the activity");
+    const kept = await p.$$eval("#chat .msg.user", (els) => els.map((e) => e.textContent));
+    if (!kept.includes("Ako mám začať?")) throw new Error("the task's conversation was lost: " + kept);
+    if ((await p.inputValue("#answer")) !== "môj rozpracovaný postup") throw new Error("the draft answer was lost");
+    if (await p.$eval("#send", (b) => b.disabled)) throw new Error("the assistant stays off after the activity");
+    step("the activity ends: the pupil is back at the task, with its draft and its conversation");
+
     await t.click("#s-close");
     await t.waitForSelector("text=Hodina je ukončená");
     await t.screenshot({ path: `${OUT}/09-kontrola.png` });

@@ -40,6 +40,11 @@ differs from the one it saw first (the salt guard).
    their own code from the card.
 3. The teacher starts the parts: entry test → lesson → end test. Pupils' pages
    follow. The panel shows who joined, progress, and the live activities.
+   In the lesson the pupils first see "Prebieha vyučovacia hodina" and listen;
+   the teacher launches each task U1–U8 with "Spustiť" in the box "Mandatory
+   úlohy" when the class should work on it, and it appears on the pupils' pages
+   by itself. Leaving the lesson or closing it with a task not launched asks
+   first; the data check warns about it.
 4. "Ukončiť hodinu" closes the lesson and runs the data check; it must say
    "V poriadku". Cards go back to the teacher.
 5. About 21 days later the class's page shows that the delayed test is due; the

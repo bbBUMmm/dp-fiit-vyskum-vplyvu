@@ -13,7 +13,8 @@ after, and transfer -- come from the test runner in `assessment/`):
                                     assistant's replies (computed in memory at
                                     attempt time; the replies themselves are
                                     never stored, as the consent promises)
-    * what they ask                 PEQI, offload rate, level counts
+    * what they ask                 PEQI, offload rate, level counts (also the
+                                    prompts about a live activity: n_prompts_activity)
     * time to first prompt          t_first_prompt_median_s
     * number of clicks              clicks, keystrokes
     * first ideas when answering    size and latency of the pupil's own draft
@@ -142,6 +143,9 @@ def pupil_metrics(evs: list[dict]) -> dict:
     for lv in peqi_live.LEVELS:
         m[f"n_{lv}"] = idx["counts"][lv]
     m["prompt_chars_median"] = _median([e.get("promptChars") for e in pr])
+    # of them about a live activity rather than a task: PEQI counts them as
+    # prompts; T_1 and ABHR, which are per task episode, do not see them
+    m["n_prompts_activity"] = sum(1 for e in pr if e.get("activityId"))
 
     # --- the assistant's side (its features; the text, `replyText`, is for reading only)
     rep = get(ev.ASSISTANT_REPLY)

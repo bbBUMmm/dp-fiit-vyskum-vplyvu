@@ -129,6 +129,18 @@ def test_env() -> None:
         os.environ.pop(k, None)
 
 
+def release_all(staff: "Client", sid: str) -> list[str]:
+    """The teacher launches every mandatory task of the lesson (U1-U8), one by
+    one, as on the dashboard. The lesson part must be running."""
+    ov = staff.get(f"/api/t/sessions/{sid}")
+    assert ov.status == 200, ov.text
+    ids = [x["id"] for x in ov.json["lesson"]["mandatory"]]
+    for tid in ids:
+        r = staff.post(f"/api/t/sessions/{sid}/task/release", {"taskId": tid})
+        assert r.status == 200, r.text
+    return ids
+
+
 class World:
     """A fresh application in a temporary folder (its RUNS too)."""
 

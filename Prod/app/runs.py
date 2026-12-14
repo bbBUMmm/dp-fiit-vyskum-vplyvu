@@ -130,6 +130,8 @@ NOT_RECEIVED = {
     "empty": "neprijatá: prázdna správa",
     "too_long": "neprijatá: príliš dlhá správa",
     "unknown_task": "neprijatá: neznáma úloha",
+    "activity_closed": "neprijatá: aktivita už skončila",
+    "animation": "neprijatá: počas animácie asistent nie je aktívny",
     "busy": "neprijatá: asistent ešte odpovedal na predchádzajúcu otázku",
     "locked": "neprijatá: žiak bol zamknutý",
     "offline": "neodoslaná pre výpadok spojenia, stránka ju doručila neskôr",
@@ -198,6 +200,12 @@ def _prompt_item(e: dict, code: str, reached: bool) -> dict:
         "askedAt": _local(e["askedAt"]) if e.get("askedAt") else None,
         "code": code,
         "taskId": e.get("taskId"),
+        # a prompt about the live activity on the screens instead of a task
+        "activityId": e.get("activityId"),
+        "activityVersion": e.get("activityVersion"),
+        "activityType": e.get("activityType"),
+        "activityTitle": e.get("activityTitle"),
+        "activityQuestion": e.get("activityQuestion"),
         "turn": e.get("turn"),
         "text": e.get("promptText") or "",
         "chars": e.get("promptChars"),
@@ -279,6 +287,20 @@ def _outcome_text(it: dict) -> str:
     return NOT_RECEIVED.get(d, f"neprijatá ({d})")
 
 
+def _about(it: dict) -> list[str]:
+    """What a prompt was about, in words: the task, or the live activity."""
+    if it.get("activityId"):
+        title = it.get("activityTitle")
+        out = [f"aktivita {it['activityId']}" + (f" „{title}“" if title else "")]
+        if it.get("turn"):
+            out.append(f"{it['turn']}. otázka k aktivite")
+        return out
+    out = [f"úloha {it['taskId']}"] if it.get("taskId") else []
+    if it.get("turn"):
+        out.append(f"{it['turn']}. otázka k úlohe")
+    return out
+
+
 def _otazky(n: int) -> str:
     return f"{n} " + ("otázka" if n == 1 else "otázky" if 2 <= n <= 4 else "otázok")
 
@@ -327,10 +349,7 @@ def prompts_text(head: dict, items: list[dict]) -> str:
         bits = [f"#{it['n']}", (it["time"] or "")[11:19]]
         if it["askedAt"]:
             bits.append(f"(položená {it['askedAt'][11:19]})")
-        if it["taskId"]:
-            bits.append(f"úloha {it['taskId']}")
-        if it["turn"]:
-            bits.append(f"{it['turn']}. otázka k úlohe")
+        bits += _about(it)
         bits += [f"PEQI {it['peqiLive'] or '–'}", it["outcomeText"]]
         out += ["", "  ".join(bits), it["text"] or "(prázdna)"]
     return "\n".join(out) + "\n"
@@ -342,6 +361,8 @@ def prompts_text(head: dict, items: list[dict]) -> str:
 # To read (did anything slip past the filters and A's guard; how A tutored) and
 # for a program. Built from the lesson journals, like every file here.
 CHATS_DIR, CHATS_INDEX = "CHATS", "_INDEX.txt"
+ACTIVITY_LABELS = {"poll": "rýchla otázka", "predict": "predpoveď", "order": "zoraď kroky",
+                   "animation": "animácia", "handson": "praktická úloha", "reflect": "reflexia"}
 CONDITION_TEXT = {"K": "K (bez AI)", "G": "G (generatívna AI)", "A": "A (adaptívna AI)"}
 # what a conversation file reads from a lesson journal; the rest (clicks, focus,
 # activities) stays in the pupil's file of the lesson
@@ -377,12 +398,21 @@ def chat_lesson(head: dict, evs: list[dict], code: str, tasks: dict,
     items = {it["eventId"]: it for it in pupil_prompts(evs, code)}
     timeline: list[dict] = []
     seen: set = set()
+    activities: set = set()               # the showings of live activities asked about
     decision = None                       # A's choice of the next task
     for e in evs:
         k, t, tid = e.get("kind"), _local(e.get("timestamp")), e.get("taskId")
         if k in (ev.PROMPT_SENT, ev.PROMPT_UNANSWERED):
             if e.get("eventId") in items:
-                timeline.append(dict(type="prompt", **items[e["eventId"]]))
+                it = items[e["eventId"]]
+                shown = (it.get("activityId"), it.get("activityVersion"))
+                if it.get("activityId") and shown not in activities:
+                    activities.add(shown)
+                    timeline.append(dict(type="activity", time=t, activityId=shown[0],
+                                         version=shown[1], kind=it.get("activityType"),
+                                         title=it.get("activityTitle"),
+                                         question=it.get("activityQuestion")))
+                timeline.append(dict(type="prompt", **it))
         elif k == ev.ADAPTIVE_DECISION:
             if e.get("action") == "skip_mastered":
                 timeline.append(dict(type="skipped_mastered", time=t, taskId=e.get("task_id"),
@@ -428,7 +458,8 @@ def chat_lesson(head: dict, evs: list[dict], code: str, tasks: dict,
                  firstPrompt=asked[0] if asked else None,
                  lastPrompt=asked[-1] if asked else None,
                  byOutcome=dict(Counter(x["outcome"] for x in prompts)),
-                 tasksShown=len(seen)),
+                 tasksShown=len(seen),
+                 activityPrompts=sum(1 for x in prompts if x.get("activityId"))),
         timeline=timeline)
 
 
@@ -494,10 +525,7 @@ def _prompt_lines(it: dict, cond: str) -> list[str]:
     if it["askedAt"]:
         at = it["askedAt"]
         bits.append(f"(položená {_hm(at) if at[:10] == str(it['time'])[:10] else _day(at) + ' ' + _hm(at)})")
-    if it["taskId"]:
-        bits.append(f"úloha {it['taskId']}")
-    if it["turn"]:
-        bits.append(f"{it['turn']}. otázka k úlohe")
+    bits += _about(it)
     bits.append(f"PEQI {it['peqiLive'] or '–'}")
     out = ["", "  ".join(bits), "  ŽIAK:", *_indent(it["text"] or "(prázdna)")]
     r = it.get("reply")
@@ -546,6 +574,16 @@ def _entry_lines(x: dict, cond: str) -> list[str]:
             out += _indent(x["statement"])
         if x.get("answer"):
             out.append(f"    (správna odpoveď: {x['answer']})")
+        return out
+    if typ == "activity":
+        what = ACTIVITY_LABELS.get(x.get("kind"), "aktivita")
+        head = (f"--- aktivita na obrazovkách · {what} · {x.get('activityId')} · "
+                f"{hm} ")
+        out = ["", head + "-" * max(3, 76 - len(head))]
+        if x.get("title"):
+            out.append(f"    {x['title']}")
+        if x.get("question"):
+            out += _indent(x["question"])
         return out
     if typ == "attempt":
         tail = "žiak označil: " + ("správne" if x.get("correct") else "nesprávne")

@@ -16,7 +16,7 @@ import unittest
 import zipfile
 
 import support  # noqa: F401  (puts Prod and app/core on the path)
-from support import World
+from support import World, release_all
 
 import consent as cs                                  # noqa: E402  (app/core)
 import providers                                      # noqa: E402
@@ -159,6 +159,7 @@ class TestReplyRecords(ChatBase):
             s = t.post("/api/t/sessions", {"classId": "GY-2A", "topic": "I1",
                                            "condition": "A"}).json["session"]
             t.post(f"/api/t/sessions/{s['id']}/part", {"part": "lesson"})
+            release_all(t, s['id'])
             p = w.pupil(s["joinCode"], code)
             p.post("/api/p/consent", {"choice": "yes"})
             task = p.post("/api/p/lesson/next").json["taskId"]

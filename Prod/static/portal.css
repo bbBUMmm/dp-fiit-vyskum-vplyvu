@@ -137,3 +137,21 @@ pre.text { white-space: pre-wrap; font-family: var(--mono); font-size: .84rem; l
   border-radius: var(--radius-sm); background: var(--bad-soft); }
 .lock-row-tag { font-weight: 700; font-size: 1.1rem; min-width: 3.5em; }
 .lock-row-why { flex: 1; }
+
+/* ------------------------------------------------ the mandatory tasks (U1-U8) */
+/* held to the dashboard's 360 px column: long skills and prompts wrap or cut */
+.mandatory { border: 2px solid var(--primary); min-width: 0; }
+.mt-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.mt-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.mt-row.next { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+.mt-row.released { background: var(--surface-2); }
+.mt-main { flex: 1; min-width: 0; }
+.mt-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.mt-label { font-size: 1rem; }
+.mt-skill { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.mt-prompt { margin-top: 3px; font-size: .86rem; color: var(--ink-2); min-width: 0; }
+.mt-prompt summary { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-prompt[open] summary { color: var(--muted); }
+.mt-prompt p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; }
+.mt-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; text-align: right; }
+.mt-side .mt-state { white-space: nowrap; }
