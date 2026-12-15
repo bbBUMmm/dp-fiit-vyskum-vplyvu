@@ -133,18 +133,20 @@ class Content:
                       if not f.is_test and f.id not in inside)
 
     def parts_for(self, topic: Topic, admin: bool = False) -> list[dict]:
+        """The parts in the order the teacher runs them: the entry questionnaire
+        (D0, once, before the first test), T1, the lesson, T3, T4."""
         out = []
+        for q in self.questionnaires():
+            f = self.catalog[q]
+            out.append(dict(id=q, kind="questionnaire",
+                            label=f"Dotazník {q}: {f.title_lines[0].split('·')[-1].strip()}"
+                            if f.title_lines else f"Dotazník {q}"))
         for test in ("T1",):
             out.append(self._form_part(topic.forms[test], TEST_LABELS[test]))
         if topic.has_lesson:
             out.append(dict(id="lesson", kind="lesson", label="Hodina"))
         for test in ("T3", "T4"):
             out.append(self._form_part(topic.forms[test], TEST_LABELS[test]))
-        for q in self.questionnaires():
-            f = self.catalog[q]
-            out.append(dict(id=q, kind="questionnaire",
-                            label=f"Dotazník {q}: {f.title_lines[0].split('·')[-1].strip()}"
-                            if f.title_lines else f"Dotazník {q}"))
         if admin:
             for bid, b in sorted(self.banks.items()):
                 out.append(dict(id=f"BANK:{bid}", kind="bank", label=f"Pôvodný nástroj: {b.title}"))
@@ -174,7 +176,7 @@ class Content:
         b = testy.compose(part, self.catalog, condition)
         info = dict(id=form.id, test=form.test, subject=form.subject, topic=form.topic,
                     topicTitle=form.topic_title, titleLines=form.title_lines,
-                    conventions=form.conventions, instructions=form.instructions,
+                    instructions=form.instructions,
                     points=form.max_points, minutes=b.minutes)
         return b, info
 

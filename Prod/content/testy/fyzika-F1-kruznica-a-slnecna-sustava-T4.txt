@@ -20,15 +20,6 @@ POKYNY
   použiť (jednoduchú, nie v mobile).
 • Ak úlohu nevieš, napíš „neviem“ alebo ju nechaj prázdnu a pokračuj ďalej.
 
-DOHODY PLATNÉ V CELOM TESTE
-• Telesá v úlohách považujeme za hmotné body.
-• Odpor vzduchu a trenie zanedbávame, ak nie je uvedené inak.
-• Dráhy planét a mesiacov považujeme za kružnice, ak nie je uvedené inak.
-• Tiaž telesa počítame ako súčin hmotnosti a gravitačného zrýchlenia.
-• Potrebné hodnoty gravitačného zrýchlenia sú uvedené pri úlohe.
-• Počítaj s π ≈ 3,14.
-
-
 ČASŤ P — Skôr než začneš (nezapočítava sa do bodov)
 --------------------------------------------------------------------------
 Pri každom riadku zakrúžkuj číslo od 0 do 100: 0 = určite to nedokážem,

@@ -218,7 +218,7 @@ class Decision:
 
 
 def next_task(tasks: list[Task], state: KnowledgeState,
-              completed: set[str]) -> Decision:
+              completed: set[str], answered: list[str] | tuple = ()) -> Decision:
     """Choose the next exercise from the pupil's knowledge state.
 
     The rule is the one stated in the methodology: skip what is already
@@ -226,9 +226,24 @@ def next_task(tasks: list[Task], state: KnowledgeState,
     present the next exercise in order. The hint level the assistant may start
     from is set by the same estimate, so a pupil who is lost does not have to
     work back up through four rungs of a ladder.
+
+    A task gets one final answer (`answered`: the tasks the pupil answered, in
+    order). A pupil who answered a task and is struggling with its skill gets
+    the task's smaller step next, once: practice right after the task, since
+    the task itself is not handed out again.
     """
     by_id = {t.id: t for t in tasks}
     side = side_tasks(tasks)      # scaffolds and harder variants
+    for tid in answered:
+        t = by_id.get(tid)
+        if t is None or not t.scaffold_for or t.scaffold_for not in by_id \
+                or t.scaffold_for in completed:
+            continue
+        m = state.mastery(t.skill)
+        if state.observations(t.skill) and m < STRUGGLING:
+            return Decision(t.scaffold_for, "insert_scaffold", hint_level_for(m), m,
+                            f"po odpovedi na {t.id}: zvládnutie {m:.2f} pod prahom "
+                            f"{STRUGGLING}; vkladám medzikrok")
     for t in tasks:
         if t.id in completed or t.id in side:
             # side exercises are reachable only by being inserted, never by

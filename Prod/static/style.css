@@ -319,10 +319,6 @@ output.value { font-variant-numeric: tabular-nums; font-weight: 700; color: var(
 .progress { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
 .progress > i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 999px; transition: width .4s ease; }
 .progress-text { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; color: var(--muted); margin-top: 5px; text-align: right; font-variant-numeric: tabular-nums; }
-.net { display: inline-flex; align-items: center; gap: 7px; font-size: .78rem; color: var(--muted); margin-right: 8px; }
-.net::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
-.net.off { color: var(--bad); }
-.net.off::before { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
 
 /* ------------------------------------------------------ pupil: the lesson */
 .workspace {
@@ -343,9 +339,19 @@ output.value { font-variant-numeric: tabular-nums; font-weight: 700; color: var(
 .feedback.good { color: var(--good); }
 .feedback.warn { color: var(--warn); }
 
-.selfcheck { margin-top: 18px; padding: 20px; border-radius: var(--radius); background: var(--primary-softer); border: 1px solid var(--primary-soft); }
-.selfcheck h3 { margin-bottom: 12px; font-size: 1rem; }
-.selfcheck .label { margin-top: 18px; }
+/* the pupil's rating of the answer: three choices, one click sends */
+.rate { margin-top: 16px; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.rate-q { margin: 0 0 12px; font-weight: 600; font-size: 1.02rem; color: var(--ink); }
+.rate-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rate-btn { font: inherit; font-size: .93rem; font-weight: 600; line-height: 1.35; text-align: center; padding: 14px 16px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background .15s; }
+.rate-btn:hover:not(:disabled) { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.rate-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.rate-btn[aria-pressed=true] { border-color: var(--primary); background: var(--primary-softer); color: var(--primary); }
+.rate-btn:disabled { cursor: default; }
+.rate-btn:disabled:not([aria-pressed=true]) { opacity: .5; }
+@media (max-width: 640px) { .rate-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* the worked solution the teacher shows the class: above everything in the panel */
 .teacher-solution {
@@ -428,7 +434,6 @@ output.value { font-variant-numeric: tabular-nums; font-weight: 700; color: var(
   .topbar-progress { order: 3; flex: 1 1 100%; display: flex; align-items: center; gap: 10px; }
   .topbar-progress .progress { flex: 1; }
   .topbar-progress .progress-text { margin-top: 0; }
-  .net { display: none; }
   .panel { padding: 18px; }
   .task-prompt { font-size: 1.05rem; }
   .waiting h2, .done h2 { font-size: 1.9rem; }
@@ -657,7 +662,8 @@ output.value { font-variant-numeric: tabular-nums; font-weight: 700; color: var(
 .dash-top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
 .dash-top-inner { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 24px; max-width: 1480px; margin: 0 auto; min-height: 60px; }
 .dash-title { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.dash-title .t { font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+/* the view's name ("Učiteľské zobrazenie"), the header's title */
+.dash-title .t { font-family: var(--display); font-weight: 400; font-size: 1.75rem; line-height: 1.05; letter-spacing: -.01em; margin: 0; }
 .dash-title .s { font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
 .cond { font-family: var(--mono); font-weight: 700; font-size: .8rem; padding: 3px 9px; border-radius: 7px; background: var(--ink); color: var(--bg); }
 .timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.05rem; }
@@ -750,9 +756,8 @@ table.data td:first-child, table.data th:first-child { text-align: left; }
 pre.code, pre.table { font-family: var(--mono); font-size: .86rem; line-height: 1.5; white-space: pre; overflow-x: auto;
   background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0 0 12px; }
 .stem pre.code { font-size: .9rem; }
-.conv { font-size: .9rem; color: var(--ink-2); margin-top: 8px; }
-details.dohody, details.stim { margin: 14px 0; }
-details.dohody summary, details.stim summary { cursor: pointer; font-weight: 600; color: var(--primary); font-size: .9rem; }
+details.stim { margin: 14px 0; }
+details.stim summary { cursor: pointer; font-weight: 600; color: var(--primary); font-size: .9rem; }
 .stim-text { max-height: 46vh; overflow: auto; padding: 12px 14px; margin-top: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm);
   background: var(--surface-2); font-size: .97rem; line-height: 1.6; }
 .stim-text pre.table { background: var(--surface); font-variant-numeric: tabular-nums; }

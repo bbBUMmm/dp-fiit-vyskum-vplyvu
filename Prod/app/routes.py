@@ -595,13 +595,6 @@ def build_router(ctx) -> Router:
         u = staff(req)
         return lesson_of(session_of(req, u)).library()
 
-    @r.post("/api/t/sessions/{sid}/phase")
-    def t_phase(req):
-        u = staff(req, write=True)
-        s = session_of(req, u, write=True)
-        out = lesson_of(s).set_phase(str(body(req).get("phase") or ""))
-        return out
-
     @r.post("/api/t/sessions/{sid}/task/release")
     def t_task_release(req):
         """{taskId}: launch one of the lesson's mandatory tasks (U1-U8). Only while
@@ -733,7 +726,7 @@ def build_router(ctx) -> Router:
         for pk in t.packs:
             for a in content.packs[pk]["activities"]:
                 out["activities"].append(dict(id=a["id"], type=a["type"], title=a["title"],
-                                              phase=a.get("phase"), note=a.get("note")))
+                                              note=a.get("note")))
         return out
 
     @r.get("/api/t/topics/{tid}/lecture")

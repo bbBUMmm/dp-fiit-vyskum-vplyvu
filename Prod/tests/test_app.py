@@ -503,8 +503,8 @@ class TestConsent(Base):
         p = self.w.pupil(self.s["joinCode"], self.c[0])
         self.assertEqual(p.post("/api/p/consent", {"choice": "no"}).json["state"], "no")
         t = p.post("/api/p/lesson/next").json
-        self.assertEqual(p.post("/api/p/lesson/attempt", {"taskId": t["taskId"], "answer": "x", "correct": False,
-                                                          "confidence": 30}).status, 200)
+        self.assertEqual(p.post("/api/p/lesson/attempt", {"taskId": t["taskId"], "answer": "x",
+                                                          "rating": "sure_wrong"}).status, 200)
         self.assertEqual(self.mine(self.c[0]), [])
 
     def test_withdraw_purges_lesson_and_tests(self):
@@ -742,8 +742,8 @@ class TestLesson(Base):
         p = self.pupil_yes(self.s["joinCode"], self.c[0])
         t = p.post("/api/p/lesson/next").json
         self.assertEqual(t["taskId"], "U1")
-        for _ in range(2):
-            p.post("/api/p/lesson/attempt", {"taskId": "U1", "answer": "zle", "correct": False, "confidence": 40})
+        # one final answer, rated wrong by the pupil: the smaller step comes next
+        p.post("/api/p/lesson/attempt", {"taskId": "U1", "answer": "zle", "rating": "sure_wrong"})
         t = p.post("/api/p/lesson/next").json
         self.assertEqual(t["taskId"], "U1s")
         self.assertEqual(t["kind"], "scaffold")
@@ -1057,12 +1057,24 @@ class TestLesson(Base):
         self.assertFalse(self.t.get(f"/api/t/sessions/{sid}").json["lesson"]["live"]["revealable"])
         self.assertEqual(reveal().status, 400)
 
-    def test_phase(self):
+    def test_no_lesson_phase(self):
+        """The teacher's lesson phase is gone: no endpoint, nothing on the pulse,
+        in the overview, the library or any record."""
         self.lesson()
-        r = self.t.post(f"/api/t/sessions/{self.s['id']}/phase", {"phase": "vyklad"})
-        self.assertEqual(r.status, 200)
-        self.assertEqual(self.t.post(f"/api/t/sessions/{self.s['id']}/phase", {"phase": "x"}).status, 400)
-        self.assertIn("phase", [x["kind"] for x in lines(self.log)])
+        sid = self.s["id"]
+        self.assertEqual(self.t.post(f"/api/t/sessions/{sid}/phase", {"phase": "vyklad"}).status, 404)
+        p = self.pupil_yes(self.s["joinCode"], self.c[0])
+        self.assertNotIn("phase", p.get("/api/p/lesson/pulse").json)
+        L = self.t.get(f"/api/t/sessions/{sid}").json["lesson"]
+        self.assertNotIn("phase", L)
+        self.assertNotIn("phases", L)
+        lib = self.t.get(f"/api/t/sessions/{sid}/library").json
+        self.assertNotIn("phases", lib)
+        self.assertFalse([a for pk in lib["packs"] for a in pk["activities"] if "phase" in a])
+        self.t.post(f"/api/t/sessions/{sid}/activity/start", {"id": "PY-POLL-TYP"})
+        t = p.post("/api/p/lesson/next").json
+        p.post("/api/p/lesson/attempt", {"taskId": t["taskId"], "answer": "x", "rating": "unsure"})
+        self.assertFalse([x for x in lines(self.log) if "phase" in x or x.get("kind") == "phase"])
 
     def test_metrics_switch(self):
         self.lesson()
@@ -1103,7 +1115,7 @@ class TestRecovery(Base):
         answered = self.sit_test(p, "I1-T1", answer_all=False)
         self.part(s["id"], "lesson")
         p.post("/api/p/lesson/next")
-        p.post("/api/p/lesson/attempt", {"taskId": "U1", "answer": "9 20 13", "correct": True, "confidence": 80})
+        p.post("/api/p/lesson/attempt", {"taskId": "U1", "answer": "9 20 13", "rating": "sure_correct"})
         self.w.restart()
         self.t.app = self.w.app
         room = self.room(s["id"])
@@ -1691,9 +1703,8 @@ class TestRuns(Base):
         p = self.pupil_yes(s["joinCode"], c[0])
         self.w.pupil(s["joinCode"], c[1])                       # no consent: never a file
         t = p.post("/api/p/lesson/next").json
-        p.post("/api/p/lesson/attempt", {"taskId": t["taskId"], "answer": "x", "correct": False,
-                                          "confidence": 40})
         p.post("/api/p/lesson/ask", {"taskId": t["taskId"], "prompt": "Prečo sa porovnáva stred?"})
+        p.post("/api/p/lesson/attempt", {"taskId": t["taskId"], "answer": "x", "rating": "sure_wrong"})
         p.post("/api/p/lesson/telemetry", {"clicks": 5, "keys": 30, "activeMs": 20000})
         self.assertGreaterEqual(self.flush(), 1)
         d = self.root() / self.folder(s["id"], "lesson")

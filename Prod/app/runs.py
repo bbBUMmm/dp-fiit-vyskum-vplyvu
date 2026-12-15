@@ -26,8 +26,8 @@
             <code>.json          lesson of the class in this run: each prompt with the
                                  answer the pupil saw, the model's own text where a
                                  filter or A's guard changed it, and around them the
-                                 tasks, attempts and the gate; .txt to read, .json for a
-                                 program
+                                 tasks, answers and the solutions the teacher showed;
+                                 .txt to read, .json for a program
             _INDEX.txt           the class at a glance: per pupil the prompts, replies
                                  and the safety interventions
 
@@ -132,9 +132,16 @@ NOT_RECEIVED = {
     "unknown_task": "neprijatá: neznáma úloha",
     "activity_closed": "neprijatá: aktivita už skončila",
     "animation": "neprijatá: počas animácie asistent nie je aktívny",
+    "answered": "neprijatá: úloha alebo aktivita už bola odovzdaná (asistent zamknutý do ďalšej)",
     "busy": "neprijatá: asistent ešte odpovedal na predchádzajúcu otázku",
     "locked": "neprijatá: žiak bol zamknutý",
     "offline": "neodoslaná pre výpadok spojenia, stránka ju doručila neskôr",
+}
+# the pupil's own rating of their final answer to a task (lesson.py RATINGS)
+RATING_TEXT = {        # "Som si istý/á, že moja odpoveď je…" and the button
+    "sure_correct": "som si istý/á, že moja odpoveď je správna",
+    "unsure": "váham sa odpovedať",
+    "sure_wrong": "som si istý/á, že moja odpoveď je nesprávna",
 }
 OUTCOMES = {                    # outcome -> the summary line of _PROMPTS.txt
     "answered": "zodpovedané", "blocked": "zablokované filtrom",
@@ -394,7 +401,7 @@ def chat_lesson(head: dict, evs: list[dict], code: str, tasks: dict,
                 models: list[str], tasks_note: str | None = None) -> dict:
     """One lesson of one pupil: the lesson, how the pupil used the assistant, and
     the timeline in the journal's order: the tasks shown, every prompt with what
-    the pupil saw back, the attempts, the solution and the gate."""
+    the pupil saw back, the answers and the solutions the teacher showed."""
     items = {it["eventId"]: it for it in pupil_prompts(evs, code)}
     timeline: list[dict] = []
     seen: set = set()
@@ -435,7 +442,7 @@ def chat_lesson(head: dict, evs: list[dict], code: str, tasks: dict,
         elif k == ev.ATTEMPT:
             timeline.append(dict(type="attempt", time=t, taskId=tid, answer=e.get("answerText"),
                                  chars=e.get("answerChars"), correct=e.get("correct"),
-                                 confidence=e.get("confidence"),
+                                 rating=e.get("rating"), confidence=e.get("confidence"),
                                  autoCorrect=e.get("autoCorrect")))
         elif k == ev.TASK_SKIPPED:
             timeline.append(dict(type="task_skipped", time=t, taskId=tid))
@@ -589,9 +596,12 @@ def _entry_lines(x: dict, cond: str) -> list[str]:
             out += _indent(x["question"])
         return out
     if typ == "attempt":
-        tail = "žiak označil: " + ("správne" if x.get("correct") else "nesprávne")
-        if x.get("confidence") is not None:
-            tail += f", istota {x['confidence']} %"
+        if x.get("rating") in RATING_TEXT:
+            tail = "žiak označil: " + RATING_TEXT[x["rating"]]
+        else:                                    # a record from before the three choices
+            tail = "žiak označil: " + ("správne" if x.get("correct") else "nesprávne")
+            if x.get("confidence") is not None:
+                tail += f", istota {x['confidence']} %"
         if x.get("autoCorrect") is not None:
             tail += ("; kontrola aplikácie (žiak ju nevidí): "
                      + ("správne" if x["autoCorrect"] else "nesprávne"))

@@ -75,7 +75,8 @@ class Mandatory(Base):
                 p.post("/api/p/lesson/skip", {"taskId": t["taskId"]})
             else:
                 p.post("/api/p/lesson/attempt", {"taskId": t["taskId"], "answer": "x",
-                                                 "correct": how == "right", "confidence": 70})
+                                                 "rating": "sure_correct" if how == "right"
+                                                 else "sure_wrong"})
         self.fail("the walk never ended")
 
 
@@ -124,14 +125,10 @@ class TestWaiting(Mandatory):
         room = self.start(release=["U1"])
         p = self.pupil_yes(self.s["joinCode"], self.c[0])
         self.assertEqual(p.post("/api/p/lesson/next").json["taskId"], "U1")
-        for _ in range(2):
-            p.post("/api/p/lesson/attempt", {"taskId": "U1", "answer": "zle", "correct": False,
-                                             "confidence": 40})
+        p.post("/api/p/lesson/attempt", {"taskId": "U1", "answer": "zle", "rating": "sure_wrong"})
         t = p.post("/api/p/lesson/next").json            # the smaller step of a launched task
         self.assertEqual((t["taskId"], t["kind"]), ("U1s", "scaffold"))
-        p.post("/api/p/lesson/attempt", {"taskId": "U1s", "answer": "ok", "correct": True,
-                                         "confidence": 70})
-        p.post("/api/p/lesson/skip", {"taskId": "U1"})
+        p.post("/api/p/lesson/attempt", {"taskId": "U1s", "answer": "ok", "rating": "sure_correct"})
         t = p.post("/api/p/lesson/next").json
         self.assertTrue(t["waiting"])                    # not "finished": U2-U8 are still coming
         self.assertNotIn("finished", [x.get("action") for x in self.recs("adaptive_decision")])
@@ -264,7 +261,7 @@ class TestDashboard(Mandatory):
         c = self.pupil_yes(self.s["joinCode"], self.c[2])
         self.assertEqual(a.post("/api/p/lesson/next").json["taskId"], "U2")
         self.assertEqual(b.post("/api/p/lesson/next").json["taskId"], "U2")
-        b.post("/api/p/lesson/attempt", {"taskId": "U2", "answer": "x", "correct": True, "confidence": 80})
+        b.post("/api/p/lesson/attempt", {"taskId": "U2", "answer": "x", "rating": "sure_correct"})
         self.assertTrue(b.post("/api/p/lesson/next").json["waiting"])
         self.assertTrue(c.post("/api/p/lesson/next").json["taskId"] == "U2")
         c.post("/api/p/lesson/skip", {"taskId": "U2"})
@@ -280,9 +277,7 @@ class TestDashboard(Mandatory):
         self.start(release=["U1"])
         p = self.pupil_yes(self.s["joinCode"], self.c[0])
         p.post("/api/p/lesson/next")
-        for _ in range(2):
-            p.post("/api/p/lesson/attempt", {"taskId": "U1", "answer": "zle", "correct": False,
-                                             "confidence": 40})
+        p.post("/api/p/lesson/attempt", {"taskId": "U1", "answer": "zle", "rating": "sure_wrong"})
         self.assertEqual(p.post("/api/p/lesson/next").json["taskId"], "U1s")
         self.assertEqual(self.mandatory()[0]["working"], 1)
 

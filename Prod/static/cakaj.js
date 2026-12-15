@@ -10,11 +10,6 @@
   const SUBJECT = { informatika: "Informatika", matematika: "Matematika", fyzika: "Fyzika" };
   if (!P.requireLogin()) return;
 
-  function setOnline(on) {
-    $("net").classList.toggle("off", !on);
-    $("net").textContent = on ? "online" : "offline";
-  }
-
   function render(st) {
     $("w-subject").textContent = SUBJECT[st.subject] || st.subject || "";
     $("w-topic").textContent = st.topic || "Hodina";
@@ -24,14 +19,13 @@
 
   async function tick() {
     try {
-      const st = await P.request("/api/p/state", undefined, { noFollow: true, onOffline: () => setOnline(false), onOnline: () => setOnline(true) });
+      const st = await P.request("/api/p/state", undefined, { noFollow: true });
       P.state = st;
       render(st);
       P.go(st);
     } catch (_) { /* keep waiting */ }
   }
 
-  $("consent-btn").addEventListener("click", () => P.manageConsent());
   let armed = false;
   $("logout").addEventListener("click", () => {
     if (!armed) { armed = true; $("logout").textContent = "Naozaj odhlásiť?"; setTimeout(() => { armed = false; $("logout").textContent = "Odhlásiť"; }, 3000); return; }

@@ -24,6 +24,19 @@ The page queues what it noticed and sends it again with every heartbeat until th
 server acknowledges it, so blocking the network for a moment only delays the lock.
 A reload is not leaving: the new page says so within LEAVE_GRACE seconds.
 
+Unlocking always works. Every unlock starts a new cycle of the pupil's guard
+(`epoch`); the page sends the cycle it knows with every heartbeat and with every
+report. What the page noticed or reported about itself in an older cycle
+happened before the teacher let the pupil back, so it never locks again. (It
+did: a pupil who left full screen with Esc kept "not in full screen" in the page's
+state until the page heard of the unlock, and that state locked them again within
+a second, every time.) After the unlock the page asks for full screen again with
+one click; until then it says so (`armed: false`) and the teacher sees it.
+
+The page also says what the pupil did just before (`detail`): Esc, F11, Alt+Tab,
+Cmd+Tab, the Windows key, Ctrl+Tab, a new tab, a click outside the window. Both
+screens show the reason in plain words (`describe`).
+
 Without protection (the teacher's third choice, "none"): the guard book is off.
 It never locks anybody, the page asks for nothing (no full screen, no blocked
 keys) and its heartbeat only tells it when the session ends.
@@ -42,31 +55,76 @@ LOST_AFTER = 25.0          # seconds without a heartbeat (the page beats every 5
 LEAVE_GRACE = 20.0         # seconds a reload has to report back after the page hid
 TWICE_AFTER = 3.0          # a replaced page that still beats this long after: two windows
 
-# what the teacher reads
-REASONS = {
-    "hidden": "prepol/a na inú kartu, okno alebo aplikáciu",
-    "blur": "klikol/a mimo okna hodiny",
-    "fullscreen": "opustil/a režim celej obrazovky",
-    "extension": "do stránky vstúpilo rozšírenie prehliadača",
-    "left": "zatvoril/a alebo opustil/a stránku hodiny",
-    "restored": "vrátil/a sa na stránku tlačidlom Späť",
-    "relogin": "prihlásil/a sa znova (iné zariadenie, nové okno alebo zatvorená stránka)",
-    "lost": "stránka hodiny sa neozvala viac ako 25 sekúnd",
-    "twice": "má hodinu otvorenú v dvoch oknách alebo zariadeniach",
-}
-# what the pupil reads
-PUPIL_TEXT = {
-    "hidden": "Opustil/a si okno hodiny (iná karta, okno alebo aplikácia).",
-    "blur": "Klikol/a si mimo okna hodiny.",
-    "fullscreen": "Opustil/a si režim celej obrazovky.",
-    "extension": "Do stránky vstúpilo rozšírenie prehliadača.",
-    "left": "Stránka hodiny sa zatvorila alebo si z nej odišiel/odišla.",
-    "restored": "Vrátil/a si sa na stránku hodiny z inej stránky.",
-    "relogin": "Prihlásil/a si sa znova.",
-    "lost": "Stránka hodiny sa dlhšie neozvala.",
-    "twice": "Hodinu máš otvorenú ešte v inom okne alebo zariadení. Zatvor ho.",
+# What the teacher reads (he or she did it) and what the pupil reads (you did
+# it), per reason and, where the page saw it, what the pupil did just before
+# (the page's `detail`, lockdown.js `cause`). (reason, None) is the fallback.
+TEXTS = {
+    ("fullscreen", "esc"): ("stlačil/a Esc a opustil/a celú obrazovku",
+                            "Stlačil/a si Esc a opustil/a si celú obrazovku."),
+    ("fullscreen", "f11"): ("stlačil/a F11 a opustil/a celú obrazovku",
+                            "Stlačil/a si F11 a opustil/a si celú obrazovku."),
+    ("fullscreen", None): ("opustil/a celú obrazovku",
+                           "Opustil/a si celú obrazovku."),
+    ("blur", "alt_tab"): ("prepol/a na iné okno klávesmi Alt+Tab",
+                          "Prepol/a si na iné okno klávesmi Alt+Tab."),
+    ("blur", "cmd_tab"): ("prepol/a na inú aplikáciu klávesmi Cmd+Tab",
+                          "Prepol/a si na inú aplikáciu klávesmi Cmd+Tab."),
+    ("blur", "win_key"): ("stlačil/a kláves Windows",
+                          "Stlačil/a si kláves Windows."),
+    ("blur", "click_outside"): ("klikol/a mimo okna hodiny",
+                                "Klikol/a si mimo okna hodiny."),
+    ("blur", None): ("klikol/a mimo okna hodiny alebo prepol/a na inú aplikáciu",
+                     "Klikol/a si mimo okna hodiny alebo si prepol/a na inú aplikáciu."),
+    ("hidden", "ctrl_tab"): ("prepol/a na inú kartu (Ctrl+Tab)",
+                             "Prepol/a si na inú kartu."),
+    ("hidden", "new_tab"): ("otvoril/a novú kartu alebo okno",
+                            "Otvoril/a si novú kartu alebo okno."),
+    ("hidden", "alt_tab"): ("prepol/a na iné okno klávesmi Alt+Tab",
+                            "Prepol/a si na iné okno klávesmi Alt+Tab."),
+    ("hidden", "cmd_tab"): ("prepol/a na inú aplikáciu klávesmi Cmd+Tab",
+                            "Prepol/a si na inú aplikáciu klávesmi Cmd+Tab."),
+    ("hidden", "win_key"): ("stlačil/a kláves Windows",
+                            "Stlačil/a si kláves Windows."),
+    ("hidden", None): ("prepol/a na inú kartu, okno alebo aplikáciu",
+                       "Opustil/a si okno hodiny (iná karta, okno alebo aplikácia)."),
+    ("extension", None): ("do stránky vstúpilo rozšírenie prehliadača",
+                          "Do stránky vstúpilo rozšírenie prehliadača."),
+    ("left", None): ("zatvoril/a alebo opustil/a stránku hodiny",
+                     "Stránka hodiny sa zatvorila alebo si z nej odišiel/odišla."),
+    ("restored", None): ("vrátil/a sa na stránku tlačidlom Späť",
+                         "Vrátil/a si sa na stránku hodiny z inej stránky."),
+    ("relogin", None): ("prihlásil/a sa znova (iné zariadenie, nové okno alebo zatvorená stránka)",
+                        "Prihlásil/a si sa znova."),
+    ("lost", None): ("stránka hodiny sa neozvala viac ako 25 sekúnd (zatvorený prehliadač, "
+                     "uspaný počítač alebo výpadok siete)",
+                     "Stránka hodiny sa dlhšie neozvala."),
+    ("twice", None): ("má hodinu otvorenú v dvoch oknách alebo zariadeniach",
+                      "Hodinu máš otvorenú ešte v inom okne alebo zariadení. Zatvor ho."),
 }
 LOCKING = {"hidden", "blur", "fullscreen", "extension", "restored"}
+
+
+def describe(reason: str | None, detail: str = "") -> tuple[str, str]:
+    """(the teacher's text, the pupil's text) of a lock."""
+    reason = reason or ""
+    t = TEXTS.get((reason, detail or None)) or TEXTS.get((reason, None))
+    if t is None:
+        return reason, ""
+    if reason == "extension" and detail:              # which one: the element's name
+        return f"{t[0]} ({detail})", t[1]
+    return t
+
+
+# the teacher's text of each reason without what the pupil did (older callers)
+REASONS = {r: t[0] for (r, d), t in TEXTS.items() if d is None}
+PUPIL_TEXT = {r: t[1] for (r, d), t in TEXTS.items() if d is None}
+
+
+def _int(v) -> int:
+    try:
+        return max(0, int(v or 0))
+    except (TypeError, ValueError):
+        return 0
 
 
 def tag_of(p: str) -> str:
@@ -77,7 +135,7 @@ def tag_of(p: str) -> str:
 class Guard:
     __slots__ = ("p", "first_at", "last_beat", "page", "seqs", "locked_at", "reason",
                  "detail", "locks", "leaving", "fs_failed", "logins", "seen_ext",
-                 "unlocked_at", "unlocked_by", "out_at", "old_pages")
+                 "unlocked_at", "unlocked_by", "out_at", "old_pages", "epoch", "gate")
 
     def __init__(self, p: str, now: float):
         self.p = p
@@ -97,6 +155,10 @@ class Guard:
         self.unlocked_by: str | None = None
         self.out_at: float | None = None    # logged out: gone, not "lost"
         self.old_pages: dict[str, float] = {}    # pages this one replaced, and when
+        self.epoch = 1                      # the lock cycle: every unlock starts a new one
+        # after an unlock, until the page is back at work: None (not heard yet),
+        # True (the page waits for the click into full screen), False (back)
+        self.gate: bool | None = False
 
 
 class GuardBook:
@@ -171,10 +233,14 @@ class GuardBook:
         now, out = self.clock(), []
         page = str(b.get("page") or "")[:40]
         nav = str(b.get("nav") or "")
+        # the cycle the page knows (0: a new page that has not heard it yet)
+        ep = _int(b.get("epoch"))
         with self.lock:
             g = self.guards.get(p)
             if g is None:                  # a token from before a restart: start fresh
                 g = self.guards[p] = Guard(p, now)
+            # a page from before a restart may know a higher cycle: it is current
+            current = ep == 0 or ep >= g.epoch
             self._check_time(g, now, out)
             events = b.get("events") if isinstance(b.get("events"), list) else []
             only_leaving = bool(events) and all(isinstance(e, dict) and e.get("kind") == "pagehide"
@@ -211,7 +277,11 @@ class GuardBook:
                 ack = seq
                 kind = str(e.get("kind") or "")
                 detail = str(e.get("detail") or "")[:80]
+                e_ep = _int(e.get("ep")) or ep
                 if kind in LOCKING:
+                    if e_ep and e_ep < g.epoch:
+                        # noticed before the teacher's unlock: the unlock covers it
+                        continue
                     if kind == "extension":
                         if detail in g.seen_ext:
                             continue
@@ -226,11 +296,15 @@ class GuardBook:
                 for k in list(g.seqs)[:-10]:
                     g.seqs.pop(k, None)
             st = b.get("state") if isinstance(b.get("state"), dict) else None
-            if st and not only_leaving:
+            # the page's state in an older cycle is from before the unlock: it is
+            # what the teacher let the pupil back from, never a new lock
+            if st and not only_leaving and current:
                 if st.get("vis") == "hidden":
-                    self._lock(g, "hidden", "stav stránky", now, out)
+                    self._lock(g, "hidden", "state", now, out)
                 elif st.get("armed") and st.get("fs") is False and not g.fs_failed:
-                    self._lock(g, "fullscreen", "stav stránky", now, out)
+                    self._lock(g, "fullscreen", "state", now, out)
+                if g.gate is not False:    # unlocked: is the page back in full screen?
+                    g.gate = bool(not st.get("armed") and st.get("fs") is False and not g.fs_failed)
             if not only_leaving:
                 g.last_beat = now
                 g.out_at = None
@@ -242,15 +316,15 @@ class GuardBook:
     def _view(self, g: Guard) -> dict:
         locked = g.locked_at is not None
         return dict(locked=locked, tag=tag_of(g.p),
-                    reason=PUPIL_TEXT.get(g.reason or "", "") if locked else None,
-                    since=g.locked_at)
+                    reason=describe(g.reason, g.detail)[1] if locked else None,
+                    since=g.locked_at, epoch=g.epoch)
 
     def view(self, p: str) -> dict:
         now, out = self.clock(), []
         with self.lock:
             g = self.guards.get(p)
             if g is None:
-                return dict(locked=False, tag=tag_of(p), reason=None, since=None)
+                return dict(locked=False, tag=tag_of(p), reason=None, since=None, epoch=1)
             self._check_time(g, now, out)
             v = self._view(g)
         self._emit(out)
@@ -294,6 +368,8 @@ class GuardBook:
                 g.leaving = None
                 g.last_beat = now          # the page gets a fresh window to beat
                 g.page = None              # its next page is expected, not "left"
+                g.epoch += 1               # what the page reported so far is covered
+                g.gate = None              # back at work after its next report
                 out.append((g.p, "unlocked", reason, actor))
         self._emit(out)
         return len(out)
@@ -305,11 +381,15 @@ class GuardBook:
             gs = list(self.guards.values())
         locked = sorted((g for g in gs if g.locked_at is not None), key=lambda g: g.locked_at)
         if self.off:                       # nothing to warn about: nobody gets locked
-            return dict(locked=[], quiet=[], loggedOut=[], noFullscreen=[], watched=0,
-                        lockedCount=0, unlocks=0, off=True)
+            return dict(locked=[], quiet=[], loggedOut=[], noFullscreen=[], atGate=[],
+                        watched=0, lockedCount=0, unlocks=0, off=True)
         return dict(off=False,
-            locked=[dict(id=g.p[:10], tag=tag_of(g.p), reason=REASONS.get(g.reason or "", g.reason),
-                         detail=g.detail, at=g.locked_at, locks=g.locks) for g in locked],
+            locked=[dict(id=g.p[:10], tag=tag_of(g.p), reason=describe(g.reason, g.detail)[0],
+                         kind=g.reason, detail=g.detail, at=g.locked_at, locks=g.locks)
+                    for g in locked],
+            # unlocked, but the page still waits for the click into full screen
+            atGate=[tag_of(g.p) for g in gs if g.locked_at is None and g.gate is True
+                    and g.out_at is None],
             quiet=[dict(tag=tag_of(g.p), seconds=round(now - g.last_beat))
                    for g in gs if g.locked_at is None and g.out_at is None
                    and now - g.last_beat > 12],

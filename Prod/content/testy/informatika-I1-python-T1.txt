@@ -20,12 +20,6 @@ POKYNY
 • Nepoužívaj mobil, internet, poznámky ani asistenta. Program si nespúšťaj
   na počítači – uvažuj o ňom.
 
-DOHODY PLATNÉ V CELOM TESTE
-• Programy sú v jazyku Python 3. Riadky sa vykonávajú zhora nadol.
-• Keď program čaká na vstup, používateľ napíše uvedený text a stlačí Enter.
-• Výstup programu píš presne tak, ako by sa objavil na obrazovke.
-
-
 ČASŤ P — Skôr než začneš (nezapočítava sa do bodov)
 --------------------------------------------------------------------------
 Pri každom riadku zakrúžkuj číslo od 0 do 100: 0 = určite to nedokážem,

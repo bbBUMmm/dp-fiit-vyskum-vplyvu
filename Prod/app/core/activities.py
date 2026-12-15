@@ -43,9 +43,6 @@ import time
 from pathlib import Path
 
 TYPES = ("poll", "predict", "order", "animation", "handson", "reflect")
-PHASES = ("uvod", "vyklad", "samostatna", "zhrnutie", "test", "dotaznik")
-PHASE_LABELS = {"uvod": "Úvod", "vyklad": "Výklad", "samostatna": "Samostatná práca",
-                "zhrnutie": "Zhrnutie", "test": "Test", "dotaznik": "Dotazník"}
 WIDGETS = ("binary-search", "search-race", "guess-number", "interest",
            "circuit", "frames", "circle-motion", "orbits", "code-trace")
 # the bodies the orbit widget knows (its own table of distances and periods)
@@ -94,8 +91,9 @@ def validate(a: dict) -> dict:
     if t not in TYPES:
         raise ActivityError(f"{where}: neznámy typ '{t}' (povolené: {', '.join(TYPES)})")
     a["title"] = str(a.get("title") or TYPE_LABELS[t])[:120]
-    if a.get("phase") and a["phase"] not in PHASES:
-        raise ActivityError(f"{where}: neznáma fáza '{a['phase']}'")
+    # the lesson phase is gone: a definition saved before (the school's
+    # library, an old log) may still carry one, which is dropped
+    a.pop("phase", None)
     a["confidence"] = bool(a.get("confidence", False))
 
     if t in ("poll",):

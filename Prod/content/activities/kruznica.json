@@ -7,7 +7,6 @@
     {
       "id": "KR-ANIM-ROVNOMERNY",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Rovnako dlhé oblúky",
       "intro": "Prejdi snímky. Body na kružnici ukazujú, kde je teleso po každej sekunde.",
       "widget": "frames",
@@ -40,7 +39,6 @@
     {
       "id": "KR-POLL-ROVNOMERNY",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Kedy je pohyb po kružnici rovnomerný?",
       "question": "Hmotný bod koná rovnomerný pohyb po kružnici, ak…",
       "options": [
@@ -55,7 +53,6 @@
     {
       "id": "KR-ANIM-PERIODA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Perióda a frekvencia",
       "intro": "Prejdi snímky. Koleso v príklade sa otočí 4-krát za sekundu.",
       "widget": "frames",
@@ -93,7 +90,6 @@
     {
       "id": "KR-PRED-FREKVENCIA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Frekvencia",
       "question": "Koleso bicykla sa otočí 120-krát za jednu minútu. Aká je jeho frekvencia?",
       "input": {
@@ -108,7 +104,6 @@
     {
       "id": "KR-PRED-PERIODA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Perióda ventilátora",
       "question": "Lopatky ventilátora majú frekvenciu 16 Hz. Aká je perióda v milisekundách?",
       "input": {
@@ -123,7 +118,6 @@
     {
       "id": "KR-ANIM-RYCHLOST",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Jedno kolo je obvod kružnice",
       "intro": "Prejdi snímky. Sleduj, akú dráhu prejde teleso za jednu periódu.",
       "widget": "frames",
@@ -156,7 +150,6 @@
     {
       "id": "KR-ANIM-OMEGA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Uhol v radiánoch a uhlová rýchlosť",
       "intro": "Prejdi snímky. Vo fyzike sa uhol často meria v radiánoch (rad).",
       "widget": "frames",
@@ -194,7 +187,6 @@
     {
       "id": "KR-ANIM-V-OMEGA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Rovnaké ω, rôzna rýchlosť",
       "intro": "Prejdi snímky. Na otáčajúcom sa kolese sledujeme bod A blízko osi a bod B na obvode.",
       "widget": "frames",
@@ -227,7 +219,6 @@
     {
       "id": "KR-PRED-OMEGA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Rýchlosť okraja CD",
       "question": "CD s polomerom 6 cm sa otáča uhlovou rýchlosťou 50 rad/s. Akou rýchlosťou sa pohybuje bod na jeho okraji (v m/s)?",
       "input": {
@@ -242,7 +233,6 @@
     {
       "id": "KR-ANIM-DOTYCNICA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Smer rýchlosti: dotyčnica",
       "intro": "Prejdi snímky. Šípka je rýchlosť: jej dĺžka je veľkosť rýchlosti, jej smer je smer pohybu.",
       "widget": "frames",
@@ -270,7 +260,6 @@
     {
       "id": "KR-POLL-RYCHLOST",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Čo sa mení?",
       "question": "Pri rovnomernom pohybe hmotného bodu po kružnici…",
       "options": [
@@ -286,7 +275,6 @@
     {
       "id": "KR-PRED-PUSTIT",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Niť sa pretrhne",
       "question": "Guľôčka na niti obieha proti smeru hodinových ručičiek. Keď je na pravom okraji kružnice, niť sa pretrhne. Ktorým smerom odletí?",
       "input": {
@@ -312,7 +300,6 @@
     {
       "id": "KR-ANIM-ISKRY",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Iskry a kladivo",
       "intro": "Prejdi snímky. Všade platí to isté ako pri guľôčke na pretrhnutej niti.",
       "widget": "frames",
@@ -340,7 +327,6 @@
     {
       "id": "KR-ANIM-DV",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Prečo je to pohyb so zrýchlením",
       "intro": "Prejdi snímky. Sleduj, ako sa mení rýchlosť medzi dvoma polohami telesa.",
       "widget": "frames",
@@ -373,7 +359,6 @@
     {
       "id": "KR-POLL-ZRYCHLENIE",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Kam mieri zrýchlenie?",
       "question": "Smer vektora okamžitého zrýchlenia pri rovnomernom pohybe po kružnici je v každom okamihu…",
       "options": [
@@ -389,7 +374,6 @@
     {
       "id": "KR-ANIM-ZRYCHLENIE",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Veľkosť dostredivého zrýchlenia",
       "intro": "Prejdi snímky. Sleduj, ako zrýchlenie závisí od rýchlosti a od polomeru.",
       "widget": "frames",
@@ -427,7 +411,6 @@
     {
       "id": "KR-PRED-ZAKRUTA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Zrýchlenie v zákrute",
       "question": "Auto ide zákrutou s polomerom 45 m stálou rýchlosťou 9 m/s. Aké veľké je jeho dostredivé zrýchlenie?",
       "input": {
@@ -442,7 +425,6 @@
     {
       "id": "KR-PRED-POLOVICA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Polovičná perióda",
       "question": "Polomer zostane rovnaký, ale perióda sa skráti na polovicu. Čo sa stane s dostredivým zrýchlením?",
       "input": {
@@ -469,7 +451,6 @@
     {
       "id": "KR-ANIM-SILA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Čo drží teleso na kružnici",
       "intro": "Prejdi snímky. Na kružnici teleso udrží len niečo, čo ho neustále ťahá do stredu.",
       "widget": "frames",
@@ -502,7 +483,6 @@
     {
       "id": "KR-LAB",
       "type": "handson",
-      "phase": "vyklad",
       "title": "Laboratórium: teleso na kružnici",
       "intro": "Meň polomer r a periódu T. Sleduj šípku rýchlosti (modrá) a zrýchlenia (červená) a hodnoty pod obrázkom. Nakoniec teleso pusti.",
       "widget": "circle-motion",
@@ -518,7 +498,6 @@
     {
       "id": "KR-ORDER-POSTUP",
       "type": "order",
-      "phase": "zhrnutie",
       "title": "Postup riešenia",
       "question": "Teleso obehne kružnicu s polomerom 3 m raz za 0,5 min. Hľadáme jeho rýchlosť. Zoraď kroky riešenia.",
       "items": [

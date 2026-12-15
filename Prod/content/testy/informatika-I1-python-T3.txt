@@ -19,12 +19,6 @@ POKYNY
 • Ak úlohe nerozumieš alebo ju nevieš, napíš „neviem“ alebo ju nechaj
   prázdnu a pokračuj ďalej.
 
-DOHODY PLATNÉ V CELOM TESTE
-• Programy sú v jazyku Python 3. Riadky sa vykonávajú zhora nadol.
-• Keď program čaká na vstup, používateľ napíše uvedený text a stlačí Enter.
-• Výstup programu píš presne tak, ako by sa objavil na obrazovke.
-
-
 ČASŤ C — Otvorené úlohy (každá úloha 3 body)
 --------------------------------------------------------------------------
 Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup

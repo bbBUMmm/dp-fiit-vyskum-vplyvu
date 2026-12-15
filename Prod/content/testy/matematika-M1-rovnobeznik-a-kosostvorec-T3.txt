@@ -19,14 +19,6 @@ POKYNY
 • Ak úlohe nerozumieš alebo ju nevieš, napíš „neviem“ alebo ju nechaj
   prázdnu a pokračuj ďalej.
 
-DOHODY PLATNÉ V CELOM TESTE
-• Dĺžky sú v centimetroch, ak nie je uvedené inak.
-• Výška rovnobežníka na stranu a (v_a) je vzdialenosť tejto strany od
-  strany s ňou rovnobežnej.
-• Ak treba hodnotu sínusu, je uvedená pri úlohe.
-• Výsledky zaokrúhľuj na jedno desatinné miesto.
-
-
 ČASŤ C — Otvorené úlohy (každá úloha 3 body)
 --------------------------------------------------------------------------
 Odpovedaj vlastnými slovami a zapíš aj postup. Hodnotí sa postup

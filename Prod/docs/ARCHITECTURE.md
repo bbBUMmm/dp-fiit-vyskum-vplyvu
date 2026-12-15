@@ -12,7 +12,7 @@ application. The design follows the answers in
 | who / what | uses the application to |
 |---|---|
 | **pupil** (no account; a code on a card) | join a class session, give or refuse consent, sit tests and questionnaires, work on the lesson's tasks once the teacher launches them, ask the assistant (G, A) about a task or a live activity, take part in live activities |
-| **teacher** (account: teacher code + password) | issue and print codes for own classes, create class sessions, run the parts, launch the mandatory tasks U1–U8 one by one, run live activities, see progress (and metrics if configured), run the data check |
+| **teacher** (account: teacher code + password) | issue and print codes for own classes, create class sessions, run the parts, launch the mandatory tasks U1–U8 one by one, run live activities, see progress, run the data check (the metrics are computed by the app into RUNS and the export, not shown in the portal) |
 | **supervisor** (role `viewer`) | see everything, change nothing |
 | **researcher** (role `admin`) | everything above for all schools, plus consent lists, deleting a pupil's data, export, audit, paper tests, the old instruments |
 | **language model provider** (external) | answers the assistant's requests (any OpenAI-compatible API; `stub` answers offline) |
@@ -178,6 +178,9 @@ the lesson log gets the consent record and the held-back login; every test the p
 has open gets its consent, start and the answers given so far — the runner's exact
 sequence. On withdrawal every record of the pupil in this session is deleted at once
 and only the markers stay. With a paper list, a code not on it is never recorded.
+The pages ask only the first question: there is no withdraw button during the lesson
+(it would invite clicking); a pupil who changes their mind tells the teacher after
+it, and the researcher deletes the code's records (`/api/a/withdraw`).
 
 **A test.** Started by the pupil's page when the teacher starts the part. One code,
 one sitting: a finished test cannot be sat again, also in a later session; a second
@@ -248,8 +251,8 @@ closed ones in the files; markers stay; the code is not written to the audit log
   schools; the data of one school always lives in one instance.
 - **Maintainability**: standard library plus one server package; the research core
   is pinned to the repository by the drift test.
-- **Testability**: 88 automated scenarios run in under 10 s, also inside the image;
-  27 browser steps (`tests/e2e/`), and a load test.
+- **Testability**: 305 automated scenarios run in about 30 s, also inside the image;
+  56 browser steps (`tests/e2e/`), and a load test.
 - **Caching**: static files carry an ETag; an unchanged file answers 304 without its
   body (thirty pupils loading the pages on a school line).
 - **Time**: the logs and the export are in UTC with an explicit zone; the container
@@ -260,21 +263,22 @@ closed ones in the files; markers stay; the code is not written to the audit log
 | use case | endpoint(s) | test |
 |---|---|---|
 | UC-P1 join a class session | `POST /api/p/login` | `TestPupilLogin` |
-| UC-P2 consent: agree, refuse, change, withdraw | `/api/p/consent` | `TestConsent` |
+| UC-P2 consent: agree, refuse (withdraw later through the teacher: UC-R4) | `/api/p/consent` | `TestConsent` |
 | UC-P3 sit a test or questionnaire, continue after a crash | `/api/p/test/*` | `TestTests`, `TestRecovery` |
-| UC-P4 work on tasks: attempt, confidence, skip; wait for the teacher's launch | `/api/p/lesson/next,attempt,skip` | `TestLesson`, `test_mandatory.TestWaiting` |
-| UC-P5 ask the assistant; see the solution the teacher shows | `/api/p/lesson/ask,solution` | `TestLesson` |
+| UC-P4 work on tasks: one final answer with the pupil's rating (three choices), skip; wait for the teacher's launch | `/api/p/lesson/next,attempt,skip` | `TestLesson`, `test_mandatory.TestWaiting`, `test_final_answer.TestFinalAnswer`, `TestAdaptiveAfterTheAnswer` |
+| UC-P5 ask the assistant (locked once the task or the activity is answered); see the solution the teacher shows | `/api/p/lesson/ask,solution` | `TestLesson`, `test_final_answer.TestAssistantLock` |
 | UC-P7 ask the assistant about a live activity (G, A) | `/api/p/lesson/ask` with `activityId` | `test_mandatory.TestActivityAssistant` |
 | UC-P6 live activities | `/api/p/lesson/pulse,activity,...` | `TestLesson.test_activities_live_and_school_library` |
 | UC-T1 log in, see my classes | `/api/t/login`, `/api/t/me`, `/api/t/classes` | `TestStaff` |
 | UC-T2 issue and print codes | `/api/t/classes/{cid}/codes` | `TestCodes`, e2e |
 | UC-T3 create a class session | `POST /api/t/sessions` | `TestSessions` |
 | UC-T4 run the parts; delayed-test warning | `/api/t/sessions/{sid}/part` | `TestSessions.test_t4_warning` |
-| UC-T5 phases, activities, quick activity, school library | `/api/t/sessions/{sid}/phase,activity/*,library` | `TestLesson` |
+| UC-T5 activities, quick activity, school library | `/api/t/sessions/{sid}/activity/*,library` | `TestLesson` |
 | UC-T9 launch the mandatory tasks (U1–U8) | `/api/t/sessions/{sid}/task/release` | `test_mandatory.TestLaunch`, `TestDashboard`, `TestDataCheck` |
-| UC-T6 progress and metrics | `/api/t/sessions/{sid}`, `/metrics` | `TestLesson.test_metrics_switch` |
+| UC-T6 progress (metrics: API only, not in the portal) | `/api/t/sessions/{sid}`, `/metrics` | `TestLesson.test_metrics_switch` |
 | UC-T7 lesson preview and lecture script | `/api/t/topics/{tid}/lesson,lecture` | e2e |
 | UC-T8 close, data check | `/api/t/sessions/{sid}/close,check` | `TestAdmin.test_close_runs_the_data_check` |
+| UC-T10 unlock a locked pupil (the reason in words; the unlock always holds) | `/api/p/guard`, `/api/t/sessions/{sid}/unlock` | `TestLockdown`, `test_lock_unlock`, e2e `lock.cjs` |
 | UC-S1 consent list | `/api/a/classes/{cid}/consent` | `TestConsent.test_paper_list_*` |
 | UC-R1 overview of the configuration | `/api/a/overview` | `TestAdmin` |
 | UC-R2 all sessions, audit | `/api/a/sessions`, `/api/a/audit` | `TestAdmin` |
@@ -300,7 +304,7 @@ closed ones in the files; markers stay; the code is not written to the audit log
 | P7 | the teacher picks the way of teaching (K, G, A) with a button when starting the lesson; no configuration | the author's decision (2026-12-04): the lesson is logged as what the teacher started |
 | P8 | the assistant answers only in the lesson part | answer 27: off for the whole session while a test runs |
 | P9 | one code, one sitting across sessions (database) | answer 29; recorded only for pupils who agreed |
-| P10 | metrics visible to teachers, switchable | answer 33 / the vision; the switch serves Appendix E during collection |
+| P10 | metrics visible to teachers, switchable (API only: the portal shows none) | answer 33 / the vision; the switch serves Appendix E during collection; the author's decision (2026-12-15): the app computes every metric itself (RUNS, export), the teacher's view does not need them |
 | P11 | one kind of school; a trial is a test run switched on in the application, its data in `RUNS/test_run_…` | the author's decision (2026-12-04): production is production; a trial is separated by where its data go, not by configuration |
 | P12 | the salt guard | the kit's fingerprint check (D42) in central form |
 | P13 | polling, not WebSockets | the kit's design (3 s pulse); works through any school proxy; measured cheap |
@@ -309,7 +313,7 @@ closed ones in the files; markers stay; the code is not written to the audit log
 | P16 | forgotten sessions are closed by the janitor | one open session per class is enforced; a forgotten one must not block the class |
 | P17 | RUNS is a view written from the journal, not the record | the journal's guarantees (group commit, replay, purge) stay; RUNS can be rebuilt at any time; a lesson keeps the run it started in, so its data are never split |
 | P18 | a school's salt is always `SALT_<id>` | one way, no salt in the configuration file |
-| P19 | the screen lock is decided on the server (423), its state in memory; two levels chosen by the teacher per session: the browser lock or Safe Exam Browser | a page can be manipulated, a refusal on the server cannot; memory like the tokens (P5); SEB is the only way to block other applications, the browser lock works on any device |
+| P19 | the screen lock is decided on the server (423), its state in memory; the teacher chooses per session: the browser lock or none (Safe Exam Browser stays in the server, the form does not offer it: not used at the school) | a page can be manipulated, a refusal on the server cannot; memory like the tokens (P5); SEB is the only way to block other applications, the browser lock works on any device |
 | P20 | G and A get the same safety layer; A adds the adaptive layer, skills, the subject guide and the per-turn state; local input/output filters around every provider; prompts are content | the conditions still differ only in pedagogy; minors need child-safety instructions in both; filters catch the explicit cases without a model call; content = versioned in every record (D57) |
 
 ## 10. Not in this application

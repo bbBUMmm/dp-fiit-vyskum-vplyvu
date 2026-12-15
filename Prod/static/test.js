@@ -119,7 +119,6 @@ async function boot() {
   }
   total = info.items;
   setProgress(0);
-  el("consent-btn").hidden = false;
   if (formInfo && formInfo.instructions) {
     el("card").replaceChildren(h("div", { class: "pokyny" }, h("span", { class: "eyebrow", text: "Pokyny" }), multiline(formInfo.instructions)));
   }
@@ -150,7 +149,6 @@ function switchPart() {
 }
 P.switchTo = switchPart;
 
-el("consent-btn").addEventListener("click", () => P.manageConsent());
 let logoutArmed = false;
 el("logout").addEventListener("click", () => {
   if (!logoutArmed) {
@@ -242,9 +240,6 @@ function partIntro(p, data) {
     h("span", { class: "eyebrow", text: knowledge ? "Časť testu" : "Dotazník" }),
     h("h2", { class: "part-title", text: p.title }),
     multiline(p.instructions),
-    knowledge && formInfo && formInfo.conventions
-      ? h("details", { class: "dohody", open: true }, h("summary", { text: "Dohody platné v celom teste" }), h("div", { class: "conv" }, reflow(formInfo.conventions)))
-      : null,
     go].filter(Boolean));
   go.focus();
 }
@@ -341,9 +336,6 @@ function render(d) {
       h("label", { for: "jolr" }, "Nakoľko si si istý/á, že tvoja odpoveď je správna? ", out),
       range, h("div", { class: "scale-ends" }, h("span", { text: "0 % určite nie" }), h("span", { text: "100 % určite áno" }))));
   }
-  if (knowledge && formInfo && formInfo.conventions) {
-    parts.push(h("details", { class: "dohody" }, h("summary", { text: "Dohody platné v celom teste" }), h("div", { class: "conv" }, reflow(formInfo.conventions))));
-  }
   parts.push(h("div", { class: "err", id: "aerr", role: "alert" }));
   const next = h("button", { class: "btn btn-primary", id: "next", type: "button" }, d.index === d.total ? "Dokončiť" : "Ďalej");
   const row = [next];
@@ -427,7 +419,7 @@ async function submit(skip) {
 
 function finish(d) {
   setProgress(total);
-  finished = true;          // the login stays: consent can still be withdrawn here
+  finished = true;          // the login stays: the page follows the teacher from here
   el("card").replaceChildren(
     h("div", { class: "done" },
       h("div", { class: "big", "aria-hidden": "true", text: "✓" }),

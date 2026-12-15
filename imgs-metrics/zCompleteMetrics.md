@@ -30,15 +30,15 @@ One row per pupil. Lesson metrics come from `metrics.py` → `metrics.csv`; test
 |---|---|
 | `n_tasks_seen` | Different tasks the pupil was shown |
 | `n_episodes` | Task showings (a task shown again counts again) |
-| `n_completed` | Tasks finished: the pupil marked their own answer as correct (the lesson app does not grade) |
+| `n_completed` | Tasks answered: every task gets one final answer, whatever the pupil's rating (the lesson app does not grade) |
 | `n_skipped` | Tasks skipped with "Preskočiť úlohu" |
-| `n_attempts` | Answers submitted, each with a self-check and a confidence |
+| `n_attempts` | Answers submitted: one final answer per task, each with the pupil's rating (sure it is right · unsure · sure it is wrong) |
 
 ### 1.3 Trying first vs asking the AI
 
 | Metric | What it means |
 |---|---|
-| `abhr` | Attempt before help: share of tasks with a question to the AI where the pupil submitted their own answer first |
+| `abhr` | Attempt before help: share of tasks with a question to the AI where the pupil submitted their own answer first. The answer is final and locks the AI for that task, so a question can no longer follow it: this is 0 (or empty with no question) |
 | `n_episodes_with_prompt` | Task showings in which the AI was asked at least once |
 | `attempt_first_rate` | Share of tasks where the pupil's first move was their own answer, not a question to the AI |
 | `help_with_own_draft_rate` | Share of first AI questions asked when the pupil already had a draft of 15+ characters |
@@ -85,13 +85,13 @@ One row per pupil. Lesson metrics come from `metrics.py` → `metrics.csv`; test
 
 | Metric | What it means |
 |---|---|
-| `self_correct_rate` | Share of answers the pupil marked as correct |
-| `confidence_mean` | Average confidence per answer (0–100) |
+| `self_correct_rate` | Share of answers the pupil rated "sure it is right" ("unsure" counts as not correct) |
+| `confidence_mean` | Average confidence per answer, from the rating: sure right 100, unsure 50, sure wrong 0 |
 | `n_auto_checked` | Answers the app could check automatically (tasks with a number or fixed answer) |
 | `auto_correct_rate` | Share of those that were actually correct |
 | `lesson_calibration_bias` | On auto-checked answers: confidence minus actual correctness (+ overconfident, − underconfident) |
 | `lesson_brier` | Calibration error (0 = perfect) |
-| `self_auto_agreement` | How often the pupil's own "correct / not correct" matched the automatic check |
+| `self_auto_agreement` | How often the pupil's own rating ("sure it is right" against the other two) matched the automatic check |
 
 ### 1.8 Clicks and engagement
 
@@ -126,8 +126,7 @@ These signals are recorded in `events_<lesson>.jsonl` but `metrics.py` does not 
 |---|---|
 | Idle time ⏱ | Time the page was visible but untouched for 30 s or more (`present_s` − `active_s` − `hidden_s`) |
 | Time per screen ⏱ | How the time splits between the task, the AI chat and the activity sheet |
-| Time per lesson phase ⏱ | How the time splits between úvod, výklad, samostatná práca, zhrnutie, test and dotazník |
-| Time on task ⏱ | Time from a task appearing to the pupil marking it solved |
+| Time on task ⏱ | Time from a task appearing to the pupil's final answer |
 | Time before skipping ⏱ | Time from a task appearing to the pupil skipping it |
 | Time between prompts ⏱ | Gap between two consecutive questions to the AI |
 | AI reply time ⏱ | How long each AI reply took to arrive |
@@ -137,7 +136,6 @@ These signals are recorded in `events_<lesson>.jsonl` but `metrics.py` does not 
 | Reply length and features | Characters of each AI reply; whether it asked a question, showed code, gave a final answer or the reference answer |
 | Guard violation type | Why a reply was blocked: code block, full function, final-answer phrase, reference answer |
 | Hint level and mastery (A) | Hint level 1–4 the AI started from, estimated mastery of each skill, adaptive decisions (scaffold step, skip, harder variant) |
-| Self-explanation checks | Length of each explanation and which checks it passed (not empty, not "neviem", long enough, has content) |
 | Copy source and paste target | Where text was copied from (task, answer, AI, activity) and pasted to (answer, question, explanation, activity) |
 | Activity details | Option picked, number predicted, share of items in the right order, answer changes, replays, predictions made and correct inside animations |
 | Login details | Phone or computer, resumed after a restart, logouts |

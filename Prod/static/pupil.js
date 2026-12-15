@@ -108,11 +108,18 @@
     const headers = Object.assign({ "Content-Type": "application/json" }, P.sebHeaders());
     if (P.token) headers["X-Token"] = P.token;
     let r;
+    // opts.timeout: a request the network holds longer counts as offline (the
+    // screen lock's heartbeat must not hang on a stalled connection)
+    const ctl = opts.timeout && window.AbortController ? new AbortController() : null;
+    const stop = ctl ? setTimeout(() => ctl.abort(), opts.timeout) : null;
     try {
-      r = await fetch(path, { method, headers, body: method === "POST" ? JSON.stringify(body || {}) : undefined, keepalive: !!opts.keepalive });
+      r = await fetch(path, { method, headers, body: method === "POST" ? JSON.stringify(body || {}) : undefined,
+        keepalive: !!opts.keepalive, signal: ctl ? ctl.signal : undefined });
     } catch (e) {
       if (opts.onOffline) opts.onOffline();
       throw new ApiError("Spojenie so serverom sa prerušilo. Skús to o chvíľu znova.", 0);
+    } finally {
+      if (stop) clearTimeout(stop);
     }
     if (opts.onOnline) opts.onOnline();
     let data = {};
@@ -127,7 +134,16 @@
     }
     if (r.status === 401) { P.forget(); P.navigate("/"); throw new ApiError(data.error || "Prihlásenie vypršalo.", 401, data); }
     if (r.status === 409 && data.closed) { P.end(); throw new ApiError(data.error, 409, data); }
-    if (r.status === 423 && window.Lockdown) window.Lockdown.locked(data);
+    if (r.status === 423 && window.Lockdown) {
+      // locked: the screen shows it; the request waits for the teacher's unlock
+      // and goes again, so the pupil's work is not lost and the page needs no
+      // reload (a request with noWait fails with the 423 instead)
+      window.Lockdown.locked(data);
+      if (!opts.noWait && window.Lockdown.waitUnlocked) {
+        await window.Lockdown.waitUnlocked();
+        return P.request(path, body, opts);
+      }
+    }
     if (r.status === 403 && data.seb && window.Lockdown) window.Lockdown.seb(data);
     if (r.status === 409 && "part" in data && !opts.noFollow) { await P.follow(); throw new ApiError(data.error || "Učiteľ spustil inú časť.", 409, data); }
     if (!r.ok) throw new ApiError(data.error || `Chyba servera (${r.status})`, r.status, data);
@@ -225,11 +241,6 @@
       ss.set("p.consentSeen", "1");
     })().finally(() => { asking = null; });
     return asking;
-  };
-
-  P.manageConsent = async function () {
-    try { await P.consentState(); } catch (_) { /* show what we have */ }
-    if (P.consent) window.Consent.manage({ view: P.consent, send: P.consentState });
   };
 
   P.logout = async function () {

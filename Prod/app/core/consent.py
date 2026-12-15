@@ -5,10 +5,12 @@ the pupil) is the legal basis. The screen adds three things paper cannot do:
 
   * it says, at the start of every lesson and test, what is recorded right now
     -- Appendix E promises pupils "viditeľné upozornenie" at every lesson;
-  * the pupil can say no for this sitting, or withdraw during it, without
-    asking the teacher -- the power imbalance Appendix E names as a risk;
-  * nothing about a pupil is written until they say yes, and a withdrawal
-    deletes what this sitting recorded.
+  * the pupil can say no for this sitting without asking the teacher -- the
+    power imbalance Appendix E names as a risk. There is no withdraw button
+    during the lesson (it would invite clicking): a pupil who changes their
+    mind tells the teacher after the lesson, and the researcher deletes the
+    pupil's records by the code (ucitel.js, Výskum: Vymazanie údajov);
+  * nothing about a pupil is written until they say yes.
 
 With the school's list of codes that have a signed consent (--consent-list), a
 code that is not on the list is never recorded, and its pupil is told so: the
@@ -67,8 +69,8 @@ _LESSON = {
     "rights": [
         "Ak nesúhlasíš, pracuješ úplne rovnako ako ostatní — len sa o tebe nič "
         "nezaznamená.",
-        "Rozhodnutie môžeš kedykoľvek zmeniť tlačidlom Súhlas hore. Ak súhlas "
-        "odvoláš, všetko, čo sa o tebe na tejto hodine zaznamenalo, sa hneď vymaže.",
+        "Ak si to rozmyslíš, po hodine to povedz učiteľovi. Všetko, čo sa o tebe "
+        "na tejto hodine zaznamenalo, sa potom vymaže.",
         _OTHER,
     ],
     "rightsNote": _GDPR,
@@ -93,8 +95,8 @@ _TEST = {
     "rights": [
         "Ak nesúhlasíš, píšeš test rovnako ako ostatní — len sa tvoje odpovede "
         "neuložia.",
-        "Rozhodnutie môžeš kedykoľvek zmeniť tlačidlom Súhlas hore. Ak súhlas "
-        "odvoláš, odpovede z tohto testu sa hneď vymažú.",
+        "Ak si to rozmyslíš, po teste to povedz učiteľovi. Odpovede z tohto "
+        "testu sa potom vymažú.",
         _OTHER,
     ],
     "rightsNote": _GDPR,
@@ -130,9 +132,8 @@ _SESSION = {
     "rights": [
         "Ak nesúhlasíš, pracuješ úplne rovnako ako ostatní — len sa o tebe nič "
         "nezaznamená.",
-        "Rozhodnutie môžeš kedykoľvek zmeniť tlačidlom Súhlas hore. Ak súhlas "
-        "odvoláš, všetko, čo sa o tebe na tejto hodine a v jej testoch "
-        "zaznamenalo, sa hneď vymaže.",
+        "Ak si to rozmyslíš, po hodine to povedz učiteľovi. Všetko, čo sa o tebe "
+        "na tejto hodine a v jej testoch zaznamenalo, sa potom vymaže.",
         _OTHER,
     ],
     "rightsNote": _GDPR,

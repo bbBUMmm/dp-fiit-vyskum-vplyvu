@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>Panel učiteľa · Class Lab</title>
+<title>Učiteľské zobrazenie · Class Lab</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="portal.css">
 </head>
@@ -16,7 +16,7 @@
 <section id="login" class="login" hidden>
   <div class="card login-card">
     <div class="brand"><span class="logo" aria-hidden="true">CL</span>
-      <div><div class="brand-name">Class Lab</div><div class="brand-sub">Panel učiteľa</div></div></div>
+      <div><div class="brand-name">Class Lab</div><div class="brand-sub">Učiteľské zobrazenie</div></div></div>
     <h1>Prihlásenie</h1>
     <form id="login-form" class="stack" novalidate>
       <div><label for="l-code">Kód učiteľa</label>
@@ -37,13 +37,12 @@
       <div class="dash-title">
         <span class="logo" aria-hidden="true">CL</span>
         <div style="min-width:0">
-          <div class="t">Class Lab</div>
+          <h1 class="t" id="u-view">Učiteľské zobrazenie</h1>
           <div class="s" id="u-name"></div>
         </div>
       </div>
       <nav class="tabs-row" id="nav" aria-label="Sekcie"></nav>
       <span class="spacer"></span>
-      <span class="chip chip-soft" id="u-role"></span>
       <button id="logout" class="btn btn-ghost btn-sm" type="button">Odhlásiť</button>
     </div>
   </header>

@@ -284,7 +284,7 @@ COPY = "copy"                    # text copied (e.g. out of the assistant panel)
 PASTE = "paste"                  # text pasted (e.g. into the answer box)
 INTERACTION = "interaction"      # periodic counters: clicks, keys, focus, activity
 SOLUTION_REQUESTED = "solution_requested"
-PHASE = "phase"                  # the teacher moved the lesson to another phase
+PHASE = "phase"                  # old logs only: the teacher's lesson phase, gone
 # the teacher launched one of the lesson's mandatory tasks (U1-U8) from the
 # dashboard: before it, no pupil is handed that task (class-level, `taskId`)
 TASK_RELEASED = "task_released"

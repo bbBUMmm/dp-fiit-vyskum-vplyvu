@@ -4,10 +4,12 @@
 // issues codes, opens a class session; the pupils log in with the session code
 // and their codes, agree (one) and refuse (the other), sit the entry test;
 // the teacher starts the lesson, the pupils' pages follow by themselves and wait
-// until the teacher launches a task in "Mandatory úlohy"; a pupil works on it and
-// asks the assistant; the teacher runs a live activity, the pupil asks the
-// assistant about it; the teacher closes the lesson; the pupils' pages say the lesson ended. Then the admin's
-// and the supervisor's views. Any console error or uncaught exception fails it.
+// until the teacher launches a task in "Mandatory úlohy"; a pupil answers it with
+// one click on a rating (final) and asks the assistant about the next one; the
+// teacher runs a live activity, the pupil asks the assistant about it, answers it,
+// and the assistant locks until the activity ends; the teacher closes the lesson;
+// the pupils' pages say the lesson ended. Then the admin's and the supervisor's
+// views. Any console error or uncaught exception fails it.
 //
 //   tests/stack.sh up      (or all of it: tests/e2e/run.sh)
 //   PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node tests/e2e/ui.cjs
@@ -117,7 +119,7 @@ async function sitTest(p, name) {
     step(`teacher issues codes (${codes.join(", ")})`);
 
     await t.selectOption(".class-card select", "I1");
-    await t.click(".class-card button:has-text('S asistentom')");
+    await t.click(".class-card button:has-text('Adaptívny asistent AI')");
     await t.waitForSelector(".join-code");
     const join = (await t.textContent(".join-code")).replace(/\s/g, "");
     await t.screenshot({ path: `${OUT}/02-hodina.png` });
@@ -135,6 +137,7 @@ async function sitTest(p, name) {
     const cs = (await p.textContent(".cs-card")).replace(/\s+/g, " ");
     if (!cs.includes("Tieto tvoje práva vyplývajú zo základných GDPR pravidiel narábania s údajmi v EÚ.")) throw new Error("the consent does not say where the rights come from");
     if (/vplyv na známku|rozhodnutie nezobrazuje/.test(cs)) throw new Error("the consent still has the removed sentence");
+    if (!cs.includes("Ak si to rozmyslíš, po hodine to povedz učiteľovi.") || /tlačidlom Súhlas/.test(cs)) throw new Error("the consent still points to a withdraw button");
     await p.click(".cs-card >> text=Súhlasím");
     step("pupil 1 logs in with the session code and lands in the test; agrees");
 
@@ -176,13 +179,18 @@ async function sitTest(p, name) {
     if (await p.isVisible("#waiting")) throw new Error("the waiting text stays with a task");
     await t.waitForSelector("#mt-count:has-text('spustené 2 z 8')");
     step("the teacher launches U1 and U2; the task appears on the pupil's page by itself");
+    if (await p.$("#consent-btn")) throw new Error("the lesson's top bar still has the consent button");
     await p.fill("#answer", "8 5");
     await p.click("#submit");
-    await p.click("#self-choice button[data-v='1']");
-    await p.$eval("#conf", (el) => { el.value = "80"; el.dispatchEvent(new Event("input", { bubbles: true })); });
-    await p.click("#selfcheck-ok");
+    await p.waitForSelector("#rate:not([hidden])");
+    const choices = await p.$$eval("#rate .rate-btn", (els) => els.map((e) => e.textContent.trim()));
+    if ((await p.textContent("#rate-q")).trim() !== "Som si istý/á, že moja odpoveď je…"
+        || choices.join("|") !== "správna|váham sa odpovedať|nesprávna") throw new Error("the rating choices: " + choices);
+    await p.screenshot({ path: `${OUT}/05d-hodnotenie.png` });
+    await p.click("#rate .rate-btn[data-r='sure_correct']");              // one click sends: no confirm button
     await p.waitForSelector("#feedback.good");
-    step("pupil 1 answers a task with a self-assessment");
+    if (!(await p.$eval("#send", (b) => b.disabled))) throw new Error("the assistant is open after the answer");
+    step("pupil 1 answers a task: three choices, one click sends the final answer; the assistant locks until the next task");
 
     await p.waitForSelector("#task-prompt:not(:empty)");
     await p.fill("#prompt", "Prečo b zostane 5, keď sa a potom zmení na 8?");
@@ -243,6 +251,18 @@ async function sitTest(p, name) {
     await p.screenshot({ path: `${OUT}/07b-aktivita-asistent.png` });
     step("teacher starts a short task: same panel, the pupil asks the assistant about it and gets a reply");
 
+    await p.click("#activity-body .option:has-text('str')");
+    const range = await p.$("#activity-body input[type=range]");
+    if (range) await range.evaluate((el) => { el.value = "70"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+    await p.click("#activity-body button:has-text('Odoslať odpoveď')");
+    await p.waitForSelector("#activity-body .act-status.good");
+    await p.waitForSelector("#assistant-off:not([hidden])");
+    const locked = (await p.textContent("#assistant-off")).trim();
+    if (locked !== "Odpoveď je odoslaná. Asistent je zamknutý do konca aktivity.") throw new Error("activity lock notice: " + locked);
+    if (!(await p.$eval("#send", (b) => b.disabled))) throw new Error("the assistant is open after the activity's answer");
+    await p.screenshot({ path: `${OUT}/07c-aktivita-zamknuty.png` });
+    step("the pupil answers the short task: the assistant locks until the activity ends");
+
     await t.click("text=Ukončiť aktivitu");
     await p.waitForSelector("#task-area:not([hidden])", { timeout: 10000 });
     if ((await p.textContent("#task-prompt")) !== taskText) throw new Error("the task changed under the activity");
@@ -251,6 +271,38 @@ async function sitTest(p, name) {
     if ((await p.inputValue("#answer")) !== "môj rozpracovaný postup") throw new Error("the draft answer was lost");
     if (await p.$eval("#send", (b) => b.disabled)) throw new Error("the assistant stays off after the activity");
     step("the activity ends: the pupil is back at the task, with its draft and its conversation");
+
+    // the teacher's live card: what the teacher opens stays open while the panel
+    // refreshes (every 2 s) and while new answers come in
+    await t.click("#d-lib .lib-card:has-text('Čo je algoritmus?') button.btn-primary");
+    await p.waitForSelector("#activity-type:has-text('Reflexia')", { timeout: 10000 });
+    await p.fill("#activity-body textarea", "Postup krokov, ktorý vedie k výsledku, napríklad recept.");
+    await p.click("#activity-body button:has-text('Odoslať')");
+    await p.waitForSelector("#activity-body .act-status.good");
+    await t.waitForSelector("#l-texts", { timeout: 10000 });
+    await t.click("#l-texts");
+    await t.click("#l-explain summary");
+    await q.waitForSelector("#activity-type:has-text('Reflexia')", { timeout: 10000 });
+    await q.fill("#activity-body textarea", "Návod, ako niečo urobiť.");
+    await q.click("#activity-body button:has-text('Odoslať')");
+    await q.waitForSelector("#activity-body .act-status.good");
+    await t.waitForTimeout(5000);
+    const open = await t.evaluate(() => ({
+      texts: document.getElementById("l-texts").getAttribute("aria-expanded"),
+      label: document.getElementById("l-texts").textContent,
+      shown: !document.querySelector("#l-body .texts").hidden,
+      answers: document.querySelectorAll("#l-body .texts p").length,
+      explain: document.getElementById("l-explain").open,
+    }));
+    if (open.texts !== "true" || open.label !== "Skryť odpovede" || !open.shown || !open.explain) throw new Error("the live card closed: " + JSON.stringify(open));
+    if (open.answers < 1) throw new Error("the answers are not listed");
+    await t.locator("#d-live").screenshot({ path: `${OUT}/08b-ucitel-odpovede-otvorene.png` });
+    await t.click("#l-texts");
+    await t.waitForTimeout(2500);
+    if ((await t.getAttribute("#l-texts", "aria-expanded")) !== "false" || !(await t.$eval("#l-explain", (d) => d.open))) throw new Error("closing the answers did not stay closed, or closed the explanation");
+    await t.click("text=Ukončiť aktivitu");
+    await p.waitForSelector("#task-area:not([hidden])", { timeout: 10000 });
+    step(`the teacher's live card: "Zobraziť odpovede" and the explanation stay open over refreshes and new answers (${open.answers} answers)`);
 
     await t.click("#s-close");
     await t.waitForSelector("text=Hodina je ukončená");

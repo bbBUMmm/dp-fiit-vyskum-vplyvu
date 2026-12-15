@@ -164,7 +164,6 @@ class Form:
     topic: str
     test: str                       # T1 | T3 | T4 | D0 | D1 | D3 | D4
     instructions: str
-    conventions: str
     parts: list
     items: list
     skills: dict
@@ -338,7 +337,8 @@ def parse(path: str | Path) -> Form:
     subject = head.get("Predmet", "").split()[0].lower() if head.get("Predmet") else ""
     topic = head.get("Téma", "").split()[0] if head.get("Téma") else ""
 
-    # --- free blocks: POKYNY, DOHODY
+    # --- the free block POKYNY (a test's DOHODY block is gone: the app does
+    # not show it, and one left in a file is not read)
     def block(name: str) -> str:
         for i, ln in enumerate(pupil):
             if ln.strip().startswith(name):
@@ -351,7 +351,6 @@ def parse(path: str | Path) -> Form:
                 return "\n".join(out).strip("\n")
         return ""
     instructions = block("POKYNY")
-    conventions = block("DOHODY")
 
     # --- parts and items
     parts: list[Part] = []
@@ -471,7 +470,7 @@ def parse(path: str | Path) -> Form:
 
     form = Form(id=form_id, path=path, head=head, title_lines=title_lines,
                 subject=subject, topic=topic, test=test, instructions=instructions,
-                conventions=conventions, parts=parts, items=items, skills={},
+                parts=parts, items=items, skills={},
                 pupil_text="\n".join(pupil).rstrip() + "\n")
     _parse_evaluator(form, evaluator, cut + 2)
     _finish(form)

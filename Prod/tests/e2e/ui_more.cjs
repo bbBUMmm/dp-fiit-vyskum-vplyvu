@@ -5,17 +5,19 @@
 //   * the teacher switches the questionnaire to the entry test: the pupil's page
 //     follows in place, without a reload
 //   * the teacher pauses: pupils' pages go to the waiting page and come back
-//   * a pupil withdraws consent in the dialog
+//   * no consent button on the pupil's pages (a pupil who changes their mind
+//     tells the teacher after the lesson)
 //   * a pupil reloads in the middle of a test and continues where they were
 //   * printing the code cards (print media)
-//   * an early delayed test asks the teacher to confirm
+//   * the delayed test's button is there but switched off
 //   * condition K: no assistant on the pupil's page
 //   * the supervisor's session view is read-only
 //   * the researcher sets a consent list and deletes a pupil's data
 //   * the researcher switches on a test run: the next lesson's data go to
 //     RUNS/test_run_..., the pupil's JSON file appears there; switched off again
-//   * a lesson in Safe Exam Browser: an ordinary browser is sent to SEB; "SEB"
-//     (its JavaScript API emulated with the key of the session's real .seb file)
+//   * a lesson in Safe Exam Browser (made through the API: the teacher's form shows
+//     the choice switched off): an ordinary browser is sent to SEB; "SEB" (its
+//     JavaScript API emulated with the key of the session's real .seb file)
 //     gets in without the full-screen gate; the end of the lesson quits SEB
 //   * without protection ("Bez ochrany"): no gate, nothing the pupil does locks
 //
@@ -94,13 +96,34 @@ async function agree(p) {
   await p.click(".cs-card >> text=Súhlasím");
   await p.waitForSelector(".cs-card", { state: "detached" });
 }
-const WAY = { K: "Bez AI", G: "S chatbotom", A: "S asistentom" };
+const WAY = { K: "Bez asistenta AI", G: "Generický asistent AI", A: "Adaptívny asistent AI" };
 async function newLesson(t, topic, way, lock) {
   await t.goto(BASE + "/ucitel#triedy");
   await t.waitForSelector(".class-card select");
   await t.selectOption(".class-card select", topic);
   if (lock) await t.check(`.class-card input[value=${lock}]`);
   await t.click(`.class-card button:has-text('${WAY[way]}')`);
+  await t.waitForSelector(".join-code");
+  return (await t.textContent(".join-code")).replace(/\s/g, "");
+}
+// Safe Exam Browser stays in the server; the form shows it switched off: the
+// lesson is made through the API, then opened in the portal
+async function newLessonApi(t, topic, way, lock) {
+  await t.goto(BASE + "/ucitel#triedy");
+  await t.waitForSelector(".class-card select");
+  const choice = await t.$(`.class-card input[value=${lock}]`);
+  if (!choice || !(await choice.isDisabled())) throw new Error(`the form's choice "${lock}" must be there, switched off`);
+  await t.locator(".class-card").first().screenshot({ path: `${OUT}/m08a-seb-vypnute.png` });
+  const id = await t.evaluate(async ({ topic, way, lock }) => {
+    const headers = { "Content-Type": "application/json", "X-Auth": sessionStorage.getItem("t.token") };
+    const classes = (await (await fetch("/api/t/classes", { headers })).json()).classes;
+    const r = await fetch("/api/t/sessions", { method: "POST", headers,
+      body: JSON.stringify({ classId: classes[0].id, topic, condition: way, lockdown: lock }) });
+    const st = await r.json();
+    if (!r.ok) throw new Error(st.error || String(r.status));
+    return st.session.id;
+  }, { topic, way, lock });
+  await t.evaluate((id) => { location.hash = `hodina/${id}`; }, id);
   await t.waitForSelector(".join-code");
   return (await t.textContent(".join-code")).replace(/\s/g, "");
 }
@@ -158,15 +181,9 @@ async function closeLesson(t) {
     await p.waitForURL("**/hodina", { timeout: 15000 });
     step("pause: the pupil's page goes to the waiting page and comes back to the lesson");
 
-    // -------------------------------------------------- withdraw consent
-    await p.click("#consent-btn");
-    await p.waitForSelector(".cs-card");
-    await p.click(".cs-card >> text=Odvolať súhlas");
-    await p.click(".cs-card >> text=Áno, odvolať a vymazať");
-    await p.waitForSelector(".cs-card >> text=Súhlas je odvolaný");
-    await p.screenshot({ path: `${OUT}/m04-odvolanie.png` });
-    await p.click(".cs-card >> text=Zavrieť");
-    step("the pupil withdraws consent in the dialog; the app confirms the deletion");
+    // -------------------------------------------------- no consent button
+    if (await p.$("#consent-btn, button:has-text('Súhlas')")) throw new Error("the lesson's page offers a consent button");
+    step("the pupil's page has no consent button (withdrawal goes through the teacher after the lesson)");
 
     // -------------------------------------------------- questionnaire -> entry test, in place
     await t.click(".part-btn:has-text('Dotazník D0')");
@@ -205,10 +222,15 @@ async function closeLesson(t) {
     if (await q.$(".lock-locked:not([hidden])")) throw new Error("a reload locked the pupil");
     step(`a reload in the middle of the test continues where the pupil was (${banner.trim()})`);
 
-    // -------------------------------------------------- an early delayed test
-    await t.click(".part-btn:has-text('Záverečný test')");                  // the dialog is accepted
-    await t.waitForSelector(".part-btn.running:has-text('Záverečný test')");
-    step("an early delayed test asks for confirmation, then runs");
+    // -------------------------------------------------- the delayed test: switched off for now
+    if (await q.$("#consent-btn, button:has-text('Súhlas')")) throw new Error("the test page offers a consent button");
+    const t4 = t.locator(".part-btn:has-text('Záverečný test')");
+    if (!(await t4.isDisabled())) throw new Error("the delayed test can be started");
+    if (!/teraz sa nespúšťa/.test(await t4.textContent())) throw new Error("the delayed test does not say it is off");
+    const order = await t.$$eval("#s-parts .part-btn b", (els) => els.map((e) => e.textContent));
+    if (!/^Dotazník D0/.test(order[0]) || !/^Vstupný test/.test(order[1])) throw new Error("the parts' order: " + order);
+    await t.screenshot({ path: `${OUT}/m06b-casti.png` });
+    step("the parts run left to right from the questionnaire D0; the delayed test is there but switched off");
     await closeLesson(t);
 
     // -------------------------------------------------- condition K
@@ -287,7 +309,7 @@ async function closeLesson(t) {
     step(`a test run: switched on, the next lesson went to RUNS/${folder} with the pupil's file, switched off`);
 
     // -------------------------------------------------- Safe Exam Browser
-    const joinS = await newLesson(t, "I1", "A", "seb");
+    const joinS = await newLessonApi(t, "I1", "A", "seb");
     await t.waitForSelector("#g-mode b.mono");                        // the quit password
     await t.click(".part-btn:has-text('Hodina')");
     await launch(t, "U1");

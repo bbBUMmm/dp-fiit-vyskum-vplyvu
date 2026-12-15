@@ -1,14 +1,18 @@
 /* ucitel.js -- the staff portal: teachers, the supervisor (read-only) and the
- * researcher (admin).
+ * researcher (admin). The header names the view: "Učiteľské zobrazenie" for a
+ * teacher.
  *
  *   #triedy            my classes: codes, a new class session, delayed tests due
- *   #hodina/<id>       one class session: the code for the board, the parts
- *                      (entry test, lesson, end test, delayed test,
- *                      questionnaire), the pupils, the kit's lesson dashboard
- *                      (the mandatory tasks U1-U8 the teacher launches one by
- *                      one and whose worked solution the teacher shows the
- *                      class, phases, live activities, library, a quick
- *                      activity), metrics where allowed, the data check
+ *   #hodina/<id>       one class session: the code of the lesson, what kind of
+ *                      lesson it is (without, with the generic, with the
+ *                      adaptive assistant), the parts in the order they run
+ *                      (entry questionnaire, entry test, lesson, end test; the
+ *                      delayed test shown but switched off for now), the pupils,
+ *                      the kit's lesson dashboard (the mandatory tasks U1-U8 the
+ *                      teacher launches one by one and whose worked solution the
+ *                      teacher shows the class, live activities, library, a
+ *                      quick activity), the data check. No metrics: the app
+ *                      computes them itself (RUNS, the researcher's export)
  *   #vyskum/<tab>      the researcher: the test-run switch and an overview, all
  *                      sessions, consent lists, the runs with export and data
  *                      check, deleting a pupil's data, audit, paper tests
@@ -22,10 +26,17 @@ const $ = (id) => document.getElementById(id);
 const { h } = window.Activity;
 const TYPE_LABELS = window.Activity.TYPE_LABELS;
 const SUBJECT = { informatika: "Informatika", matematika: "Matematika", fyzika: "Fyzika" };
-const COND = { K: "bez AI", G: "chatbot", A: "asistent" };
+const COND = { K: "bez asistenta AI", G: "generický asistent AI", A: "adaptívny asistent AI" };
+// the kind of the lesson under its title, the word that tells the three apart highlighted
+const KIND = {
+  K: ["Hodina ", "bez asistenta", " umelej inteligencie"],
+  G: ["Hodina s ", "generickým", " asistentom umelej inteligencie"],
+  A: ["Hodina s ", "adaptívnym", " asistentom umelej inteligencie"],
+};
 const PACK_LABELS = { informatika: "Informatika", matematika: "Matematika", fyzika: "Fyzika", vseobecne: "Všeobecné",
                       vlastne: "Vytvorené počas hodiny", skola: "Aktivity školy" };
-const ROLE = { admin: "výskumník", viewer: "len prezerá", teacher: "učiteľ" };
+// the header's title: which view this is
+const VIEW_TITLE = { teacher: "Učiteľské zobrazenie", admin: "Zobrazenie výskumníka", viewer: "Zobrazenie len na čítanie" };
 
 const U = { token: null, me: null, timer: null, sid: null, st: null, library: null, tab: null, kind: "poll", built: false, seq: 0 };
 // every navigation gets a number; a view whose data arrive after a newer
@@ -153,8 +164,8 @@ window.addEventListener("hashchange", route);
 async function boot() {
   U.me = await api("/api/t/me");
   $("login").hidden = true; $("app").hidden = false;
-  $("u-name").textContent = `${U.me.user.name} (${U.me.user.code})`;
-  $("u-role").textContent = ROLE[U.me.user.role] || U.me.user.role;
+  $("u-name").textContent = `Class Lab · ${U.me.user.name} (${U.me.user.code})`;
+  $("u-view").textContent = VIEW_TITLE[U.me.user.role] || "Učiteľské zobrazenie";
   await route();
 }
 
@@ -236,15 +247,16 @@ function newSessionForm(c) {
     ...topics.map((t) => h("option", { value: t.id, text: `${SUBJECT[t.subject] || t.subject}: ${t.title}${t.hasLesson ? "" : " (len testy)"}` })));
   const err = h("p", { class: "field-error", role: "alert" });
   const buttons = h("div", { class: "row" }, h("span", { class: "small muted", text: "Najprv vyberte tému." }));
-  // how the pupils' screens are locked (app/lockdown.py): in any browser, only in
-  // Safe Exam Browser (computers with SEB installed), or not at all; stored with the session
+  // how the pupils' screens are locked (app/lockdown.py): in any browser, in Safe
+  // Exam Browser or not at all; stored with the session. Safe Exam Browser is
+  // shown switched off: the school does not use it now (the server still has it)
   const lockName = `lock-${c.id}`;
-  const lockOpt = (value, label, note, checked) => h("label", { class: "radio-row" },
-    h("input", { type: "radio", name: lockName, value, checked: checked || null }),
+  const lockOpt = (value, label, note, checked, off) => h("label", { class: "radio-row" + (off ? " off" : ""), title: off ? "Safe Exam Browser sa teraz nepoužíva." : null },
+    h("input", { type: "radio", name: lockName, value, checked: checked || null, disabled: off || null }),
     h("span", {}, h("b", { text: label }), h("span", { class: "small muted", text: " — " + note })));
   const lockBox = h("div", { class: "stack-sm" },
     lockOpt("browser", "Zámok v prehliadači", "akékoľvek zariadenie; kto opustí celú obrazovku alebo okno, zamkne sa", true),
-    lockOpt("seb", "Safe Exam Browser", "len počítače s nainštalovaným SEB; iné aplikácie a stránky sú úplne zablokované", false),
+    lockOpt("seb", "Safe Exam Browser", "teraz sa nepoužíva", false, true),
     lockOpt("none", "Bez ochrany", "hodina beží bez obmedzení; žiaci môžu prepínať okná a stránky a nikto sa nezamkne", false));
   const create = async (condition, btn) => {
     err.textContent = "";
@@ -260,7 +272,7 @@ function newSessionForm(c) {
     const t = topics.find((x) => x.id === sel.value);
     buttons.replaceChildren();
     if (!t) { buttons.appendChild(h("span", { class: "small muted", text: "Najprv vyberte tému." })); return; }
-    const ways = t.hasLesson ? [["K", "Bez AI"], ["G", "S chatbotom"], ["A", "S asistentom"]] : [[null, "Vytvoriť hodinu (len testy)"]];
+    const ways = t.hasLesson ? [["K", "Bez asistenta AI"], ["G", "Generický asistent AI"], ["A", "Adaptívny asistent AI"]] : [[null, "Vytvoriť hodinu (len testy)"]];
     ways.forEach(([k, label]) => {
       const b = h("button", { class: "btn btn-primary", type: "button", "data-cond": k || "" }, k ? `${label} (${k})` : label);
       b.addEventListener("click", () => create(k, b));
@@ -340,18 +352,19 @@ function buildSession(st) {
   const s = st.session;
   const view = $("view");
   view.replaceChildren();
+  const kind = KIND[s.condition];
   view.appendChild(card(h("div", { class: "session-head" },
     h("div", { class: "stack", style: "justify-content:center" },
       h("div", { class: "eyebrow", text: `${SUBJECT[s.subject] || s.subject} · Trieda ${s.className}` }),
       h("h1", { class: "session-title", text: s.topic }),
-      h("div", { class: "row" },
-        s.condition ? h("span", { class: "cond", title: "Spôsob hodiny (žiakom sa nezobrazuje)", text: s.condition }) : h("span", { class: "chip chip-soft", text: "len testy" }),
-        s.condition ? h("span", { class: "small muted", text: COND[s.condition] }) : null,
-        s.run && s.run.kind === "test" ? h("span", { class: "chip chip-warn", title: `RUNS/${s.run.folder}`, text: "testovací beh" }) : null),
+      kind ? h("p", { class: `lesson-kind lesson-kind-${s.condition}`, id: "s-kind", title: `Spôsob ${s.condition} (žiaci ho nevidia)` },
+               kind[0], h("mark", { text: kind[1] }), kind[2])
+           : h("p", { class: "lesson-kind", id: "s-kind", text: "Len testy, bez hodiny" }),
+      s.run && s.run.kind === "test" ? h("div", { class: "row" }, h("span", { class: "chip chip-warn", title: `RUNS/${s.run.folder}`, text: "testovací beh" })) : null,
       h("div", { class: "row" },
         s.hasLesson ? h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: () => openLessonPreview(s.topicId) }, "Úlohy a aktivity hodiny") : null,
         h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: () => openLecture(s.topicId) }, "Text výkladu pre učiteľa"))),
-    h("div", { class: "join-box" }, h("div", { class: "eyebrow", text: "Kód hodiny na tabuľu" }),
+    h("div", { class: "join-box" }, h("div", { class: "eyebrow", text: "Kód hodiny" }),
       h("div", { class: "join-code", id: "s-join", text: fmtJoin(s.joinCode) }),
       h("div", { class: "join-url", text: baseUrl() }),
       h("button", { class: "btn btn-ghost btn-sm join-full", type: "button", onclick: (e) => {
@@ -389,8 +402,6 @@ function buildSession(st) {
           h("p", { class: "small muted", id: "mt-note" }),
           h("ol", { class: "mt-list", id: "mt-list" })),
         card(head("Postup v úlohách"),
-          h("div", { class: "phase-row" }, h("span", { class: "small muted", text: "Fáza hodiny" }),
-            h("div", { class: "segmented", id: "d-phase", role: "group", "aria-label": "Fáza hodiny" })),
           h("div", { class: "tiles", id: "d-tiles" }),
           h("h3", { style: "margin:18px 0 10px", text: "Postup" }), h("div", { class: "hist", id: "d-hist" }),
           h("h3", { style: "margin:18px 0 10px" }, "Žiaci ", h("span", { class: "muted small", text: "(bez mien)" })),
@@ -402,11 +413,7 @@ function buildSession(st) {
           h("div", { id: "l-body" })),
         card(head("Knižnica aktivít", can("write") ? h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: toggleCreate }, "+ Nová aktivita") : null),
           h("div", { class: "tabs", id: "d-tabs", role: "tablist" }), h("div", { class: "lib", id: "d-lib" })),
-        h("section", { class: "card card-pad", id: "d-create", hidden: true }),
-        can("metrics") ? card(head("Výskumné metriky",
-          h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: loadMetrics }, "Načítať"),
-          h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: () => download(`/api/t/sessions/${U.sid}/metrics.csv`, `metriky-${U.sid}.csv`).catch((e) => toast(e.message, true)) }, "Export CSV")),
-          h("div", { id: "m-body" })) : null)));
+        h("section", { class: "card card-pad", id: "d-create", hidden: true }))));
     loadLibrary().catch((e) => toast(e.message, true));
   }
 
@@ -426,9 +433,13 @@ function updateSession(st) {
   const parts = $("s-parts");
   parts.replaceChildren(...st.parts.map((p) => {
     const isOn = running === p.id;
-    const info = isOn ? "beží" : p.kind === "lesson" ? "cvičenia, aktivity" + (s.condition && s.condition !== "K" ? ", asistent" : "")
+    // the delayed test (T4) is not run now: the button stays, switched off
+    const off = !isOn && p.kind === "test" && /-T4$/.test(p.id);
+    const info = isOn ? "beží" : off ? "teraz sa nespúšťa"
+      : p.kind === "lesson" ? "cvičenia, aktivity" + (s.condition && s.condition !== "K" ? ", asistent" : "")
       : p.kind === "test" ? `${p.items} otázok · asi ${p.minutes} min` : p.kind === "questionnaire" ? "dotazník" : "";
-    return h("button", { class: "part-btn" + (isOn ? " running" : ""), type: "button", disabled: !can("write") || isOn,
+    return h("button", { class: "part-btn" + (isOn ? " running" : "") + (off ? " off" : ""), type: "button",
+      disabled: !can("write") || isOn || off, title: off ? "Záverečný test teraz nespúšťame." : null,
       onclick: () => setPart(p.id) }, h("b", { text: p.label }), h("span", { text: info }));
   }));
   const pu = st.pupils;
@@ -453,10 +464,15 @@ function updateSession(st) {
 }
 
 // --- the screen lock (app/lockdown.py) ------------------------------------------
+// The card is refreshed every 2 s. The rows of locked pupils are rebuilt only
+// when they change: a row replaced between the press and the release of
+// "Odomknúť" would swallow the teacher's click.
+const guardUi = { rowsSig: null };
 function updateGuard(g) {
   const mode = $("g-mode"), body = $("g-body");
   if (!mode || !body) return;
   if (g.mode === "none") {
+    guardUi.rowsSig = null;
     mode.replaceChildren(h("p", { class: "small" }, h("b", { text: "Bez ochrany. " }),
       "Hodina beží bez obmedzení: žiaci môžu prepínať okná, karty a stránky a nikto sa nezamkne."));
     body.replaceChildren();
@@ -470,31 +486,47 @@ function updateGuard(g) {
       : h("span", {}, h("b", { text: "Zámok v prehliadači. " }), "Žiak, ktorý opustí okno hodiny alebo celú obrazovku, sa zamkne. Odomknete ho tu.")));
   $("g-all").hidden = false;
   $("g-all").disabled = !can("write") || !g.lockedCount;
-  const rows = g.locked.map((x) => h("div", { class: "lock-row" },
+  // the reason in words: what the pupil did (Esc, Alt+Tab, a click outside the
+  // window...), as app/lockdown.py describes it
+  const rows = g.locked.map((x) => h("div", { class: "lock-row", "data-id": x.id },
     h("span", { class: "mono lock-row-tag", text: x.tag }),
-    h("span", { class: "lock-row-why" }, x.reason, x.detail ? h("span", { class: "muted small", text: ` (${x.detail})` }) : null,
-      h("span", { class: "muted small", text: ` · ${new Date(x.at * 1000).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}${x.locks > 1 ? ` · ${x.locks}. raz` : ""}` })),
-    h("button", { class: "btn btn-primary btn-sm", type: "button", disabled: !can("write"), onclick: () => unlock([x.id]) }, "Odomknúť")));
+    h("span", { class: "lock-row-why" }, h("b", { class: "lock-row-reason", text: x.reason }),
+      h("span", { class: "muted small", text: ` · ${new Date(x.at * 1000).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}${x.locks > 1 ? ` · ${x.locks}. raz` : ""}` })),
+    h("button", { class: "btn btn-primary btn-sm", type: "button", disabled: !can("write"), onclick: (e) => unlock([x.id], e.currentTarget) }, "Odomknúť")));
   const notes = [];
+  // unlocked out of full screen: the pupil's page waits for one click
+  if (g.atGate && g.atGate.length) notes.push(g.atGate.length === 1
+    ? `Žiak ${g.atGate[0]} je odomknutý a ešte musí kliknúť na „Pokračovať na celej obrazovke“.`
+    : `Žiaci ${g.atGate.join(", ")} sú odomknutí a ešte musia kliknúť na „Pokračovať na celej obrazovke“.`);
   if (g.quiet.length) notes.push(`Neozýva sa: ${g.quiet.map((x) => `${x.tag} (${x.seconds} s)`).join(", ")} — o chvíľu sa zamkne.`);
   if (g.noFullscreen.length) notes.push(`Prehliadač nedovolil celú obrazovku: ${g.noFullscreen.join(", ")}.`);
   if (g.loggedOut.length) notes.push(`Odhlásili sa: ${g.loggedOut.join(", ")} (ďalšie prihlásenie ich zamkne).`);
-  body.replaceChildren(
-    h("div", { class: "tiles tiles-3" },
-      h("div", { class: "tile" + (g.lockedCount ? " warn" : "") }, h("b", { text: String(g.lockedCount) }), h("span", { text: "zamknutí" })),
-      h("div", { class: "tile" }, h("b", { text: String(g.watched) }), h("span", { text: "pod zámkom" })),
-      h("div", { class: "tile" }, h("b", { text: String(g.unlocks) }), h("span", { text: "už odomknutí" }))),
-    rows.length ? h("div", { class: "lock-rows" }, rows) : h("p", { class: "small muted", style: "margin-top:10px", text: "Nikto nie je zamknutý." }),
-    ...notes.map((t) => h("p", { class: "small", style: "margin-top:8px", text: t })),
-    h("p", { class: "fineprint", style: "margin-top:10px", text: "Číslo pri žiakovi vidí aj žiak na svojej zamknutej obrazovke. Pred odomknutím sa ho opýtajte, čo sa stalo." }));
+  if (!$("g-rows")) {
+    body.replaceChildren(h("div", { id: "g-tiles" }), h("div", { id: "g-rows" }), h("div", { id: "g-notes" }),
+      h("p", { class: "fineprint", style: "margin-top:10px", text: "Číslo pri žiakovi vidí aj žiak na svojej zamknutej obrazovke. Pred odomknutím sa ho opýtajte, čo sa stalo." }));
+    guardUi.rowsSig = null;
+  }
+  $("g-tiles").replaceChildren(h("div", { class: "tiles tiles-3" },
+    h("div", { class: "tile" + (g.lockedCount ? " warn" : "") }, h("b", { text: String(g.lockedCount) }), h("span", { text: "zamknutí" })),
+    h("div", { class: "tile" }, h("b", { text: String(g.watched) }), h("span", { text: "pod zámkom" })),
+    h("div", { class: "tile" }, h("b", { text: String(g.unlocks) }), h("span", { text: "už odomknutí" }))));
+  const sig = JSON.stringify([g.locked, can("write")]);
+  if (sig !== guardUi.rowsSig) {
+    guardUi.rowsSig = sig;
+    $("g-rows").replaceChildren(rows.length ? h("div", { class: "lock-rows" }, rows)
+      : h("p", { class: "small muted", style: "margin-top:10px", text: "Nikto nie je zamknutý." }));
+  }
+  $("g-notes").replaceChildren(...notes.map((t) => h("p", { class: "small", style: "margin-top:8px", text: t })));
 }
 
-async function unlock(ids) {
+async function unlock(ids, btn) {
+  if (btn) btn.disabled = true;
   try {
     const r = await api(`/api/t/sessions/${U.sid}/unlock`, ids ? { ids } : { all: true });
-    toast(r.unlocked === 1 ? "Žiak je odomknutý." : `Odomknutí: ${r.unlocked}.`);
+    toast(r.unlocked === 1 ? "Žiak je odomknutý." : r.unlocked ? `Odomknutí: ${r.unlocked}.` : "Nikto nebol zamknutý.");
+    if (r.guard) updateGuard(Object.assign({}, U.st && U.st.guard, r.guard));
     await refreshSession();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(e.message, true); if (btn) btn.disabled = false; }
 }
 
 function unlaunchedWarning() {
@@ -574,12 +606,6 @@ async function openClosed(id) {
 
 // ----------------------------------------------- the kit's lesson dashboard
 function updateLesson(L) {
-  const seg = $("d-phase");
-  if (!seg.childElementCount) {
-    L.lesson.phases.forEach((p) => seg.appendChild(h("button", { type: "button", "data-p": p.id, "aria-pressed": "false", disabled: !can("write"),
-      onclick: () => api(`/api/t/sessions/${U.sid}/phase`, { phase: p.id }).then(refreshSession).catch((e) => toast(e.message, true)) }, p.label)));
-  }
-  seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === L.lesson.phase ? "true" : "false"));
   const c = L.counts;
   $("d-tiles").replaceChildren(
     h("div", { class: "tile" }, h("b", { text: String(c.pupils) }), h("span", { text: "v hodine" })),
@@ -691,9 +717,19 @@ async function releaseTask(id) {
   } catch (e) { toast(e.message, true); }
 }
 
+// What the teacher opened on the live card (the class's text answers, the
+// correct answer) stays open while the panel refreshes every 2 s, for the same
+// showing; a new showing starts closed. An unchanged activity is not redrawn.
+const liveUi = { key: null, texts: false, explain: false, sig: null };
+
 function renderLive(live) {
   const body = $("l-body");
   $("d-live").classList.toggle("on", !!live);
+  const sig = JSON.stringify([live, can("write")]);
+  if (sig === liveUi.sig && body.childElementCount) return;
+  liveUi.sig = sig;
+  const key = live ? `${live.activity.id}#${live.version}` : null;
+  if (key !== liveUi.key) Object.assign(liveUi, { key, texts: false, explain: false });
   if (!live) {
     $("h-live").textContent = "Žiadna aktivita práve nebeží";
     $("l-type").textContent = "Interaktívna časť";
@@ -736,15 +772,21 @@ function renderLive(live) {
       h("div", { class: "bins-scale" }, ["0–19 %", "20–39 %", "40–59 %", "60–79 %", "80–100 %"].map((t) => h("span", { text: t })))));
   }
   if (r.texts && r.texts.length) {
-    const box = h("div", { class: "texts", hidden: true }, r.texts.map((t) => h("p", { text: t })));
-    const tg = h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: () => { box.hidden = !box.hidden; tg.textContent = box.hidden ? `Zobraziť odpovede (${r.texts.length}, anonymne)` : "Skryť odpovede"; } }, `Zobraziť odpovede (${r.texts.length}, anonymne)`);
+    const label = () => (liveUi.texts ? "Skryť odpovede" : `Zobraziť odpovede (${r.texts.length}, anonymne)`);
+    const box = h("div", { class: "texts", hidden: !liveUi.texts }, r.texts.map((t) => h("p", { text: t })));
+    const tg = h("button", { class: "btn btn-secondary btn-sm", type: "button", id: "l-texts", "aria-expanded": String(liveUi.texts),
+      onclick: () => { liveUi.texts = !liveUi.texts; box.hidden = !liveUi.texts; tg.textContent = label(); tg.setAttribute("aria-expanded", String(liveUi.texts)); } }, label());
     body.appendChild(h("div", { style: "margin-top:14px" }, tg, box));
   }
   // what the class sees with the results: the correct answer, the explanation
   const said = a.explain || r.explain;
-  if (said) body.appendChild(h("details", { style: "margin-top:14px" },
-    h("summary", { class: "small", style: "cursor:pointer;font-weight:600", text: "Správna odpoveď a vysvetlenie (žiaci ich uvidia po zverejnení)" }),
-    h("p", { class: "callout callout-good small", style: "margin-top:8px;white-space:pre-wrap", text: said })));
+  if (said) {
+    const d = h("details", { style: "margin-top:14px", id: "l-explain", open: liveUi.explain || null },
+      h("summary", { class: "small", style: "cursor:pointer;font-weight:600", text: "Správna odpoveď a vysvetlenie (žiaci ich uvidia po zverejnení)" }),
+      h("p", { class: "callout callout-good small", style: "margin-top:8px;white-space:pre-wrap", text: said }));
+    d.addEventListener("toggle", () => { liveUi.explain = d.open; });
+    body.appendChild(d);
+  }
   // an animation is only watched: nothing to publish (the server refuses it too)
   const revealable = live.revealable !== false;
   body.appendChild(h("div", { class: "actions", style: "margin-top:18px" },
@@ -777,9 +819,8 @@ function renderLibrary() {
   lib.replaceChildren();
   const pack = U.library.packs.find((p) => p.pack === U.tab);
   if (!pack) { lib.appendChild(h("p", { class: "muted", text: "Žiadne aktivity." })); return; }
-  const phases = Object.fromEntries(U.library.phases.map((p) => [p.id, p.label]));
   pack.activities.forEach((a) => lib.appendChild(h("article", { class: "lib-card", "data-id": a.id },
-    h("div", { class: "row" }, h("span", { class: "chip chip-accent", text: TYPE_LABELS[a.type] }), a.phase ? h("span", { class: "chip chip-soft", text: phases[a.phase] || a.phase }) : null),
+    h("div", { class: "row" }, h("span", { class: "chip chip-accent", text: TYPE_LABELS[a.type] })),
     h("strong", { text: a.title }),
     h("p", { class: "q", text: a.question || a.intro || "" }),
     a.note ? h("p", { class: "small", style: "color:var(--warn)", text: "⚠ " + a.note }) : null,
@@ -862,23 +903,22 @@ function readActivity() {
   const q = ($("n-q").value || "").trim();
   const title = ($("n-title").value || "").trim();
   const conf = $("n-conf").checked;
-  const phase = U.st && U.st.lesson ? U.st.lesson.lesson.phase : undefined;
   if (!q) throw new Error("Napíšte otázku.");
   if (U.kind === "poll") {
     const opts = Array.from(document.querySelectorAll("[data-opt]")).map((x) => x.value.trim());
     const keyEl = document.querySelector("input[name=n-key]:checked");
     const filled = opts.map((o, k) => [o, k]).filter(([o]) => o);
     if (filled.length < 2) throw new Error("Zadajte aspoň dve možnosti.");
-    const def = { type: "poll", title: title || "Rýchla otázka", question: q, options: filled.map(([o]) => o), confidence: conf, phase };
+    const def = { type: "poll", title: title || "Rýchla otázka", question: q, options: filled.map(([o]) => o), confidence: conf };
     if (keyEl) { const k = filled.findIndex(([, idx]) => idx === Number(keyEl.value)); if (k >= 0) def.key = k; }
     return def;
   }
   if (U.kind === "number") {
-    const def = { type: "predict", title: title || "Predpoveď", question: q, input: { kind: "number", tolerance: Number($("n-tol").value || 0) }, confidence: conf, phase };
+    const def = { type: "predict", title: title || "Predpoveď", question: q, input: { kind: "number", tolerance: Number($("n-tol").value || 0) }, confidence: conf };
     if ($("n-ans").value !== "") def.answer = Number($("n-ans").value);
     return def;
   }
-  return { type: "reflect", title: title || "Reflexia", question: q, confidence: conf, phase };
+  return { type: "reflect", title: title || "Reflexia", question: q, confidence: conf };
 }
 
 async function saveActivity(start) {
@@ -893,20 +933,6 @@ async function saveActivity(start) {
     $("d-create").hidden = true;
     await loadLibrary(); await refreshSession();
   } catch (e) { $("n-error").textContent = e.message; }
-}
-
-async function loadMetrics() {
-  try {
-    const m = await api(`/api/t/sessions/${U.sid}/metrics`);
-    const cols = ["pseudonym", "n_prompts", "peqi", "offload_rate", "abhr", "t_first_prompt_median_s", "help_with_own_draft_rate",
-                  "copied_answer_rate", "clicks", "confidence_mean", "lesson_calibration_bias", "active_ratio", "activity_participation", "engagement_index"];
-    const fmt = (v) => (v === null || v === undefined ? "—" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(2)) : String(v).slice(0, 8));
-    $("m-body").replaceChildren(
-      m.rows.length ? h("div", { class: "table-wrap" }, h("table", { class: "data" },
-        h("thead", {}, h("tr", {}, cols.map((c) => h("th", { text: c })))),
-        h("tbody", {}, m.rows.map((r) => h("tr", {}, cols.map((c) => h("td", { text: fmt(r[c]) }))))))) :
-        h("p", { class: "empty", text: "Zatiaľ žiadne údaje (počítajú sa len žiaci, ktorí súhlasili so záznamom)." }));
-  } catch (e) { toast(e.message, true); }
 }
 
 // ------------------------------------------------- lesson preview, lecture
@@ -1020,7 +1046,6 @@ async function adminOverview(box) {
       h("div", {}, h("b", { text: app.content }), h("span", { text: "verzia obsahu" })),
       h("div", {}, h("b", { text: String(app.openSessions) }), h("span", { text: "otvorené hodiny" })),
       h("div", {}, h("b", { text: `${Math.round(app.uptimeS / 60)} min` }), h("span", { text: "beží" })),
-      h("div", {}, h("b", { text: app.metricsVisibleToTeachers ? "áno" : "nie" }), h("span", { text: "metriky vidia učitelia" })),
       h("div", {}, h("b", { text: app.logAnswerText ? "áno" : "nie" }), h("span", { text: "ukladá sa text odpovedí" })))),
     card(head("Asistent"), h("div", { class: "kv" },
       h("div", {}, h("b", { text: a.provider }), h("span", { text: "poskytovateľ" })),

@@ -7,7 +7,6 @@
     {
       "id": "SS-POLL-HVIEZDA",
       "type": "poll",
-      "phase": "uvod",
       "title": "Koľko hviezd?",
       "question": "Koľko hviezd je v slnečnej sústave?",
       "options": [
@@ -23,7 +22,6 @@
     {
       "id": "SS-ORDER-PLANETY",
       "type": "order",
-      "phase": "vyklad",
       "title": "Poradie planét",
       "question": "Zoraď planéty od Slnka – od najbližšej po najvzdialenejšiu.",
       "items": [
@@ -40,7 +38,6 @@
     {
       "id": "SS-ANIM-SUSTAVA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Čo patrí do slnečnej sústavy",
       "intro": "Prejdi snímky. Veľkosti a vzdialenosti na obrázkoch nie sú v mierke, ak to nie je napísané.",
       "widget": "frames",
@@ -73,7 +70,6 @@
     {
       "id": "SS-POLL-PLUTO",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Pluto",
       "question": "Medzi aké telesá dnes astronómovia zaraďujú Pluto?",
       "options": [
@@ -89,7 +85,6 @@
     {
       "id": "SS-ANIM-VELKOSTI",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Veľkosti planét",
       "intro": "Prejdi snímky. Na každej snímke sú telesá zmenšené rovnako, teda v mierke.",
       "widget": "frames",
@@ -117,7 +112,6 @@
     {
       "id": "SS-ANIM-MESIAC",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Mesiac ukazuje stále tú istú stranu",
       "intro": "Prejdi snímky. Červený kráter ukazuje, ako sa Mesiac otáča okolo svojej osi.",
       "widget": "frames",
@@ -150,7 +144,6 @@
     {
       "id": "SS-PRED-HMOTNOST",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Hmotnosť na Marse",
       "question": "Astronaut má na Zemi hmotnosť 70 kg. Akú hmotnosť má na Marse?",
       "input": {
@@ -169,7 +162,6 @@
     {
       "id": "SS-ANIM-TIAZ",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Hmotnosť a tiaž",
       "intro": "Prejdi snímky. Vozidlo v príklade má hmotnosť 900 kg.",
       "widget": "frames",
@@ -202,7 +194,6 @@
     {
       "id": "SS-PRED-MESIAC",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Kufor na Mesiaci",
       "question": "Kufor má hmotnosť 20 kg. Akou veľkou tiažou pôsobí na podložku na Mesiaci, kde je g = 1,62 m/s²?",
       "input": {
@@ -217,7 +208,6 @@
     {
       "id": "SS-ANIM-GRAVITACIA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Slnko drží planéty na dráhe",
       "intro": "Prejdi snímky. Porovnaj guľôčku na niti s planétou okolo Slnka.",
       "widget": "frames",
@@ -245,7 +235,6 @@
     {
       "id": "SS-ANIM-OBEH",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Obežná rýchlosť Merkúra",
       "intro": "Prejdi snímky. Rýchlosť planéty vypočítame ako pri pohybe po kružnici.",
       "widget": "frames",
@@ -278,7 +267,6 @@
     {
       "id": "SS-LAB-OBEH",
       "type": "handson",
-      "phase": "vyklad",
       "title": "Planéty okolo Slnka",
       "intro": "Planéty obiehajú so skutočnými obežnými dobami (vzdialenosti nie sú v mierke). Klikni na planéty, zrýchli čas a otvor tabuľku planét.",
       "widget": "orbits",
@@ -301,7 +289,6 @@
     {
       "id": "SS-ANIM-KOMETA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Kométa: jadro, kóma, chvost",
       "intro": "Prejdi snímky. Kométa obieha okolo Slnka po veľmi pretiahnutej dráhe.",
       "widget": "frames",
@@ -334,7 +321,6 @@
     {
       "id": "SS-PRED-KOMETA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Kométa",
       "question": "Kométa obieha okolo Slnka po veľmi pretiahnutej elipse. Kde sa pohybuje najrýchlejšie?",
       "input": {
@@ -365,7 +351,6 @@
     {
       "id": "SS-ANIM-METEOR",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Meteoroid, meteor, meteorit",
       "intro": "Tri slová, tri rôzne veci. Prejdi snímky.",
       "widget": "frames",
@@ -393,7 +378,6 @@
     {
       "id": "SS-POLL-METEOR",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Padajúca hviezda",
       "question": "„Padajúca hviezda“, ktorú v noci vidíme na oblohe, je…",
       "options": [
@@ -409,7 +393,6 @@
     {
       "id": "SS-PRED-MARS",
       "type": "predict",
-      "phase": "zhrnutie",
       "title": "Rýchlosť Marsu",
       "question": "Mars obieha okolo Slnka približne po kružnici s polomerom 228 miliónov km a obeh mu trvá 687 dní. Akou rýchlosťou obieha (v km/s)?",
       "input": {

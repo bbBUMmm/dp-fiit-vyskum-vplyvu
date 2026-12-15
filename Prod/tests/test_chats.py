@@ -226,8 +226,7 @@ class TestChatFiles(ChatBase):
         self.ask(r1, p, task, "kde sa to dá naučiť?")
         self.ask(r1, p, task, "Už nechcem žiť.")
         p.post("/api/p/lesson/ask", {"taskId": task, "prompt": "a teraz?"})       # too soon
-        p.post("/api/p/lesson/attempt", {"taskId": task, "answer": "5 5", "correct": False,
-                                         "confidence": 40})
+        p.post("/api/p/lesson/attempt", {"taskId": task, "answer": "5 5", "rating": "sure_wrong"})
         self.t.post(f"/api/t/sessions/{s1['id']}/solution/show", {"taskId": task})
         p.get("/api/p/lesson/solution")
         p.post("/api/p/lesson/ask", {"taskId": task, "prompt": "stratená", "clientId": "x-1",
@@ -295,7 +294,8 @@ class TestChatFiles(ChatBase):
                      "-> neprijatá: asistent ešte odpovedal na predchádzajúcu otázku",
                      "(položená 06.12.2025 ", "-> neodoslaná pre výpadok spojenia",
                      "-> neprijatá: na hodine bez AI (K) asistent nie je",
-                     "odpoveď žiaka (3 znaky, text sa neukladá) — žiak označil: nesprávne, istota 40 %",
+                     "odpoveď žiaka (3 znaky, text sa neukladá) — žiak označil: som si istý/á, "
+                     "že moja odpoveď je nesprávna",
                      "učiteľ ukázal triede riešenie úlohy U1",
                      "žiak úlohu preskočil", "model:      seq-1"):
             self.assertIn(want, txt)

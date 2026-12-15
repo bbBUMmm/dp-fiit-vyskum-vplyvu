@@ -28,8 +28,6 @@
       <div class="progress-text" id="progress-text"></div>
     </div>
     <div class="topbar-right">
-      <span id="net" class="net" aria-live="polite">online</span>
-      <button id="consent-btn" class="btn btn-ghost btn-sm" type="button" aria-haspopup="dialog">Súhlas</button>
       <button id="logout" class="btn btn-ghost btn-sm" type="button">Odhlásiť</button>
     </div>
   </header>
@@ -67,24 +65,19 @@
         <label for="answer">Tvoja odpoveď</label>
         <textarea id="answer" class="answer-box" rows="7" placeholder="Píš sem svoj postup a výsledok…"></textarea>
         <div class="actions">
-          <button id="submit" class="btn btn-primary" type="button">Odovzdať pokus</button>
+          <button id="submit" class="btn btn-primary" type="button">Odovzdať odpoveď</button>
           <span class="spacer"></span>
           <button id="skip" class="btn btn-ghost" type="button">Preskočiť úlohu</button>
         </div>
 
-        <!-- self-assessment: replaces a blocking confirm() dialog -->
-        <div id="selfcheck" class="selfcheck" hidden>
-          <h3>Ako hodnotíš svoju odpoveď?</h3>
-          <div class="segmented" role="radiogroup" aria-label="Hodnotenie odpovede" id="self-choice">
-            <button type="button" data-v="1" aria-pressed="false">Myslím, že je správna</button>
-            <button type="button" data-v="0" aria-pressed="false">Nie som si istý/á alebo nie je správna</button>
-          </div>
-          <label for="conf" class="label">Nakoľko si si istý/á, že je správna? <output id="conf-val" class="value">—</output></label>
-          <input id="conf" type="range" min="0" max="100" step="5" value="50" class="unset" aria-describedby="conf-scale">
-          <div class="slider-scale" id="conf-scale"><span>0 % určite nie</span><span>100 % určite áno</span></div>
-          <div class="actions">
-            <button id="selfcheck-ok" class="btn btn-primary" type="button" disabled>Potvrdiť</button>
-            <button id="selfcheck-cancel" class="btn btn-ghost" type="button">Späť k odpovedi</button>
+        <!-- the pupil's own rating of the answer: one click sends the answer, which is final -->
+        <!-- the pupil's check of their own answer: one click sends the answer -->
+        <div id="rate" class="rate" role="group" aria-labelledby="rate-q" hidden>
+          <p id="rate-q" class="rate-q">Som si istý/á, že moja odpoveď je…</p>
+          <div class="rate-row">
+            <button type="button" class="rate-btn" data-r="sure_correct" aria-pressed="false">správna</button>
+            <button type="button" class="rate-btn" data-r="unsure" aria-pressed="false">váham sa odpovedať</button>
+            <button type="button" class="rate-btn" data-r="sure_wrong" aria-pressed="false">nesprávna</button>
           </div>
         </div>
 
@@ -131,8 +124,7 @@
     <button type="button" data-tab="panel-assistant" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Asistent</button>
   </nav>
 
-  <p class="fineprint consent-note">Táto hodina je súčasťou výskumu. Čo sa zaznamenáva a ako zmeniť svoje
-    rozhodnutie, nájdeš pod tlačidlom Súhlas hore. Tvoje meno sa nikde neukladá.</p>
+  <p class="fineprint consent-note">Táto hodina je súčasťou výskumu.</p>
 </div>
 
 <script src="widgets.js"></script>

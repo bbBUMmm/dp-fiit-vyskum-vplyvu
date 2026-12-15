@@ -7,7 +7,6 @@
     {
       "id": "PY-ANIM-PROGRAM",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Čo je program",
       "intro": "Každý program dostane nejaké údaje, spracuje ich a niečo vráti. Prejdi si štyri príklady.",
       "widget": "frames",
@@ -40,7 +39,6 @@
     {
       "id": "PY-ANIM-ALGORITMUS",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Algoritmus: najväčšie číslo",
       "intro": "Algoritmus je presný postup krokov. Sleduj, ako sa krok za krokom nájde najväčšie číslo.",
       "widget": "frames",
@@ -83,7 +81,6 @@
     {
       "id": "PY-REFL-ALGORITMUS",
       "type": "reflect",
-      "phase": "vyklad",
       "title": "Čo je algoritmus?",
       "question": "Čo je algoritmus? Napíš to vlastnými slovami a pridaj jeden príklad algoritmu z bežného života.",
       "placeholder": "Algoritmus je…",
@@ -92,7 +89,6 @@
     {
       "id": "PY-ANIM-PRIRADENIE",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Priradenie krok za krokom",
       "intro": "Premenná je ako škatuľka s menovkou. Sleduj, čo sa stane pri riadku body = body + 5.",
       "widget": "frames",
@@ -125,7 +121,6 @@
     {
       "id": "PY-ANIM-PREMENNA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Premenná si pamätá hodnotu",
       "intro": "Krokuj program riadok po riadku. Sleduj tabuľku premenných: kedy sa ktorá hodnota zmení?",
       "widget": "code-trace",
@@ -201,7 +196,6 @@
     {
       "id": "PY-PRED-PREMENNA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Koľko je x?",
       "question": "x = 7\nx = x * 3\nx = x - 2\nprint(x)\n\nČo vypíše program?",
       "input": {
@@ -215,7 +209,6 @@
     {
       "id": "PY-POLL-NAZOV",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Ktorý názov premennej je zlý?",
       "question": "Ktorý názov premennej Python neprijme?",
       "options": [
@@ -231,7 +224,6 @@
     {
       "id": "PY-ANIM-TYPY",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Každá hodnota má typ",
       "intro": "Krokuj program a sleduj stĺpec typ: aký typ dostane každá premenná?",
       "widget": "code-trace",
@@ -342,7 +334,6 @@
     {
       "id": "PY-POLL-TYP",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Aký je to typ?",
       "question": "Aký typ má hodnota \"3.14\" (aj s úvodzovkami)?",
       "options": [
@@ -358,7 +349,6 @@
     {
       "id": "PY-ANIM-OPERATORY",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Operátory s číslami a s textom",
       "intro": "Tie isté znamienka uvidíš najprv s číslami, potom s textom. Sleduj okno Výstup.",
       "widget": "code-trace",
@@ -510,7 +500,6 @@
     {
       "id": "PY-POLL-DELENIE",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Delenie",
       "question": "Čo vypíše print(7 / 2)?",
       "options": [
@@ -526,7 +515,6 @@
     {
       "id": "PY-PRED-PLUS",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Plus s textom",
       "question": "Čo vypíše print(\"2\" + \"2\")?",
       "input": {
@@ -566,7 +554,6 @@
     {
       "id": "PY-ANIM-PRINT",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Čo vypíše print()",
       "intro": "Krokuj program a sleduj okno Výstup. Kde print vloží medzeru a kde nie?",
       "widget": "code-trace",
@@ -644,7 +631,6 @@
     {
       "id": "PY-POLL-CHYBA",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Ktorý riadok skončí chybou?",
       "question": "Ktorý z príkazov skončí chybou?",
       "options": [
@@ -660,7 +646,6 @@
     {
       "id": "PY-ANIM-INPUT",
       "type": "animation",
-      "phase": "vyklad",
       "title": "input() čaká na používateľa",
       "intro": "Program sa bude pýtať používateľa. Sleduj okno Výstup a stĺpec typ.",
       "widget": "code-trace",
@@ -742,7 +727,6 @@
     {
       "id": "PY-PRED-INPUT",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Sčítanie, ktoré nesčíta",
       "question": "x = input(\"Zadaj x: \")\ny = input(\"Zadaj y: \")\nprint(x + y)\n\nPoužívateľ zadá 7 a potom 6. Čo program vypíše?",
       "input": {
@@ -819,7 +803,6 @@
     {
       "id": "PY-ANIM-INT",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Prevod textu na číslo",
       "intro": "Ten istý program s funkciou int(). Sleduj, ako sa zmení typ premenných.",
       "widget": "code-trace",
@@ -884,7 +867,6 @@
     {
       "id": "PY-ANIM-INTFLOAT",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Z int na float a späť",
       "intro": "Celé číslo (int) a desatinné číslo (float) sa dajú prevádzať jedno na druhé. Sleduj, čo sa pritom stane s hodnotou.",
       "widget": "frames",
@@ -912,7 +894,6 @@
     {
       "id": "PY-POLL-INT",
       "type": "poll",
-      "phase": "vyklad",
       "title": "int() a desatinné číslo",
       "question": "Čo vypíše print(int(4.6))?",
       "options": [
@@ -928,7 +909,6 @@
     {
       "id": "PY-ANIM-IF",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Rázcestie if / else",
       "intro": "Program s podmienkou je ako rázcestie: podľa odpovede na otázku ide len jednou cestou. Sleduj dve spustenia.",
       "widget": "frames",
@@ -961,7 +941,6 @@
     {
       "id": "PY-POLL-PODMIENKA",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Ktorá podmienka platí?",
       "question": "Premenná skore má hodnotu 100. Ktorá podmienka je pravdivá (True)?",
       "options": [
@@ -977,7 +956,6 @@
     {
       "id": "PY-LAB-IF",
       "type": "handson",
-      "phase": "vyklad",
       "title": "Program sa rozhoduje",
       "intro": "Program spustíme dvakrát: raz používateľ zadá 35 percent batérie, raz 20 percent. Krokuj a sleduj, ktoré riadky sa vykonajú.",
       "widget": "code-trace",
@@ -1107,7 +1085,6 @@
     {
       "id": "PY-ORDER-PROGRAM",
       "type": "order",
-      "phase": "zhrnutie",
       "title": "Poskladaj program",
       "question": "Zoraď riadky tak, aby program načítal teplotu a vypísal, či je horúco (viac ako 30 stupňov).",
       "items": [
@@ -1121,7 +1098,6 @@
     {
       "id": "PY-ORDER-TYPY",
       "type": "order",
-      "phase": "zhrnutie",
       "title": "Od vstupu k výsledku",
       "question": "Zoraď, čo sa deje v programe vyska = float(input(\"Výška v m: \")) a print(vyska * 100), keď používateľ napíše 1.8.",
       "items": [

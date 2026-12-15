@@ -10,11 +10,13 @@
  *     pre-selected or pre-focused, so refusing is exactly as easy as agreeing;
  *   - the first question cannot be dismissed without an answer, and after a no
  *     the pupil works exactly like everyone else;
- *   - nothing on the page shows the choice to a neighbour: the "Súhlas" button
- *     is the same for everyone, and the app answers both choices the same way.
+ *   - nothing on the page shows the choice to a neighbour: the app answers both
+ *     choices the same way.
+ *
+ * There is no way to withdraw from the page during the lesson (it would invite
+ * clicking): the text tells the pupil to tell the teacher after the lesson.
  *
  *   Consent.ask({ view, send })     -> Promise<view>  the first question
- *   Consent.manage({ view, send })  -> void           status, withdraw, agree later
  *
  * `view` is what the server returns ({state, version, text}); `send(choice)`
  * posts "yes" / "no" (or null to read) and resolves with the new view.
@@ -48,13 +50,8 @@
 .cs-btn:disabled{opacity:.5;cursor:not-allowed}
 .cs-btn.cs-solid{background:var(--primary,#1450b0);color:var(--primary-ink,#fff)}
 .cs-btn.cs-solid:hover:not(:disabled){background:var(--primary-hover,#0f3f8f)}
-.cs-btn.cs-quiet{border-color:var(--line-strong,#c8c8d3);color:var(--ink-2,#28283c)}
-.cs-btn.cs-quiet:hover:not(:disabled){background:var(--surface-2,#f4f4f7)}
 .cs-err{color:var(--bad,#b42318);font-size:.9rem;min-height:1.2em;margin-top:10px}
-.cs-status{padding:12px 14px;border-radius:10px;background:var(--surface-2,#f4f4f7);border:1px solid var(--line,#dfdfe6);margin:0 0 6px}
 .cs-meta{font-family:var(--mono,ui-monospace,monospace);color:var(--muted,#5f6075);font-size:.68rem;letter-spacing:.04em;margin:16px 0 0}
-.cs-card details{margin-top:14px}
-.cs-card summary{cursor:pointer;font-weight:600;color:var(--primary,#1450b0)}
 @media (max-width:560px){.cs-layer{padding:8px}.cs-card{padding:20px 18px;border-radius:14px}.cs-card h2{font-size:1.7rem}
   .cs-foot{bottom:-20px;margin:16px -18px -20px;padding:12px 18px 14px}}
 @media (prefers-reduced-motion:reduce){.cs-layer *{transition:none!important}}
@@ -172,73 +169,5 @@
     });
   }
 
-  // -------------------------------------------------------------- manage
-  const STATUS = {
-    yes: "Záznam je zapnutý — súhlasil/a si.",
-    no: "Záznam je vypnutý — o tebe sa nič neukladá.",
-    pending: "Ešte si sa nerozhodol/nerozhodla.",
-    none: "Záznam je vypnutý — pre tvoj kód nie je podpísaný písomný súhlas.",
-  };
-
-  function manage({ view, send, onChange }) {
-    dialog((card, close) => {
-      const body = h("div");
-      card.append(title("Súhlas so záznamom"), body);
-
-      function buttons(row) { return [...row.querySelectorAll("button")]; }
-
-      async function act(choice, row, err) {
-        buttons(row).forEach((b) => { b.disabled = true; });
-        err.textContent = "";
-        try {
-          const v = await send(choice);
-          if (onChange) onChange(v);
-          const where = v.text.where;
-          let note = "Záznam je zapnutý.";
-          if (choice === "no") {
-            note = v.purged === false
-              ? `Súhlas je odvolaný a nič nové sa už nezaznamenáva. Čo sa ${where} zaznamenalo, sa vymaže po skončení.`
-              : `Súhlas je odvolaný. Všetko, čo sa o tebe ${where} zaznamenalo, je vymazané.`;
-          }
-          render(v, note);
-        } catch (e) {
-          err.textContent = message(e);
-          buttons(row).forEach((b) => { b.disabled = false; });
-        }
-      }
-
-      function confirmWithdraw(v) {
-        const err = h("div", { class: "cs-err", role: "alert" });
-        const row = h("div", { class: "cs-row" });
-        row.append(
-          h("button", { class: "cs-btn cs-solid", type: "button", onclick: () => act("no", row, err) }, "Áno, odvolať a vymazať"),
-          h("button", { class: "cs-btn cs-quiet", type: "button", onclick: () => render(v) }, "Späť"));
-        body.replaceChildren(
-          h("p", { class: "cs-status", text: `Hneď sa vymaže všetko, čo sa o tebe ${v.text.where} zaznamenalo, a ďalej sa už nič nezaznamená. Pracovať budeš ďalej rovnako ako doteraz.` }),
-          row, err);
-      }
-
-      function render(v, note) {
-        view = v;
-        const err = h("div", { class: "cs-err", role: "alert" });
-        const row = h("div", { class: "cs-row" });
-        if (v.state === "yes") {
-          row.append(h("button", { class: "cs-btn", type: "button", onclick: () => confirmWithdraw(v) }, "Odvolať súhlas"));
-        } else if (v.state === "no" || v.state === "pending") {
-          row.append(h("button", { class: "cs-btn", type: "button", onclick: () => act("yes", row, err) }, "Súhlasím so záznamom"));
-        }
-        row.append(h("button", { class: "cs-btn cs-quiet", type: "button", onclick: close }, "Zavrieť"));
-        const parts = [h("p", { class: "cs-status", role: note ? "status" : null, text: note || STATUS[v.state] || "" })];
-        if (v.state !== "none") {
-          parts.push(h("details", {}, h("summary", { text: "Čo sa zaznamenáva a čo nie" }), ...sections(v.text)));
-        }
-        parts.push(row, err, h("p", { class: "cs-meta", text: `Verzia textu ${v.version}` }));
-        body.replaceChildren(...parts);
-      }
-
-      render(view);
-    }, true);
-  }
-
-  window.Consent = { ask, manage };
+  window.Consent = { ask };
 })();

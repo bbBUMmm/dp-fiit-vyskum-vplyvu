@@ -20,13 +20,6 @@ POKYNY
 • Nepoužívaj mobil, internet, poznámky ani asistenta. Kalkulačku môžeš
   použiť (jednoduchú, nie v mobile).
 
-DOHODY PLATNÉ V CELOM TESTE
-• Dĺžky sú v centimetroch, ak nie je uvedené inak.
-• Výška rovnobežníka na stranu a (v_a) je vzdialenosť tejto strany od
-  strany s ňou rovnobežnej.
-• Ak treba hodnotu sínusu, je uvedená pri úlohe.
-
-
 ČASŤ P — Skôr než začneš (nezapočítava sa do bodov)
 --------------------------------------------------------------------------
 Pri každom riadku zakrúžkuj číslo od 0 do 100: 0 = určite to nedokážem,

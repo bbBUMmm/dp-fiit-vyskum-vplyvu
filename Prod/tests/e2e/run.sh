@@ -17,3 +17,7 @@ tests/stack.sh down
 tests/stack.sh up
 export RUNS_DIR="$STACK_DIR/RUNS"        # the stack's RUNS: the test checks the files written there
 node tests/e2e/ui_more.cjs
+# the screen lock in real full screen, on a clean stack again
+tests/stack.sh down
+tests/stack.sh up
+node tests/e2e/lock.cjs

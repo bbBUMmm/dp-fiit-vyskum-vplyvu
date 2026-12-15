@@ -16,6 +16,18 @@
  * delays the lock. In Safe Exam Browser there is no gate: SEB is full screen and
  * locked down by itself; the watch runs all the same.
  *
+ * The unlock always works. Every unlock starts a new cycle on the server
+ * (`epoch`); the page sends the cycle it knows with every heartbeat and report,
+ * and the server never locks again on what the page noticed in an older cycle.
+ * After the unlock: still in full screen, the pupil simply continues; out of it
+ * (Esc), the gate asks for one click. A request the server refused while the
+ * pupil was locked (423) waits and is sent again after the unlock (pupil.js), so
+ * nothing is lost and the page does not reload.
+ *
+ * What the pupil did just before (`cause`): the keys (Esc, F11, Alt+Tab,
+ * Cmd+Tab, the Windows key, Ctrl+Tab, a new tab) and the mouse leaving the
+ * window; the server turns it into the reason both screens show.
+ *
  * Without protection (the teacher chose "Bez ochrany", mode "none"): no gate, no
  * watch, no blocked keys; the heartbeat only brings the end of the session. The
  * mode comes from the login (pupil.js) and every heartbeat confirms it.
@@ -26,6 +38,7 @@
   if (!P || !P.token) return;
 
   const BEAT_MS = 5000, BEAT_LOCKED_MS = 2000;
+  const BEAT_TIMEOUT_MS = 8000;           // a heartbeat the network holds longer is dropped and sent again
   const inSeb = P.inSeb();
   const page = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   const navEntry = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
@@ -33,11 +46,15 @@
   const root = document.documentElement;
   const fsSupported = !inSeb && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 
-  let armed = inSeb, fsFailed = false, locked = false, released = false, gone = false;
-  let seq = 0, queue = [], timer = null, sending = false, wake = null;
-  let refused = false;                      // the page's own work got a 423 while locked
+  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || "");
+
+  let armed = inSeb, fsFailed = false, fsTries = 0, locked = false, released = false, gone = false;
+  let seq = 0, queue = [], timer = null, sending = false, again = false, wake = null;
+  let epoch = 0;                            // the server's lock cycle (0: not heard yet)
+  let waiters = [];                         // requests refused while locked (pupil.js)
   let off = P.lockMode() === "none";        // a session without protection
-  let tag = "", layer = null;
+  let tag = "", layer = null, shownReason = null;
+  let lastKey = null, mouseOutAt = 0;       // what the pupil did just before (cause)
 
   // its own styles: the test page does not load style.css (as consent.js)
   const CSS = `
@@ -65,7 +82,8 @@
 .lock-reason{font-weight:600}
 .lock-tag{font-size:1.05rem;margin-top:14px!important}
 .lock-tag b{display:inline-block;margin-left:6px;padding:4px 12px;border-radius:8px;background:var(--surface-2,#f4f4f7);border:1px solid var(--line,#dfdfe6);
-  font-size:1.35rem;letter-spacing:.08em;font-family:var(--mono,ui-monospace,Consolas,monospace)}`;
+  font-size:1.35rem;letter-spacing:.08em;font-family:var(--mono,ui-monospace,Consolas,monospace)}
+.lock-ok{padding:10px 12px;border-radius:10px;background:var(--good-soft,#e3f4ea);color:var(--good,#127a3e);font-weight:600;font-size:.94rem}`;
 
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   // after pagehide the page is going away: what it still fires (hidden, blur,
@@ -106,12 +124,18 @@
 
   function hide() {
     if (layer) layer.hidden = true;
+    shownReason = null;
     setInert(false);
   }
 
-  function showGate() {
+  // `how`: "unlocked" right after the teacher's unlock, "retry" when the browser
+  // did not switch to full screen at the first click
+  function showGate(how) {
+    shownReason = null;
     show("gate", () => [
       el("p", { class: "lock-eyebrow", text: "Class Lab" }),
+      how === "unlocked"
+        ? el("p", { class: "lock-ok", text: "Učiteľ ťa odomkol. Pokračuj na celej obrazovke." }) : null,
       el("h1", { text: "Hodina je na celú obrazovku" }),
       el("p", { text: "Kým učiteľ hodinu neukončí, zostaň na tejto stránke:" }),
       el("ul", {},
@@ -119,6 +143,8 @@
         el("li", { text: "nestláčaj Esc a neopúšťaj celú obrazovku," }),
         el("li", { text: "neodchádzaj na inú stránku a nepoužívaj iné zariadenie." })),
       el("p", { class: "lock-warn", text: "Ak to urobíš, hodina sa ti zamkne a odomknúť ťa môže len učiteľ." }),
+      how === "retry"
+        ? el("p", { class: "lock-warn", text: "Celá obrazovka sa nezapla. Klikni na tlačidlo ešte raz." }) : null,
       el("button", { class: "lock-btn", type: "button", onclick: enter },
         fsSupported ? "Pokračovať na celej obrazovke" : "Rozumiem, pokračovať"),
     ]);
@@ -140,6 +166,7 @@
   }
 
   function showLocked(reason) {
+    shownReason = reason || "";
     show("locked", () => [
       el("div", { class: "lock-icon", "aria-hidden": "true" }, lockIcon()),
       el("h1", { text: "Hodina je zamknutá" }),
@@ -160,17 +187,25 @@
   }
 
   // ------------------------------------------------------------- full screen, gate
+  // The click on the gate. A browser that does not switch to full screen gets a
+  // second click; after that the pupil goes on without it (fs_failed: the
+  // teacher sees it) -- never stuck at the gate.
   async function enter() {
     if (fsSupported && !isFs()) {
       try {
         if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: "hide" });
-        else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
-      } catch (_) {
+        else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+      } catch (_) { /* checked below */ }
+      if (!isFs()) await new Promise((r) => setTimeout(r, 400));   // old Safari: no promise
+      if (!isFs()) {
+        if (++fsTries < 2 && !locked) { showGate("retry"); return; }
         fsFailed = true;
         report("fs_failed");
+      } else {
+        fsTries = 0;
+        // Chrome: Esc, Alt+Tab, Ctrl+W ... go to the page; leaving needs a long Esc
+        try { if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(); } catch (_) {}
       }
-      // Chrome: Esc, Alt+Tab, Ctrl+W ... go to the page; leaving needs a long Esc
-      try { if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(); } catch (_) {}
     }
     keepAwake();
     armed = true;
@@ -189,18 +224,57 @@
 
   // ------------------------------------------------------------------- reports
   const LOCKING = new Set(["hidden", "blur", "fullscreen", "extension", "restored"]);
+  // what the pupil reads until the server's text comes (app/lockdown.py TEXTS)
   const REASON = {
+    "fullscreen:esc": "Stlačil/a si Esc a opustil/a si celú obrazovku.",
+    "fullscreen:f11": "Stlačil/a si F11 a opustil/a si celú obrazovku.",
+    fullscreen: "Opustil/a si celú obrazovku.",
+    "blur:alt_tab": "Prepol/a si na iné okno klávesmi Alt+Tab.",
+    "blur:cmd_tab": "Prepol/a si na inú aplikáciu klávesmi Cmd+Tab.",
+    "blur:win_key": "Stlačil/a si kláves Windows.",
+    "blur:click_outside": "Klikol/a si mimo okna hodiny.",
+    blur: "Klikol/a si mimo okna hodiny alebo si prepol/a na inú aplikáciu.",
+    "hidden:ctrl_tab": "Prepol/a si na inú kartu.",
+    "hidden:new_tab": "Otvoril/a si novú kartu alebo okno.",
+    "hidden:alt_tab": "Prepol/a si na iné okno klávesmi Alt+Tab.",
+    "hidden:cmd_tab": "Prepol/a si na inú aplikáciu klávesmi Cmd+Tab.",
+    "hidden:win_key": "Stlačil/a si kláves Windows.",
     hidden: "Opustil/a si okno hodiny (iná karta, okno alebo aplikácia).",
-    blur: "Klikol/a si mimo okna hodiny.",
-    fullscreen: "Opustil/a si režim celej obrazovky.",
     extension: "Do stránky vstúpilo rozšírenie prehliadača.",
     restored: "Vrátil/a si sa na stránku hodiny z inej stránky.",
   };
 
+  // What the pupil did just before leaving, from the last key (2 s) and the
+  // mouse leaving the window (5 s): a code the server turns into words. A key
+  // the operating system takes (Tab of Alt+Tab) never reaches the page; its
+  // modifier does.
+  function cause(kind) {
+    const now = Date.now();
+    const k = lastKey && now - lastKey.at < 2000 ? lastKey : null;
+    if (kind === "fullscreen") {
+      if (k && k.key === "escape") return "esc";
+      if (k && k.key === "f11") return "f11";
+      return "";
+    }
+    if (kind !== "blur" && kind !== "hidden") return "";
+    if (k) {
+      if (k.key === "tab" && k.ctrl) return "ctrl_tab";
+      if ((k.key === "t" || k.key === "n") && (k.ctrl || k.meta)) return "new_tab";
+      if (k.alt || k.key === "alt" || k.key === "altgraph") return "alt_tab";
+      if (k.meta || k.key === "meta" || k.key === "os") return isMac ? "cmd_tab" : "win_key";
+    }
+    if (kind === "blur" && now - mouseOutAt < 5000) return "click_outside";
+    return "";
+  }
+
   function report(kind, detail) {
     if (released || off) return;
-    queue.push({ seq: ++seq, kind, detail: detail || "" });
-    if (LOCKING.has(kind) && !locked) { locked = true; showLocked(REASON[kind]); }
+    const d = detail || cause(kind);
+    queue.push({ seq: ++seq, kind, detail: d, ep: epoch });
+    if (LOCKING.has(kind) && !locked) {
+      locked = true;
+      showLocked(REASON[`${kind}:${d}`] || REASON[kind]);
+    }
     beat();
   }
 
@@ -209,22 +283,28 @@
   }
 
   async function beat() {
-    if (released || sending) return;
+    if (released) return;
+    if (sending) { again = true; return; }       // a report while a beat is out: right after it
     sending = true;
+    again = false;
     try {
-      const out = await P.request("/api/p/guard", { page, nav, events: queue, state: state() }, { noFollow: true });
+      const out = await P.request("/api/p/guard", { page, nav, epoch, events: queue, state: state() },
+        { noFollow: true, noWait: true, timeout: BEAT_TIMEOUT_MS });
       queue = queue.filter((e) => e.seq > (out.ack || 0));
       if (out.tag) tag = out.tag;
       if (out.released) { release(); return; }
       if (out.mode) setMode(out.mode);
-      if (out.locked) { if (!locked || !layer || layer.hidden || !layer.classList.contains("lock-locked")) { locked = true; showLocked(out.reason); } }
-      else if (locked) { locked = false; unlocked(); }
+      if (typeof out.epoch === "number" && out.epoch > 0) epoch = out.epoch;
+      if (out.locked) {
+        const showing = layer && !layer.hidden && layer.classList.contains("lock-locked");
+        if (!locked || !showing || (out.reason && out.reason !== shownReason)) { locked = true; showLocked(out.reason); }
+      } else if (locked) unlocked();
     } catch (e) {
       if (e && e.data && e.data.seb) showSeb(e.data);
       /* offline: the queue waits for the next beat */
     } finally {
       sending = false;
-      schedule();
+      if (again && !released) beat(); else schedule();
     }
   }
 
@@ -232,8 +312,8 @@
   // must have the focus and be visible at every heartbeat
   function poll() {
     if (off || leaving() || locked || !armed) return;
-    if (document.visibilityState !== "visible") report("hidden", "kontrola");
-    else if (typeof document.hasFocus === "function" && !document.hasFocus()) report("blur", "kontrola");
+    if (document.visibilityState !== "visible") report("hidden", cause("hidden") || "check");
+    else if (typeof document.hasFocus === "function" && !document.hasFocus()) report("blur", cause("blur") || "check");
   }
 
   function schedule() {
@@ -241,17 +321,17 @@
     if (!released) timer = setTimeout(() => { poll(); beat(); }, locked ? BEAT_LOCKED_MS : BEAT_MS);
   }
 
+  // The teacher unlocked: the refused requests go again (pupil.js), the pupil
+  // continues; out of full screen, one click on the gate brings it back.
   function unlocked() {
-    if (refused) {
-      // the page could not start or save while locked: start it again where the
-      // server has the pupil (a reload, not leaving)
-      P.navigating = true;
-      location.reload();
-      return;
-    }
-    if (inSeb || !fsSupported || isFs()) { hide(); return; }
+    locked = false;
+    const w = waiters;
+    waiters = [];
+    w.forEach((x) => x.resolve());
+    if (inSeb || !fsSupported || fsFailed || isFs()) { hide(); return; }
     armed = false;                          // full screen again needs a click
-    showGate();
+    fsTries = 0;
+    showGate("unlocked");
   }
 
   // the server's word on the protection (the stored mode may be from another session)
@@ -272,6 +352,9 @@
   function release() {
     released = true;
     clearTimeout(timer);
+    const w = waiters;
+    waiters = [];
+    w.forEach((x) => x.reject(new P.ApiError("Hodina sa skončila.", -1)));   // -1: the page is leaving
     hide();
     try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (_) {}
     try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (_) {}
@@ -280,6 +363,12 @@
   }
 
   // --------------------------------------------------------------------- watch
+  // the cause: the last key (before any handler can stop it) and the mouse
+  // leaving the window (to another monitor, the taskbar, another window)
+  window.addEventListener("keydown", (e) => {
+    lastKey = { key: (e.key || "").toLowerCase(), alt: e.altKey, ctrl: e.ctrlKey, meta: e.metaKey, at: Date.now() };
+  }, true);
+  document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) mouseOutAt = Date.now(); });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") { if (!leaving()) report("hidden"); }
     else keepAwake();
@@ -340,12 +429,19 @@
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 
   window.Lockdown = {
+    // the server refused a request: the pupil is locked (423)
     locked(data) {
       const g = (data && data.guard) || {};
       if (g.tag) tag = g.tag;
-      refused = true;
-      if (!locked) { locked = true; showLocked(g.reason); }
+      if (typeof g.epoch === "number" && g.epoch > 0) epoch = g.epoch;
+      if (!locked || (g.reason && g.reason !== shownReason)) { locked = true; showLocked(g.reason); }
       schedule();
+    },
+    // resolves once the teacher unlocked (pupil.js sends the refused request again)
+    waitUnlocked() {
+      if (released) return Promise.reject(new P.ApiError("Hodina sa skončila.", -1));
+      if (!locked) return Promise.resolve();
+      return new Promise((resolve, reject) => waiters.push({ resolve, reject }));
     },
     seb(data) { showSeb(data); },
     get armed() { return armed; },

@@ -7,7 +7,6 @@
     {
       "id": "RB-ANIM-VLASTNOSTI",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Vlastnosti rovnobežníka",
       "intro": "Prejdi snímky. Rovnakou farbou a rovnakými čiarkami sú označené rovnako veľké strany, uhly a úsečky.",
       "widget": "frames",
@@ -45,7 +44,6 @@
     {
       "id": "RB-POLL-UHLY",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Uhly v rovnobežníku",
       "question": "V rovnobežníku ABCD má uhol pri vrchole A veľkosť 72°. Aký veľký je uhol pri vrchole B?",
       "options": [
@@ -61,7 +59,6 @@
     {
       "id": "RB-ANIM-OBVOD",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Obvod troma spôsobmi",
       "intro": "Prejdi snímky. Ten istý obvod vypočítame troma spôsobmi a nakoniec aj naopak: z obvodu stranu.",
       "widget": "frames",
@@ -99,7 +96,6 @@
     {
       "id": "RB-PRED-OBVOD",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Obvod rovnobežníka",
       "question": "Rovnobežník má strany 11 cm a 6 cm. Aký má obvod?",
       "input": {
@@ -114,7 +110,6 @@
     {
       "id": "RB-POLL-VYSKA",
       "type": "poll",
-      "phase": "vyklad",
       "title": "Ktorá úsečka je výška?",
       "question": "Ktorá úsečka je výška rovnobežníka ABCD na stranu AB?",
       "options": [
@@ -130,7 +125,6 @@
     {
       "id": "RB-ANIM-PRESUN",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Z rovnobežníka obdĺžnik",
       "intro": "Prejdi snímky. Sleduj, čo sa stane s odstrihnutým trojuholníkom a či sa zmení obsah.",
       "widget": "frames",
@@ -163,7 +157,6 @@
     {
       "id": "RB-PRED-OBSAH",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Obsah s výškou",
       "question": "Rovnobežník má strany 9 cm a 5 cm. Výška na dlhšiu stranu meria 4 cm. Aký je jeho obsah?",
       "input": {
@@ -178,7 +171,6 @@
     {
       "id": "RB-ANIM-ROVNAKA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Rovnaký základ, rovnaká výška",
       "intro": "Prejdi snímky. Všetky útvary majú rovnakú stranu a a ležia medzi tými istými dvoma rovnobežkami.",
       "widget": "frames",
@@ -211,7 +203,6 @@
     {
       "id": "RB-ANIM-DVA-SPOSOBY",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Obsah dvoma spôsobmi",
       "intro": "Prejdi snímky. Jeden rovnobežník, jeho obsah raz so stranou a, raz so stranou b.",
       "widget": "frames",
@@ -239,7 +230,6 @@
     {
       "id": "RB-PRED-VYSKA-B",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Výška na druhú stranu",
       "question": "Rovnobežník má strany a = 21 cm, b = 7 cm a výšku na stranu a v_a = 6 cm. Akú dĺžku má výška v_b na stranu b?",
       "input": {
@@ -254,7 +244,6 @@
     {
       "id": "RB-ANIM-PERCENTA",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Zmena rozmerov v percentách",
       "intro": "Prejdi snímky. Sleduj, ako sa zmení počet štvorčekov, keď jednu stranu zväčšíme a druhú zmenšíme.",
       "widget": "frames",
@@ -292,7 +281,6 @@
     {
       "id": "RB-PRED-ZMENA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Väčšia strana, menšia výška",
       "question": "Stranu a rovnobežníka zväčšíme o 25 % a výšku v_a na ňu zmenšíme o 20 %. Ako sa zmení obsah?",
       "input": {
@@ -311,7 +299,6 @@
     {
       "id": "RB-ANIM-SINUS",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Výška zo sínusu",
       "intro": "Prejdi snímky. Sleduj, ako výšku dopočítame zo strany b a uhla α.",
       "widget": "frames",
@@ -349,7 +336,6 @@
     {
       "id": "RB-PRED-SINUS",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Obsah zo strán a uhla",
       "question": "Rovnobežník má strany a = 17 cm, b = 6 cm a uhol medzi nimi α = 30° (sin 30° = 0,5). Aký má obsah?",
       "input": {
@@ -364,7 +350,6 @@
     {
       "id": "RB-ANIM-UHLOPRIECKY",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Obsah z uhlopriečok",
       "intro": "Prejdi snímky. Dva vyfarbené trojuholníky presunieme a vznikne nový rovnobežník s rovnakým obsahom.",
       "widget": "frames",
@@ -402,7 +387,6 @@
     {
       "id": "RB-PRED-UHLOPRIECKY",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Uhlopriečky a uhol medzi nimi",
       "question": "Uhlopriečky rovnobežníka merajú 11 cm a 8 cm a zvierajú uhol 30° (sin 30° = 0,5). Aký obsah má rovnobežník?",
       "input": {
@@ -417,7 +401,6 @@
     {
       "id": "RB-ANIM-KOSOSTVOREC-OBSAH",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Kosoštvorec: obvod a obsah",
       "intro": "Prejdi snímky. Kosoštvorec je rovnobežník, preto počítame rovnako, len všetky strany majú dĺžku a.",
       "widget": "frames",
@@ -455,7 +438,6 @@
     {
       "id": "RB-ANIM-KOSOSTVOREC",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Kosoštvorec je polovica obdĺžnika",
       "intro": "Prejdi snímky. Sleduj trojuholníky vo vnútri kosoštvorca a mimo neho.",
       "widget": "frames",
@@ -488,7 +470,6 @@
     {
       "id": "RB-PRED-KOSOSTVOREC",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Kosoštvorec z uhlopriečok",
       "question": "Kosoštvorec má uhlopriečky 22 cm a 6 cm. Aký má obsah?",
       "input": {
@@ -503,7 +484,6 @@
     {
       "id": "RB-ANIM-PYTAGORAS",
       "type": "animation",
-      "phase": "vyklad",
       "title": "Pytagorova veta v kosoštvorci",
       "intro": "Prejdi snímky. Sleduj jeden zo štyroch pravouhlých trojuholníkov vo vnútri kosoštvorca.",
       "widget": "frames",
@@ -536,7 +516,6 @@
     {
       "id": "RB-PRED-STRANA",
       "type": "predict",
-      "phase": "vyklad",
       "title": "Strana kosoštvorca",
       "question": "Uhlopriečky kosoštvorca merajú 16 cm a 12 cm. Akú dĺžku má jeho strana?",
       "input": {
@@ -551,7 +530,6 @@
     {
       "id": "RB-POLL-KOSOSTVOREC",
       "type": "poll",
-      "phase": "zhrnutie",
       "title": "Kosoštvorec a štvorec",
       "question": "Kosoštvorec má stranu a. Kedy sa jeho obsah rovná a · a?",
       "options": [
@@ -567,7 +545,6 @@
     {
       "id": "RB-ORDER-POSTUP",
       "type": "order",
-      "phase": "zhrnutie",
       "title": "Postup riešenia",
       "question": "Rovnobežník má strany 11 cm a 5 cm, ktoré zvierajú uhol 40° (sin 40° ≈ 0,643). Hľadáme jeho obsah. Zoraď kroky riešenia.",
       "items": [

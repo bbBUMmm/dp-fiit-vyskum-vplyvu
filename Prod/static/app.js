@@ -14,11 +14,15 @@
  *   4. Interaction counters -- clicks, keystrokes, focus losses, and whether the
  *      time was active, idle or spent in another window -- are sent every 30 s.
  *      They are the raw material of the engagement measures. No content.
- *   5. The self-assessment asks for a confidence, and the slider has no default:
- *      a pre-set 50 % would be recorded as a judgement nobody made.
+ *   5. A task gets one final answer: "Odovzdať odpoveď" shows three choices
+ *      (sure it is right, unsure, sure it is wrong) and one click on a choice
+ *      sends the answer with that rating. Nothing is pre-selected: a default
+ *      would be recorded as a judgement nobody made.
  *   6. Consent is asked once per class session (pupil.js), before the first task.
  *      The server writes nothing about the pupil until the answer is yes; the
  *      app answers both choices with the same message and runs the same way.
+ *      There is no consent button during the lesson: a pupil who changes their
+ *      mind tells the teacher after it.
  *
  * New in the merged application: the login is the class session's (pupil.js),
  * and when the teacher switches the class to a test, the page goes there (the
@@ -33,6 +37,10 @@
  * while it runs, with the same assistant panel (G, A): a conversation of its own
  * per showing; the task and its conversation come back when the activity ends.
  * During an animation the assistant is off.
+ *
+ * Once the pupil answered -- the task or the activity on the screen -- the
+ * assistant is locked: for the task until the next task, for the activity
+ * until it ends (the server refuses such a prompt too).
  *
  * The worked solution of a task reaches the pupil only when the teacher shows
  * it to the whole class (the pulse says which one): a box above everything in
@@ -52,7 +60,7 @@ const S = {
   task: null,
   typed: false,
   pastedFromAssistant: false,
-  self: { choice: null },
+  answered: false,           // the task on the screen has its final answer: the assistant is locked
   asking: false,
   waiting: false,            // no launched task left for now: the page shows the lesson goes on
   done: false,               // every task launched and done
@@ -72,11 +80,10 @@ function api(path, body, opts = {}) {
   return P.request(full, body, Object.assign({ onOffline: () => setOnline(false), onOnline: () => setOnline(true) }, opts));
 }
 
+// no badge in the top bar: a lost connection is said once, in a toast
 function setOnline(on) {
   if (S.online === on) return;
   S.online = on;
-  $("net").classList.toggle("off", !on);
-  $("net").textContent = on ? "online" : "offline";
   if (!on) toast("Spojenie sa prerušilo — pokúšam sa znova…", true);
 }
 
@@ -88,8 +95,6 @@ function toast(msg, bad) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.className = "toast"; }, 3200);
 }
-
-$("consent-btn").addEventListener("click", () => P.manageConsent());
 
 async function startApp() {
   S.config = await api("/api/config");
@@ -156,7 +161,8 @@ const WAIT_MORE = "Všetky doteraz spustené úlohy sú hotové. Počúvajte pre
 async function fetchNext() {
   await flushTelemetry();
   const t = await api("/api/next", {});
-  hideSelfcheck();
+  hideRating();
+  S.answered = false;
   $("feedback").textContent = ""; $("feedback").className = "feedback";
   S.released = t.released || 0;
   S.waiting = !!t.waiting;
@@ -202,7 +208,8 @@ async function fetchNext() {
 
 // What the main panel shows: the teacher's live activity while it runs, otherwise
 // the task, the waiting text or the end. The assistant panel follows it: the
-// activity's conversation or the task's, off during an animation.
+// activity's conversation or the task's, off during an animation, locked once
+// the pupil answered (composerState).
 function showView() {
   const A = S.activity;
   const act = !!A.id;
@@ -220,24 +227,32 @@ function showView() {
     S.composerFor = mode;
     autosize($("prompt"));
   }
-  const off = animationOn();
-  $("assistant-off").hidden = !off;
-  $("assistant-off").textContent = !off ? ""
-    : S.config.condition === "A" ? "Adaptívny asistent nie je aktívny počas animácií."
-    : "Asistent nie je aktívny počas animácií.";
   composerState();
 }
 function animationOn() {
   const A = S.activity;
   return !!(A.id && A.view && A.view.activity && A.view.activity.type === "animation");
 }
-// the text box and its button: for the activity on the screen (not an
-// animation), else for the task; never while a reply is on its way
+// the pupil sent their answer to the activity on the screen
+function activityAnswered() {
+  const A = S.activity;
+  return !!(A.id && A.view && A.view.mine);
+}
+// the text box and its button: for the activity on the screen (not an animation,
+// not once answered), else for the task (not once answered); never while a reply
+// is on its way. The line under the conversation says why it is off.
 function composerState() {
-  const canAsk = S.activity.open ? !animationOn() : !!S.task;
+  const anim = animationOn();
+  const canAsk = S.activity.open ? !anim && !activityAnswered() : !!S.task && !S.answered;
   $("prompt").disabled = !canAsk;
   $("send").disabled = !canAsk || S.asking;
-  $("prompt").placeholder = animationOn() ? "Asistent je vypnutý" : "Napíš asistentovi…";
+  $("prompt").placeholder = anim ? "Asistent je vypnutý" : canAsk ? "Napíš asistentovi…" : "Asistent je zamknutý";
+  const why = anim ? (S.config.condition === "A" ? "Adaptívny asistent nie je aktívny počas animácií." : "Asistent nie je aktívny počas animácií.")
+    : S.activity.open && activityAnswered() ? "Odpoveď je odoslaná. Asistent je zamknutý do konca aktivity."
+    : !S.activity.open && S.task && S.answered ? "Úloha je odovzdaná. Asistent sa odomkne pri ďalšej úlohe."
+    : "";
+  $("assistant-off").hidden = !why;
+  $("assistant-off").textContent = why;
 }
 
 // the first keystroke is a measurement, not a UI event
@@ -247,64 +262,54 @@ $("answer").addEventListener("input", () => {
   api("/api/event", { kind: "first_keystroke", taskId: S.task.taskId }).catch(() => {});
 });
 
-// ------------------------------------------------------- self-assessment
+// ------------------------------------------------------------ the answer
+// One final answer per task. "Odovzdať odpoveď" shows the three choices; one
+// click on a choice sends the answer with the pupil's own rating of it.
 // Self-assessment is deliberate: automatic marking of free-text answers would
 // be unreliable, and the graded outcome comes from the test, not from here.
 $("submit").addEventListener("click", () => {
-  if (!S.task) return;
+  if (!S.task || S.answered) return;
   if (!$("answer").value.trim()) { $("feedback").textContent = "Najprv napíš odpoveď."; $("feedback").className = "feedback warn"; return; }
-  showSelfcheck();
+  $("feedback").textContent = ""; $("feedback").className = "feedback";
+  showRating();
 });
 
-function showSelfcheck() {
-  S.self.choice = null;
-  document.querySelectorAll("#self-choice button").forEach((b) => b.setAttribute("aria-pressed", "false"));
-  const c = $("conf"); c.value = "50"; c.classList.add("unset"); c.dataset.touched = "";
-  $("conf-val").textContent = "—";
-  $("selfcheck-ok").disabled = true;
-  $("selfcheck").hidden = false;
-  $("submit").disabled = true;
-  $("selfcheck").scrollIntoView({ behavior: "smooth", block: "nearest" });
+function rateButtons() { return document.querySelectorAll("#rate .rate-btn"); }
+function showRating() {
+  rateButtons().forEach((b) => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
+  $("rate").hidden = false;
+  $("submit").hidden = true;
+  $("rate").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
-function hideSelfcheck() { $("selfcheck").hidden = true; $("submit").disabled = false; }
-function selfReady() { $("selfcheck-ok").disabled = !(S.self.choice !== null && $("conf").dataset.touched); }
+function hideRating() {
+  $("rate").hidden = true;
+  $("submit").hidden = false;
+}
 
-document.querySelectorAll("#self-choice button").forEach((b) => b.addEventListener("click", () => {
-  S.self.choice = b.dataset.v === "1";
-  document.querySelectorAll("#self-choice button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-  selfReady();
-}));
-["input", "change"].forEach((evName) => $("conf").addEventListener(evName, () => {
-  const c = $("conf"); c.dataset.touched = "1"; c.classList.remove("unset");
-  $("conf-val").textContent = c.value + " %";
-  selfReady();
-}));
-$("selfcheck-cancel").addEventListener("click", hideSelfcheck);
-
-$("selfcheck-ok").addEventListener("click", async () => {
-  if (!S.task) return;
-  $("selfcheck-ok").disabled = true;
-  try {
-    const r = await api("/api/attempt", {
-      taskId: S.task.taskId, answer: $("answer").value.trim(), correct: S.self.choice,
-      confidence: parseInt($("conf").value, 10), pastedFromAssistant: S.pastedFromAssistant,
-    });
-    hideSelfcheck();
-    if (r.correct) {
-      $("feedback").textContent = "Zaznamenané. Pokračuješ ďalšou úlohou…";
-      $("feedback").className = "feedback good";
-      setTimeout(() => loadNext().catch((e) => toast(e.message, true)), 900);
-    } else {
-      $("feedback").textContent = S.config.assistantEnabled
-        ? "Zaznamenané. Skús to ešte raz, alebo sa spýtaj asistenta."
-        : "Zaznamenané. Skús to ešte raz.";
-      $("feedback").className = "feedback warn";
-    }
-  } catch (e) {
-    toast(e.message, true);
-    $("selfcheck-ok").disabled = false;
+rateButtons().forEach((b) => b.addEventListener("click", async () => {
+  if (!S.task || S.answered) return;
+  const answer = $("answer").value.trim();
+  if (!answer) {                              // emptied after "Odovzdať odpoveď"
+    hideRating();
+    $("feedback").textContent = "Najprv napíš odpoveď."; $("feedback").className = "feedback warn";
+    return;
   }
-});
+  rateButtons().forEach((x) => { x.disabled = true; x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  try {
+    await api("/api/attempt", { taskId: S.task.taskId, answer, rating: b.dataset.r, pastedFromAssistant: S.pastedFromAssistant });
+  } catch (e) {
+    if (e.status !== 409) {                   // 409: this task already has its answer
+      toast(e.message, true);
+      rateButtons().forEach((x) => { x.disabled = false; x.setAttribute("aria-pressed", "false"); });
+      return;
+    }
+  }
+  S.answered = true;                          // final: the assistant waits for the next task
+  ["answer", "skip"].forEach((id) => { $(id).disabled = true; });
+  $("feedback").textContent = "Odoslané ✓"; $("feedback").className = "feedback good";
+  composerState();
+  setTimeout(() => loadNext().catch((e) => toast(e.message, true)), 700);
+}));
 
 let skipArmed = false;
 $("skip").addEventListener("click", async () => {
@@ -356,7 +361,7 @@ $("send").addEventListener("click", async () => {
   const text = $("prompt").value.trim();
   const A = S.activity;
   const onActivity = A.open && !!A.id;
-  if (!text || S.asking || (!onActivity && !S.task) || (onActivity && animationOn())) return;
+  if (!text || S.asking || (!onActivity && (!S.task || S.answered)) || (onActivity && (animationOn() || activityAnswered()))) return;
   const box = onActivity ? "act-chat" : "chat";
   S.asking = true;
   composerState();
@@ -369,9 +374,12 @@ $("send").addEventListener("click", async () => {
   const asked = Object.assign(onActivity ? { activityId: A.id, version: A.version } : { taskId: S.task.taskId },
                               { prompt: text, clientId: P.newId(), askedAt: Date.now() });
   try {
+    // a question refused because the pupil was locked is written as refused and
+    // not sent again after the unlock (noWait): the pupil asks again if they want
     const r = await api("/api/ask", onActivity
       ? { activityId: asked.activityId, version: asked.version, prompt: text, clientId: asked.clientId }
-      : { taskId: asked.taskId, prompt: text, draft: $("answer").value, clientId: asked.clientId });
+      : { taskId: asked.taskId, prompt: text, draft: $("answer").value, clientId: asked.clientId },
+      { noWait: true });
     pending.textContent = r.text;
     if (r.degraded) pending.classList.add("warn");
   } catch (e) {
@@ -478,7 +486,9 @@ let pulsing = false;
 async function pulse() {
   if (pulsing || S.leaving) return;
   pulsing = true;
-  try { await pulseOnce(); } finally { pulsing = false; }
+  try { await pulseOnce(); }
+  catch (_) { /* the next pulse tries again (offline, or the page is leaving) */ }
+  finally { pulsing = false; }
 }
 async function pulseOnce() {
   let p;
@@ -487,8 +497,9 @@ async function pulseOnce() {
   if (p.part !== "lesson") { leave(false); return; }
   if (!S.ready) return;                       // the consent question is still open
   await syncSolution(p.solution);
-  // the teacher launched a task: a waiting page fetches it now
-  if (S.waiting && typeof p.released === "number" && p.released !== S.released) {
+  // the teacher launched a task: a waiting page fetches it now; an answered task
+  // whose next one could not be fetched (the network) is fetched again
+  if ((S.waiting && typeof p.released === "number" && p.released !== S.released) || (S.task && S.answered)) {
     loadNext().catch((e) => toast(e.message, true));
   }
   const cur = p.activity;
@@ -513,8 +524,9 @@ function renderActivity(view) {
   $("activity-title").textContent = view.activity.title;
   $("activity-type").textContent = window.Activity.TYPE_LABELS[view.activity.type] || "Aktivita";
   A.handle = window.Activity.render($("activity-body"), view, {
+    // once answered, the assistant is locked until the activity ends
     submit: (response) => api("/api/activity/respond", { activityId: view.activity.id, version: view.version, response })
-      .then((r) => { A.view.mine = r.mine; return r; }),
+      .then((r) => { A.view.mine = r.mine; composerState(); return r; }),
   });
 }
 // the teacher ended it: back to the task (its text and conversation kept), the
@@ -564,7 +576,7 @@ function startLoops() {
   try { await startApp(); }
   catch (e) {
     if (e && e.status === 409) return;          // pupil.js already followed the teacher
-    if (e && e.status === 423) return;          // locked: lockdown.js starts the page again after the unlock
+    if (e && e.status === 423) return;          // locked (a request with noWait): the page waits for the unlock
     toast(e.message || "Hodinu sa nepodarilo načítať.", true);
     setTimeout(() => location.reload(), 4000);
   }
